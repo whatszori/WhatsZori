@@ -139,10 +139,3 @@
   color: var(--wz-text-secondary);
   font-size: var(--wz-font-size-sm);
 }
-
-.wz-verified {
-  display: inline-flex;
-  margin-left: 4px;
-  color: #2a9d5c;
-  vertical-align: -2px;
-}

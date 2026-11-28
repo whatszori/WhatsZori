@@ -317,6 +317,8 @@ export interface Chat {
   // a group in a community, and whether it's the announcements group
   community?: CommunityRef;
   isAnnounce?: boolean;
+  // WhatsApp's own account ("+0"), shown with a tick
+  official?: boolean;
   // a channel (one-way broadcasts)
   channel?: ChannelInfo;
 }

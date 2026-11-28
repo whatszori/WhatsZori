@@ -42,7 +42,17 @@ import { useChats } from '../../stores/chats';
 import { useProfile } from '../../stores/profile';
 import { toastError, useToasts } from '../../stores/toasts';
 import { useUI } from '../../stores/ui';
-import { Avatar, Button, Dialog, IconButton, Input, Spinner, Toggle, useLayer } from '../../ui';
+import {
+  Avatar,
+  Button,
+  Dialog,
+  IconButton,
+  Input,
+  Spinner,
+  Toggle,
+  useLayer,
+  VerifiedTick,
+} from '../../ui';
 import { ListsDialog } from '../chat-list/ListsDialog';
 import { ExportDialog } from './ExportDialog';
 import { MembershipDialog } from './MembershipDialog';
@@ -542,13 +552,18 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
               >
                 <Avatar name={name || ' '} jid={jid} size={112} group={isGroup} />
               </button>
-              <h3 className="wz-info__name wz-selectable">{name}</h3>
+              <h3 className="wz-info__name wz-selectable">
+                {name}
+                {target && <VerifiedTick chat={target} size={18} />}
+              </h3>
               <p className="wz-info__sub wz-selectable">
                 {isGroup
                   ? `Group · ${pluralize(ready?.members?.length ?? target?.memberCount ?? 0, 'member')}`
-                  : target?.channel
-                    ? `Channel · ${target.channel.followers.toLocaleString('en')} followers`
-                    : (ready?.phone ?? ' ')}
+                  : target?.official
+                    ? 'Official WhatsApp account'
+                    : target?.channel
+                      ? `Channel · ${target.channel.followers.toLocaleString('en')} followers`
+                      : (ready?.phone ?? ' ')}
               </p>
               <div className="wz-info__actions">
                 {nested && !isGroup && (

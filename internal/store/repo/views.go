@@ -37,7 +37,13 @@ func UIKind(kind string) domain.MessageKind {
 }
 
 // FallbackName is what we show when we know nothing about jid: the phone number for PN JIDs.
+// OfficialJID is WhatsApp's own account ("+0"): codes, notices, its own announcements.
+const OfficialJID = "0@s.whatsapp.net"
+
 func FallbackName(jid string) string {
+	if jid == OfficialJID {
+		return "WhatsApp"
+	}
 	user, server, _ := strings.Cut(jid, "@")
 	if server == "s.whatsapp.net" && user != "" {
 		return "+" + user
@@ -46,6 +52,9 @@ func FallbackName(jid string) string {
 }
 
 func PhoneOf(jid string) string {
+	if jid == OfficialJID {
+		return ""
+	}
 	user, server, _ := strings.Cut(jid, "@")
 	if server == "s.whatsapp.net" && user != "" {
 		return "+" + user
@@ -372,6 +381,7 @@ func (v View) chat(ctx context.Context, q DBTX, c ChatRow, contact ContactRow, l
 		Favorite:     c.Favorite,
 		Lists:        lists[c.JID],
 		Disappearing: c.Disappearing,
+		Official:     c.JID == OfficialJID,
 		IsCommunity:  c.IsCommunity,
 		IsAnnounce:   c.IsAnnounce,
 	}

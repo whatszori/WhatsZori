@@ -399,6 +399,7 @@ export function createMockDB(now = Date.now(), seed = 7): MockDB {
   addMandarin(db, now, pk);
   addCommunity(db, now, pk);
   addChannel(db, now, pk);
+  addOfficial(db, now, pk);
 
   for (const [jid, list] of db.messages) refreshChatPreview(db, jid, list);
   return db;
@@ -1196,5 +1197,36 @@ function addChannel(db: MockDB, now: number, pk: () => string): void {
     lastMessage: null,
     lastActivity: now - 42 * 60_000,
     channel: { followers: 12_480, verified: true, role: 'subscriber' },
+  });
+}
+
+// WhatsApp's own account ("+0")
+function addOfficial(db: MockDB, now: number, pk: () => string): void {
+  const jid = '0@s.whatsapp.net';
+  db.messages.set(jid, [
+    {
+      pk: pk(),
+      id: `3EB0WA${db.nextPk}`,
+      chatJid: jid,
+      senderJid: jid,
+      senderName: 'WhatsApp',
+      fromMe: false,
+      timestamp: now - 3 * 3_600_000,
+      kind: 'text',
+      text: 'Your WhatsApp code: 482-913. Don’t share this code with anyone.',
+      reactions: [],
+    },
+  ]);
+  db.chats.set(jid, {
+    jid,
+    name: 'WhatsApp',
+    isGroup: false,
+    official: true,
+    pinned: false,
+    archived: false,
+    muted: false,
+    unread: 0,
+    lastMessage: null,
+    lastActivity: now - 3 * 3_600_000,
   });
 }

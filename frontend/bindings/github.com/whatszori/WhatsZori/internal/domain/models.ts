@@ -168,6 +168,11 @@ export interface Chat {
     "isAnnounce"?: boolean;
 
     /**
+     * WhatsApp's own account ("+0"), shown with a tick
+     */
+    "official"?: boolean;
+
+    /**
      * a channel (WhatsApp's one-way broadcasts)
      */
     "channel"?: ChannelInfo | null;

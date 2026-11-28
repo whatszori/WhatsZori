@@ -11,4 +11,5 @@ export { Segmented } from './Segmented';
 export { Spinner } from './Spinner';
 export { Toggle } from './Toggle';
 export { Tooltip } from './Tooltip';
+export { VerifiedTick, isVerified } from './VerifiedTick';
 export { useLayer, hasOpenLayer } from './layers';

@@ -12,7 +12,6 @@ import {
   PinOff,
   Search,
   Timer,
-  BadgeCheck,
 } from 'lucide-react';
 import type { Chat } from '../../api';
 import { timerLabel } from '../chat-info/Disappearing';
@@ -23,7 +22,14 @@ import { PanelButtons } from '../../plugin-core/host';
 import { useChats } from '../../stores/chats';
 import { useSettings } from '../../stores/settings';
 import { useUI } from '../../stores/ui';
-import { Avatar, IconButton, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
+import {
+  Avatar,
+  IconButton,
+  Menu,
+  type MenuEntry,
+  type PopoverAnchor,
+  VerifiedTick,
+} from '../../ui';
 import { toPluginChat } from './plugin-adapters';
 
 const COMPACT = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -41,6 +47,7 @@ function statusLine(chat: Chat, typing: string[]): { text: string; accent: boole
       accent: true,
     };
   }
+  if (chat.official) return { text: 'Official WhatsApp account', accent: false };
   if (chat.channel)
     return { text: `Channel · ${compact(chat.channel.followers)} followers`, accent: false };
   if (chat.isGroup && chat.community)
@@ -119,11 +126,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
         <span className="wz-conv-header__text">
           <span className="wz-conv-header__name">
             {chat.name}
-            {chat.channel?.verified && (
-              <span className="wz-verified" title="Verified channel">
-                <BadgeCheck size={15} aria-label="Verified" />
-              </span>
-            )}
+            <VerifiedTick chat={chat} />
             {!!chat.disappearing && (
               <span
                 className="wz-conv-header__ghost"

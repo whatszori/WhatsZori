@@ -3,7 +3,7 @@ import { BellOff, Pin, Trash2 } from 'lucide-react';
 import type { Chat, JID } from '../../api';
 import { formatChatTime } from '../../lib/format';
 import { plainText } from '../../lib/markdown';
-import { Avatar, Badge, type PopoverAnchor } from '../../ui';
+import { Avatar, Badge, type PopoverAnchor, VerifiedTick } from '../../ui';
 import { StatusTicks } from '../conversation/StatusTicks';
 import { toPluginChat } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
@@ -94,6 +94,7 @@ export const ChatItem = memo(function ChatItem({
       <span className="wz-chat-item__body">
         <span className="wz-chat-item__top">
           <span className="wz-chat-item__name">{chat.name}</span>
+          <VerifiedTick chat={chat} size={14} />
           <PluginSlot name="chatList.item.badge" props={{ chat: toPluginChat(chat) }} />
           {chat.muted && (
             <BellOff

@@ -1,0 +1,7 @@
+.wz-verified {
+  display: inline-flex;
+  flex: none;
+  margin-left: 4px;
+  color: #1fa855;
+  vertical-align: -2px;
+}

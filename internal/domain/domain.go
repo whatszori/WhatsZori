@@ -106,6 +106,8 @@ type Chat struct {
 	// a group in a community: which one, and whether it's the announcements group
 	Community  *CommunityRef `json:"community,omitempty"`
 	IsAnnounce bool          `json:"isAnnounce,omitempty"`
+	// WhatsApp's own account ("+0"), shown with a tick
+	Official bool `json:"official,omitempty"`
 	// a channel (WhatsApp's one-way broadcasts)
 	Channel *ChannelInfo `json:"channel,omitempty"`
 }
