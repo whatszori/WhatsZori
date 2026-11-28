@@ -5,6 +5,7 @@ import { useConnection } from '../../../stores/connection';
 import { useUI } from '../../../stores/ui';
 import { Button, Dialog, Logo } from '../../../ui';
 import { Group, Page } from './common';
+import { UpdateSettings } from '../../updates/Updates';
 
 export function AboutSection() {
   const me = useConnection((s) => s.auth.me);
@@ -22,6 +23,9 @@ export function AboutSection() {
           {backend.kind === 'wails' ? 'desktop app' : 'browser preview with mock backend'}
         </p>
       </div>
+      <Group title="Updates">
+        <UpdateSettings />
+      </Group>
       <Group title="Disclaimer">
         <p className="wz-setting-row wz-setting-row__desc">
           WhatsZori is an unofficial client. It is not made, endorsed or supported by WhatsApp or

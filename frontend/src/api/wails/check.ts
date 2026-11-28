@@ -116,6 +116,9 @@ export type Checks = [
   Assert<SameKeys<Payload<'sync:progress'>, Go.SyncProgressEvent>>,
   Assert<SameKeys<Payload<'toast'>, Go.ToastEvent>>,
   Assert<SameKeys<Payload<'scheduled:changed'>, Go.ScheduledChangedEvent>>,
+  Assert<SameKeys<Payload<'update:progress'>, Go.UpdateProgressEvent>>,
+  Assert<SameKeys<T.UpdateInfo, Go.UpdateInfo>>,
+  Assert<SameKeys<T.NewsItem, Go.NewsItem>>,
 
   // names: the WA event list, BackendEvents and what Go registered all agree
   Assert<Same<WaEventName | (typeof WZ_EVENTS)[keyof typeof WZ_EVENTS], GeneratedNames>>,

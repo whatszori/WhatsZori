@@ -11,6 +11,8 @@ import {
   ArchiveRestore,
   Star,
   StarOff,
+  BellRing,
+  EyeOff,
 } from 'lucide-react';
 import type { Chat, JID } from '../../api';
 import { communitySections, type ChatFilter, type ChatListView } from '../../stores/chat-selectors';
@@ -20,6 +22,8 @@ import { useSettings } from '../../stores/settings';
 import { useUI } from '../../stores/ui';
 import { Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
 import { ChatItem } from './ChatItem';
+import { NEWS_JID } from '../../stores/news';
+import { NewsSettingsDialog, hideNewsContact } from '../news/NewsView';
 import { ListsDialog } from './ListsDialog';
 import './ChatList.css';
 
@@ -73,6 +77,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<{ jid: JID; anchor: PopoverAnchor } | null>(null);
   const [listsFor, setListsFor] = useState<JID | null>(null);
+  const [newsSettings, setNewsSettings] = useState(false);
 
   const all = useChats((s) => s.chats);
   const rows = useMemo((): Row[] => {
@@ -152,48 +157,66 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
   };
 
   const menuChat = menu ? useChats.getState().chats[menu.jid] : undefined;
-  const menuItems: MenuEntry[] = menuChat
-    ? [
-        {
-          id: 'pin',
-          label: menuChat.pinned ? 'Unpin' : 'Pin',
-          icon: menuChat.pinned ? <PinOff /> : <Pin />,
-          onSelect: () => void useChats.getState().setPinned(menuChat.jid, !menuChat.pinned),
-        },
-        {
-          id: 'archive',
-          label: menuChat.archived ? 'Unarchive' : 'Archive',
-          icon: menuChat.archived ? <ArchiveRestore /> : <Archive />,
-          onSelect: () => void useChats.getState().setArchived(menuChat.jid, !menuChat.archived),
-        },
-        {
-          id: 'mute',
-          label: menuChat.muted ? 'Unmute' : 'Mute',
-          icon: menuChat.muted ? <Bell /> : <BellOff />,
-          onSelect: () => void useChats.getState().setMuted(menuChat.jid, !menuChat.muted),
-        },
-        {
-          id: 'favorite',
-          label: menuChat.favorite ? 'Remove from favorites' : 'Add to favorites',
-          icon: menuChat.favorite ? <StarOff /> : <Star />,
-          onSelect: () => void useChats.getState().setFavorite(menuChat.jid, !menuChat.favorite),
-        },
-        {
-          id: 'lists',
-          label: 'Add to list…',
-          icon: <ListPlus />,
-          onSelect: () => setListsFor(menuChat.jid),
-        },
-        { kind: 'separator', id: 's1' },
-        {
-          id: 'read',
-          label: 'Mark as read',
-          icon: <CheckCheck />,
-          disabled: menuChat.unread === 0,
-          onSelect: () => void useChats.getState().markRead(menuChat.jid),
-        },
-      ]
-    : [];
+  const menuItems: MenuEntry[] =
+    menu?.jid === NEWS_JID
+      ? [
+          {
+            id: 'news-settings',
+            label: 'Notification settings…',
+            icon: <BellRing />,
+            onSelect: () => setNewsSettings(true),
+          },
+          {
+            id: 'news-hide',
+            label: 'Hide this contact',
+            icon: <EyeOff />,
+            onSelect: hideNewsContact,
+          },
+        ]
+      : menuChat
+        ? [
+            {
+              id: 'pin',
+              label: menuChat.pinned ? 'Unpin' : 'Pin',
+              icon: menuChat.pinned ? <PinOff /> : <Pin />,
+              onSelect: () => void useChats.getState().setPinned(menuChat.jid, !menuChat.pinned),
+            },
+            {
+              id: 'archive',
+              label: menuChat.archived ? 'Unarchive' : 'Archive',
+              icon: menuChat.archived ? <ArchiveRestore /> : <Archive />,
+              onSelect: () =>
+                void useChats.getState().setArchived(menuChat.jid, !menuChat.archived),
+            },
+            {
+              id: 'mute',
+              label: menuChat.muted ? 'Unmute' : 'Mute',
+              icon: menuChat.muted ? <Bell /> : <BellOff />,
+              onSelect: () => void useChats.getState().setMuted(menuChat.jid, !menuChat.muted),
+            },
+            {
+              id: 'favorite',
+              label: menuChat.favorite ? 'Remove from favorites' : 'Add to favorites',
+              icon: menuChat.favorite ? <StarOff /> : <Star />,
+              onSelect: () =>
+                void useChats.getState().setFavorite(menuChat.jid, !menuChat.favorite),
+            },
+            {
+              id: 'lists',
+              label: 'Add to list…',
+              icon: <ListPlus />,
+              onSelect: () => setListsFor(menuChat.jid),
+            },
+            { kind: 'separator', id: 's1' },
+            {
+              id: 'read',
+              label: 'Mark as read',
+              icon: <CheckCheck />,
+              disabled: menuChat.unread === 0,
+              onSelect: () => void useChats.getState().markRead(menuChat.jid),
+            },
+          ]
+        : [];
 
   const closeMenu = useCallback(() => setMenu(null), []);
 
@@ -288,6 +311,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
           );
         })}
       </div>
+      {newsSettings && <NewsSettingsDialog onClose={() => setNewsSettings(false)} />}
       <Menu
         open={!!menu}
         anchor={menu?.anchor ?? null}

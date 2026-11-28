@@ -35,6 +35,8 @@ import type {
   SearchHit,
   LocationDraft,
   EventDraft,
+  UpdateInfo,
+  NewsItem,
   CommunityGroup,
   ScheduledMessage,
 } from '../types';
@@ -1296,6 +1298,64 @@ export class MockBackend implements Backend {
       await this.wait();
       this.settings_ = clone(s);
       this.save();
+    },
+  };
+
+  // the browser preview pretends a release is out, so the banner and dialog can be seen
+  updates = {
+    check: async (): Promise<UpdateInfo> => {
+      await this.wait();
+      return {
+        current: __APP_VERSION__,
+        latest: '9.9.9',
+        available: true,
+        notes: '- A made-up release for the browser preview\n- Nothing is downloaded here',
+        url: 'https://github.com/whatszori/WhatsZori/releases',
+        size: 31_000_000,
+        canInstall: true,
+        checkedAt: Date.now(),
+      };
+    },
+    install: async (): Promise<void> => {
+      for (let i = 1; i <= 10; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        this.emit('update:progress', {
+          done: i * 3_100_000,
+          total: 31_000_000,
+          phase: 'downloading',
+        });
+      }
+      this.emit('update:progress', {
+        phase: 'failed',
+        done: 0,
+        total: 0,
+        error: 'Updating works in the desktop app',
+      });
+      throw new Error('Updating works in the desktop app');
+    },
+  };
+
+  news = {
+    fetch: async (): Promise<NewsItem[]> => {
+      await this.wait();
+      const day = 86_400_000;
+      return [
+        {
+          id: 'm1',
+          at: Date.now() - 3 * day,
+          kind: 'changelog',
+          title: 'WhatsZori 0.3',
+          text: 'Channels, communities, scheduled messages and albums.\n- Right-click *Send* to schedule\n- Channels have their own tab',
+          link: 'https://github.com/whatszori/WhatsZori/releases',
+        },
+        {
+          id: 'm2',
+          at: Date.now() - 2 * 3_600_000,
+          kind: 'security',
+          title: 'Update recommended',
+          text: 'A preview of a security notice. Real ones only come signed by WhatsZori.',
+        },
+      ];
     },
   };
 

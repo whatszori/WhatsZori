@@ -8,6 +8,7 @@ import * as Export from "./export.js";
 import * as Marketplace from "./marketplace.js";
 import * as Media from "./media.js";
 import * as Messages from "./messages.js";
+import * as News from "./news.js";
 import * as Notifications from "./notifications.js";
 import * as Plugins from "./plugins.js";
 import * as Privacy from "./privacy.js";
@@ -18,6 +19,7 @@ import * as Stickers from "./stickers.js";
 import * as System from "./system.js";
 import * as SystemTheme from "./systemtheme.js";
 import * as Themes from "./themes.js";
+import * as Updates from "./updates.js";
 import * as Window from "./window.js";
 export {
     Auth,
@@ -27,6 +29,7 @@ export {
     Marketplace,
     Media,
     Messages,
+    News,
     Notifications,
     Plugins,
     Privacy,
@@ -37,6 +40,7 @@ export {
     System,
     SystemTheme,
     Themes,
+    Updates,
     Window
 };
 

@@ -59,6 +59,7 @@ export type {
     MsgReactionEvent,
     MsgRemovedEvent,
     MsgStatusEvent,
+    NewsItem,
     NotificationOpenEvent,
     PluginChangedEvent,
     PluginFetchRequest,
@@ -85,5 +86,7 @@ export type {
     Sticker,
     SyncProgressEvent,
     ToastEvent,
-    TypingEvent
+    TypingEvent,
+    UpdateInfo,
+    UpdateProgressEvent
 } from "./models.js";

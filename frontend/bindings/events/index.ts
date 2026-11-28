@@ -119,6 +119,11 @@ export const SyncProgress = "sync:progress";
 export const Toast = "toast";
 
 /**
+ * Name of the custom event "update:progress".
+ */
+export const UpdateProgress = "update:progress";
+
+/**
  * Name of the custom event "wz:plugin:changed".
  */
 export const WzPluginChanged = "wz:plugin:changed";

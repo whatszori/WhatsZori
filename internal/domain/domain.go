@@ -779,3 +779,38 @@ type ScheduledMessage struct {
 type ScheduledChangedEvent struct {
 	ChatJID string `json:"chatJid"`
 }
+
+// what the update check found
+type UpdateInfo struct {
+	Current   string `json:"current"`
+	Latest    string `json:"latest"`
+	Available bool   `json:"available"`
+	// the release notes (Markdown) and page
+	Notes string `json:"notes"`
+	URL   string `json:"url"`
+	// the download's size; CanInstall = it can replace this program in place
+	Size       int64 `json:"size"`
+	CanInstall bool  `json:"canInstall"`
+	CheckedAt  int64 `json:"checkedAt"`
+}
+
+type UpdateProgressEvent struct {
+	Done  int64 `json:"done"`
+	Total int64 `json:"total"`
+	// downloading, restarting, failed
+	Phase string `json:"phase"`
+	Error string `json:"error,omitempty"`
+}
+
+// a message from the WhatsZori contact (changelogs, security notices, tips)
+type NewsItem struct {
+	ID string `json:"id"`
+	// ms
+	At int64 `json:"at"`
+	// changelog, security or tips
+	Kind  string `json:"kind"`
+	Title string `json:"title,omitempty"`
+	// WhatsApp formatting
+	Text string `json:"text"`
+	Link string `json:"link,omitempty"`
+}

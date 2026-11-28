@@ -20,6 +20,8 @@ import { ViewButtons } from '../../plugin-core/host';
 import { ActivityIndicator } from '../../plugin-core/ActivityIndicator';
 import { buildChatList, type ChatFilter } from '../../stores/chat-selectors';
 import { SectionTabs, useSectionTabs } from './SectionTabs';
+import { useNewsChat } from '../../stores/news';
+import { UpdateBanner } from '../updates/Updates';
 import { useChats } from '../../stores/chats';
 import { useUI } from '../../stores/ui';
 import { IconButton, Input, Logo, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
@@ -81,10 +83,20 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
     },
   ];
 
-  const list = useMemo(
-    () => buildChatList(Object.values(chats), filter, query),
-    [chats, filter, query],
-  );
+  const newsChat = useNewsChat();
+  const list = useMemo(() => {
+    const all = Object.values(chats);
+    // the WhatsZori contact sits among the chats (not channels or communities)
+    const q = query.trim().toLowerCase();
+    if (
+      newsChat &&
+      section === 'chats' &&
+      (filter === 'all' || (filter === 'unread' && newsChat.unread > 0)) &&
+      (!q || 'whatszori'.includes(q))
+    )
+      all.push(newsChat);
+    return buildChatList(all, filter, query);
+  }, [chats, filter, query, newsChat, section]);
 
   const searching = !showArchived && query.trim().length >= 2;
 
@@ -244,6 +256,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
       <ChatList view={list} showArchived={showArchived} query={query} filter={filter} />
       {searching && <MessageHits query={query} />}
 
+      <UpdateBanner />
       <NewChatDialog />
       <PluginSlot name="sidebar.footer" className="wz-chat-pane__footer" />
     </div>

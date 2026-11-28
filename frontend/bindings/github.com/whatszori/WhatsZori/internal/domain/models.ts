@@ -694,6 +694,30 @@ export interface MsgStatusEvent {
 }
 
 /**
+ * a message from the WhatsZori contact (changelogs, security notices, tips)
+ */
+export interface NewsItem {
+    "id": string;
+
+    /**
+     * ms
+     */
+    "at": number;
+
+    /**
+     * changelog, security or tips
+     */
+    "kind": string;
+    "title"?: string;
+
+    /**
+     * WhatsApp formatting
+     */
+    "text": string;
+    "link"?: string;
+}
+
+/**
  * a notification was clicked: open this chat (and focus the composer for "Reply" without a field)
  */
 export interface NotificationOpenEvent {
@@ -997,4 +1021,37 @@ export interface TypingEvent {
     "senderJid": string;
     "senderName": string;
     "typing": boolean;
+}
+
+/**
+ * what the update check found
+ */
+export interface UpdateInfo {
+    "current": string;
+    "latest": string;
+    "available": boolean;
+
+    /**
+     * the release notes (Markdown) and page
+     */
+    "notes": string;
+    "url": string;
+
+    /**
+     * the download's size; CanInstall = it can replace this program in place
+     */
+    "size": number;
+    "canInstall": boolean;
+    "checkedAt": number;
+}
+
+export interface UpdateProgressEvent {
+    "done": number;
+    "total": number;
+
+    /**
+     * downloading, restarting, failed
+     */
+    "phase": string;
+    "error"?: string;
 }

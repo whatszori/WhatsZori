@@ -30,14 +30,26 @@ function useAvatarUrl(jid: JID | undefined, size: number): string {
 
 // WhatsApp's own account ("+0"): its picture from the server, or a green mark until then
 const OFFICIAL = '0@s.whatsapp.net';
+// the WhatsZori contact (stores/news NEWS_JID): the app's own logo, nothing to fetch
+const WHATSZORI = 'whatszori@news';
 
 export function Avatar({ name, jid, size = 40, group, online }: AvatarProps) {
   const official = jid === OFFICIAL;
   const text = official || PHONE_LIKE.test(name.trim()) ? '' : initials(name);
   const Fallback = official ? MessageCircle : group ? Users : User;
-  const url = useAvatarUrl(jid, size);
+  const url = useAvatarUrl(jid === WHATSZORI ? undefined : jid, size);
   const [loaded, setLoaded] = useState('');
   const [, setMissing] = useState(0);
+  if (jid === WHATSZORI)
+    return (
+      <span
+        className="wz-avatar wz-avatar--photo wz-avatar--whatszori"
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      >
+        <img className="wz-avatar__img" src="/logo.svg" alt="" draggable={false} />
+      </span>
+    );
   const showImg = url !== '' && !missingAvatars.has(url);
   return (
     <span

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellRing, Info } from 'lucide-react';
+import { updateNews } from '../../../stores/news';
 import { backend, type AppSettings } from '../../../api';
 import { useSettings } from '../../../stores/settings';
 import { toastError } from '../../../stores/toasts';
@@ -9,6 +10,7 @@ import { Group, Page } from './common';
 type Notifications = AppSettings['notifications'];
 
 export function NotificationsSection() {
+  const newsHidden = useSettings((st) => !!st.settings.news?.hidden);
   const n = useSettings((s) => s.settings.notifications);
   const settings = useSettings((s) => s.settings);
   const update = useSettings((s) => s.update);
@@ -120,6 +122,14 @@ export function NotificationsSection() {
           notification instead of one each.
         </span>
       </p>
+      <Group title="WhatsZori contact">
+        <Toggle
+          label="Show the WhatsZori contact"
+          description="News from the app in your chat list: what's new, security notices, tips. You pick which in its Notification settings."
+          checked={!newsHidden}
+          onChange={(on) => updateNews(() => ({ hidden: !on }))}
+        />
+      </Group>
     </Page>
   );
 }

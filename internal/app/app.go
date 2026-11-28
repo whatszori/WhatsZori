@@ -138,6 +138,8 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Description: "Desktop WhatsApp client",
 		Services: append(toastService,
 			application.NewService(services.NewSystem(Version, cfg.Paths, a.boot, shell{a})),
+			application.NewService(services.NewUpdates(Version, events.Wails{}, a.quit)),
+			application.NewService(services.NewNews(Version)),
 			application.NewService(services.NewSettings(store, events.Wails{})),
 			application.NewService(a.sysTheme),
 			application.NewService(services.NewThemes(cfg.Paths.Themes, events.Wails{}, filePicker{a})),

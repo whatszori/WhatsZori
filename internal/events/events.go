@@ -42,6 +42,8 @@ const (
 	Toast        = "toast"
 	// a chat's scheduled messages changed (added, sent, failed, deleted)
 	ScheduledChanged = "scheduled:changed"
+	// installing an update: download progress, restarting, failed
+	UpdateProgress = "update:progress"
 )
 
 // All lists every event name, for the sync test.
@@ -49,7 +51,7 @@ var All = []string{
 	SystemThemeChanged, ThemeChanged, SettingsChanged, ToastShow, ToastWithdraw, PluginChanged,
 	AuthQR, AuthState, AuthError, ConnState, MsgBatch, MsgStatus, MsgEdited, MsgDeleted, MsgReaction, MsgRemoved,
 	ChatUpdate, ChatRemoved, AvatarChange, ChatCleared, ExportProg, NotifyOpen, Presence, ChatTyping, StatusUpdate, SyncProgress, Toast,
-	ScheduledChanged,
+	ScheduledChanged, UpdateProgress,
 }
 
 func init() {
@@ -82,6 +84,7 @@ func init() {
 	application.RegisterEvent[domain.SyncProgressEvent](SyncProgress)
 	application.RegisterEvent[domain.ToastEvent](Toast)
 	application.RegisterEvent[domain.ScheduledChangedEvent](ScheduledChanged)
+	application.RegisterEvent[domain.UpdateProgressEvent](UpdateProgress)
 }
 
 type Emitter interface {

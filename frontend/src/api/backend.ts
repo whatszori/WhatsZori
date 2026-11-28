@@ -34,6 +34,8 @@ import type {
   Reaction,
   SearchHit,
   LocationDraft,
+  UpdateInfo,
+  NewsItem,
   CommunityGroup,
   ScheduledMessage,
   EventDraft,
@@ -301,6 +303,18 @@ export interface UserThemeService {
 
 export type Unsubscribe = () => void;
 
+export interface UpdateService {
+  // asks GitHub for the latest release
+  check(): Promise<UpdateInfo>;
+  // downloads, checks and swaps in the new version, then restarts (progress: update:progress)
+  install(): Promise<void>;
+}
+
+export interface NewsService {
+  // the WhatsZori contact's messages, from the project's signed feed
+  fetch(): Promise<NewsItem[]>;
+}
+
 export interface Backend {
   // 'mock' in a plain browser, 'wails' inside the desktop app (everything from Go)
   readonly kind: 'mock' | 'wails';
@@ -322,6 +336,8 @@ export interface Backend {
   export: ExportService;
   notifications: NotificationService;
   settings: SettingsService;
+  updates: UpdateService;
+  news: NewsService;
   on<E extends BackendEventName>(
     event: E,
     handler: (payload: BackendEvents[E]) => void,

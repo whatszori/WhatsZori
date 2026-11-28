@@ -9,6 +9,8 @@ import { clampSidebar, useUI } from '../stores/ui';
 import { nativeTheme } from '../theme/theme-manager';
 import { registerDemoPlugins } from '../plugin-core/demo';
 import { registerAppCommands } from '../plugin-core/app-commands';
+import { startUpdateChecks } from '../stores/updates';
+import { startNews } from '../stores/news';
 import { loadPlugins } from '../plugin-core/loader';
 import { useUserThemes } from '../themes/user-themes';
 import { useAppearance } from './useAppearance';
@@ -30,6 +32,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
       backend.on('wz:systheme:changed', (p) => useSettings.getState().setSystem(p)),
       backend.on('wz:theme:changed', (c) => useUserThemes.getState().fileChanged(c)),
       registerAppCommands(),
+      startUpdateChecks(),
+      startNews(),
     ];
     void useSettings
       .getState()

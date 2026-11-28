@@ -1,6 +1,9 @@
 import { useMemo, useRef, type PointerEvent as RPointerEvent, type KeyboardEvent } from 'react';
 import { ChatListPane } from '../features/chat-list/ChatListPane';
 import { Conversation } from '../features/conversation/Conversation';
+import { NewsView } from '../features/news/NewsView';
+import { NEWS_JID } from '../stores/news';
+import { UpdateDialog } from '../features/updates/Updates';
 import { NoChatSelected } from '../features/conversation/EmptyStates';
 import { SettingsView } from '../features/settings/SettingsView';
 import { ChangesView } from '../features/changes/ChangesView';
@@ -124,11 +127,14 @@ export function MainLayout() {
   const rail = useSettings((s) => s.settings.appearance.layout === 'rail');
   useGlobalShortcuts();
 
-  const conversation = activeChat ? (
-    <Conversation key={activeChat} jid={activeChat} />
-  ) : (
-    <NoChatSelected />
-  );
+  const conversation =
+    activeChat === NEWS_JID ? (
+      <NewsView />
+    ) : activeChat ? (
+      <Conversation key={activeChat} jid={activeChat} />
+    ) : (
+      <NoChatSelected />
+    );
 
   if (rail) {
     const sidebar =
@@ -169,6 +175,7 @@ export function MainLayout() {
           </main>
         </div>
         {isDemo && <DevPanel />}
+        <UpdateDialog />
       </div>
     );
   }
@@ -200,6 +207,7 @@ export function MainLayout() {
         </main>
       </div>
       {isDemo && <DevPanel />}
+      <UpdateDialog />
     </div>
   );
 }

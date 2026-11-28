@@ -37,6 +37,7 @@ export const WA_EVENTS = {
   syncProgress: 'sync:progress',
   toast: 'toast',
   scheduledChanged: 'scheduled:changed',
+  updateProgress: 'update:progress',
 } as const;
 
 export type WaEventName = (typeof WA_EVENTS)[keyof typeof WA_EVENTS];

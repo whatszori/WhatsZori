@@ -230,6 +230,38 @@ export interface ScheduledMessage {
   error?: string;
 }
 
+// what the update check found
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  available: boolean;
+  // the release notes (Markdown) and page
+  notes: string;
+  url: string;
+  size: number;
+  // it can replace this program in place (else: the release page)
+  canInstall: boolean;
+  checkedAt: number;
+}
+
+export interface UpdateProgress {
+  done: number;
+  total: number;
+  phase: 'downloading' | 'restarting' | 'failed';
+  error?: string;
+}
+
+// a message from the WhatsZori contact
+export interface NewsItem {
+  id: string;
+  at: number;
+  kind: 'changelog' | 'security' | 'tips' | (string & {});
+  title?: string;
+  // WhatsApp formatting
+  text: string;
+  link?: string;
+}
+
 // a pin to send
 export interface LocationDraft {
   lat: number;
@@ -671,6 +703,16 @@ export interface AppSettings {
   themeModules: Record<string, boolean>;
   // file name of the enabled CSS theme from the user's themes folder
   userTheme: string | null;
+  // checking GitHub for a newer WhatsZori (on unless turned off)
+  updates?: {
+    autoCheck?: boolean;
+  };
+  // the WhatsZori contact: hidden, which kinds of messages it shows, what was read (ms)
+  news?: {
+    hidden?: boolean;
+    kinds?: { changelog?: boolean; security?: boolean; tips?: boolean };
+    lastRead?: number;
+  };
   ui: {
     sidebarWidth: number;
     // the chat list as a column of avatars
@@ -747,6 +789,7 @@ export interface BackendEvents extends WzEvents {
   toast: Toast;
   // a chat's scheduled messages changed (added, sent, failed, deleted)
   'scheduled:changed': { chatJid: JID };
+  'update:progress': UpdateProgress;
 }
 
 export type BackendEventName = keyof BackendEvents;

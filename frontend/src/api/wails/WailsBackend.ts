@@ -8,6 +8,7 @@ import {
   Marketplace,
   Media,
   Messages,
+  News,
   Notifications,
   Plugins,
   Privacy,
@@ -18,6 +19,7 @@ import {
   System,
   SystemTheme,
   Themes,
+  Updates,
   Window,
 } from '../../../bindings/github.com/whatszori/WhatsZori/internal/services';
 import type * as Go from '../../../bindings/github.com/whatszori/WhatsZori/internal/domain/models';
@@ -64,6 +66,8 @@ import type {
   SearchHit,
   UserTheme,
   LocationDraft,
+  UpdateInfo,
+  NewsItem,
   CommunityGroup,
   ScheduledMessage,
   EventDraft,
@@ -381,6 +385,15 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  updates = {
+    check: async (): Promise<UpdateInfo> => as<UpdateInfo>(await Updates.Check()),
+    install: () => Updates.Install(),
+  };
+
+  news = {
+    fetch: async (): Promise<NewsItem[]> => ((await News.Fetch()) ?? []) as NewsItem[],
   };
 
   system = {
