@@ -33,7 +33,7 @@ import (
 )
 
 // Version is overridden at build time with -ldflags "-X .../internal/app.Version=...".
-var Version = "1.0.0"
+var Version = "1.1.0"
 
 const (
 	appID = "io.github.whatszori.whatszori"
