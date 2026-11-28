@@ -377,6 +377,10 @@ func (m *Manager) Logout(ctx context.Context) error {
 		m.qrCancel()
 	}
 	m.mu.Unlock()
+	if cli == nil {
+		// never started (no connection allowed): nothing to unlink
+		return nil
+	}
 	var err error
 	if cli.IsConnected() && cli.IsLoggedIn() {
 		err = cli.Logout(ctx)

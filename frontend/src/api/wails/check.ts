@@ -118,6 +118,9 @@ export type Checks = [
   Assert<SameKeys<Payload<'scheduled:changed'>, Go.ScheduledChangedEvent>>,
   Assert<SameKeys<Payload<'update:progress'>, Go.UpdateProgressEvent>>,
   Assert<SameKeys<T.UpdateInfo, Go.UpdateInfo>>,
+  Assert<SameKeys<T.Account, Go.Account>>,
+  Assert<SameKeys<Payload<'accounts:changed'>, Go.AccountsChangedEvent>>,
+  Assert<SameKeys<Payload<'account:switched'>, Go.AccountSwitchedEvent>>,
   Assert<SameKeys<T.NewsItem, Go.NewsItem>>,
 
   // names: the WA event list, BackendEvents and what Go registered all agree

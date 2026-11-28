@@ -13,9 +13,9 @@ import (
 
 // Status is the status updates screen. Everything WhatsApp sends to status@broadcast is kept,
 // deleted ones too, with their media.
-type Status struct{ c *core.Core }
+type Status struct{ c func() *core.Core }
 
-func NewStatus(c *core.Core) *Status { return &Status{c: c} }
+func NewStatus(c func() *core.Core) *Status { return &Status{c: c} }
 
 // List returns the last day of statuses, or everything kept when all is set.
 func (s *Status) List(all bool) ([]domain.StatusGroup, error) {
@@ -25,7 +25,7 @@ func (s *Status) List(all bool) ([]domain.StatusGroup, error) {
 	if !all {
 		since = time.Now().Add(-24 * time.Hour).UnixMilli()
 	}
-	out, err := s.c.View(ctx).Statuses(ctx, s.c.DB, since)
+	out, err := s.c().View(ctx).Statuses(ctx, s.c().DB, since)
 	if out == nil {
 		out = []domain.StatusGroup{}
 	}
@@ -41,14 +41,14 @@ func (s *Status) View(pk string, ghost bool) (sent bool, err error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	m, err := repo.GetMessage(ctx, s.c.DB, id)
+	m, err := repo.GetMessage(ctx, s.c().DB, id)
 	if err != nil {
 		return false, err
 	}
 	if m.ChatJID != repo.StatusChat {
 		return false, errNotStatus
 	}
-	if err := repo.MarkStatusSeen(ctx, s.c.DB, id, time.Now().UnixMilli()); err != nil {
+	if err := repo.MarkStatusSeen(ctx, s.c().DB, id, time.Now().UnixMilli()); err != nil {
 		return false, err
 	}
 	if ghost || m.FromMe || m.ReadSent {
@@ -58,9 +58,9 @@ func (s *Status) View(pk string, ghost bool) (sent bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	sent, err = s.c.Gate.StatusViewed(ctx, poster, m.MsgID, time.UnixMilli(m.TS))
+	sent, err = s.c().Gate.StatusViewed(ctx, poster, m.MsgID, time.UnixMilli(m.TS))
 	if sent {
-		_ = repo.MarkReadSent(context.Background(), s.c.DB, repo.StatusChat, []string{m.MsgID})
+		_ = repo.MarkReadSent(context.Background(), s.c().DB, repo.StatusChat, []string{m.MsgID})
 	}
 	return sent, err
 }

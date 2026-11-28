@@ -20,11 +20,11 @@ import (
 // Stickers is the sticker tab of the emoji picker: the user's own stickers from <config>/stickers
 // and the ones recently seen in chats.
 type Stickers struct {
-	c   *core.Core
+	c   func() *core.Core
 	dir string
 }
 
-func NewStickers(c *core.Core, dir string) *Stickers { return &Stickers{c: c, dir: dir} }
+func NewStickers(c func() *core.Core, dir string) *Stickers { return &Stickers{c: c, dir: dir} }
 
 const recentPrefix = "pk:"
 
@@ -64,7 +64,7 @@ func (s *Stickers) Mine() ([]domain.Sticker, error) {
 func (s *Stickers) Recent() ([]domain.Sticker, error) {
 	ctx, cancel := call()
 	defer cancel()
-	pks, err := repo.RecentStickers(ctx, s.c.DB, 48)
+	pks, err := repo.RecentStickers(ctx, s.c().DB, 48)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (s *Stickers) Send(jid, id string) (domain.Message, error) {
 		if err != nil {
 			return domain.Message{}, err
 		}
-		return s.c.Sender.ResendSticker(ctx, n, jid)
+		return s.c().Sender.ResendSticker(ctx, n, jid)
 	}
 	if !assets.ValidPluginID(id) || !strings.EqualFold(filepath.Ext(id), ".webp") {
 		return domain.Message{}, errNoSticker
@@ -130,5 +130,5 @@ func (s *Stickers) Send(jid, id string) (domain.Message, error) {
 	if err != nil {
 		return domain.Message{}, err
 	}
-	return s.c.Sender.SendSticker(ctx, jid, webp)
+	return s.c().Sender.SendSticker(ctx, jid, webp)
 }

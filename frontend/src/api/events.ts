@@ -38,6 +38,8 @@ export const WA_EVENTS = {
   toast: 'toast',
   scheduledChanged: 'scheduled:changed',
   updateProgress: 'update:progress',
+  accountsChanged: 'accounts:changed',
+  accountSwitched: 'account:switched',
 } as const;
 
 export type WaEventName = (typeof WA_EVENTS)[keyof typeof WA_EVENTS];

@@ -9,6 +9,7 @@ import {
   Puzzle,
   ShieldCheck,
   Store,
+  Users,
 } from 'lucide-react';
 import type { SettingsSection } from '../../../stores/ui';
 import { AboutSection } from './AboutSection';
@@ -19,6 +20,8 @@ import { NotificationsSection } from './NotificationsSection';
 import { PrivacySection } from './PrivacySection';
 import { ProfileSection } from './ProfileSection';
 import { ThemesSection } from './ThemesSection';
+import { Page } from './common';
+import { AccountsSection } from '../../accounts/Accounts';
 
 export interface SectionInfo {
   id: SettingsSection;
@@ -33,6 +36,12 @@ export const SECTIONS: SectionInfo[] = [
     label: 'Profile',
     hint: 'Name, about, phone number',
     icon: <CircleUser size={18} />,
+  },
+  {
+    id: 'accounts',
+    label: 'Accounts',
+    hint: 'Several numbers in one WhatsZori',
+    icon: <Users size={18} />,
   },
   {
     id: 'appearance',
@@ -78,6 +87,12 @@ export function SectionBody({ section }: { section: SettingsSection }) {
   switch (section) {
     case 'profile':
       return <ProfileSection />;
+    case 'accounts':
+      return (
+        <Page title="Accounts" lead="Add your other numbers: a shop, work, personal.">
+          <AccountsSection />
+        </Page>
+      );
     case 'notifications':
       return <NotificationsSection />;
     case 'privacy':

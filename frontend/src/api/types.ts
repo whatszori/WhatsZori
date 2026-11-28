@@ -230,6 +230,22 @@ export interface ScheduledMessage {
   error?: string;
 }
 
+// one WhatsApp account in WhatsZori (there can be several)
+export interface Account {
+  id: string;
+  // what the user called it; empty: its name or number
+  label?: string;
+  name?: string;
+  phone?: string;
+  jid?: JID;
+  state: AuthState;
+  conn: ConnState;
+  // the one the window shows
+  active: boolean;
+  // chats with unread messages (not muted or archived)
+  unread: number;
+}
+
 // what the update check found
 export interface UpdateInfo {
   current: string;
@@ -790,6 +806,10 @@ export interface BackendEvents extends WzEvents {
   // a chat's scheduled messages changed (added, sent, failed, deleted)
   'scheduled:changed': { chatJid: JID };
   'update:progress': UpdateProgress;
+  // the accounts list changed (unread counts, someone linked), or a notification of another
+  // account switched the window to it (the page reloads)
+  'accounts:changed': { accounts: Account[] };
+  'account:switched': { id: string };
 }
 
 export type BackendEventName = keyof BackendEvents;

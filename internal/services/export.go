@@ -17,14 +17,14 @@ type FolderPicker interface {
 }
 
 type Export struct {
-	c      *core.Core
+	c      func() *core.Core
 	picker FolderPicker
 
 	mu     sync.Mutex
 	cancel context.CancelFunc
 }
 
-func NewExport(c *core.Core, p FolderPicker) *Export { return &Export{c: c, picker: p} }
+func NewExport(c func() *core.Core, p FolderPicker) *Export { return &Export{c: c, picker: p} }
 
 var errExportRunning = errors.New("an export is already running")
 
@@ -51,10 +51,10 @@ func (e *Export) Run(opts domain.ExportOptions) (string, error) {
 		return "", err
 	}
 	progress := func(phase string, done, total int) {
-		e.c.Emit.Emit(events.ExportProg, domain.ExportProgressEvent{JID: opts.JID, Phase: phase, Done: done, Total: total})
+		e.c().Emit.Emit(events.ExportProg, domain.ExportProgressEvent{JID: opts.JID, Phase: phase, Done: done, Total: total})
 	}
 	job := &export.Job{
-		DB: e.c.DB, View: e.c.View(ctx), Media: e.c.Media, MediaDir: e.c.Paths.Media,
+		DB: e.c().DB, View: e.c().View(ctx), Media: e.c().Media, MediaDir: e.c().Paths.Media,
 		Opts: opts, Dir: dir, Progress: progress,
 	}
 	out, err := job.Run(ctx)
@@ -80,5 +80,5 @@ func (e *Export) Cancel() {
 
 // Reveal opens a finished export's folder.
 func (e *Export) Open(folder string) error {
-	return e.c.OpenFolder(folder)
+	return e.c().OpenFolder(folder)
 }

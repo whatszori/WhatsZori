@@ -34,6 +34,7 @@ import type {
   Reaction,
   SearchHit,
   LocationDraft,
+  Account,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -303,6 +304,19 @@ export interface UserThemeService {
 
 export type Unsubscribe = () => void;
 
+export interface AccountService {
+  list(): Promise<Account[]>;
+  // makes a new account and shows it (reload the page: it opens on the QR code)
+  add(): Promise<string>;
+  // shows another account (reload the page after)
+  switch(id: string): Promise<void>;
+  rename(id: string, label: string): Promise<void>;
+  // unlinks it and deletes its data from this computer; not the first one
+  remove(id: string): Promise<void>;
+  // the chat a notification of another account asked to open, once
+  takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
+}
+
 export interface UpdateService {
   // asks GitHub for the latest release
   check(): Promise<UpdateInfo>;
@@ -337,6 +351,7 @@ export interface Backend {
   notifications: NotificationService;
   settings: SettingsService;
   updates: UpdateService;
+  accounts: AccountService;
   news: NewsService;
   on<E extends BackendEventName>(
     event: E,

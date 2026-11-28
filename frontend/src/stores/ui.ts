@@ -9,6 +9,7 @@ export type View = 'chats' | 'settings' | 'changes' | 'status' | 'plugin';
 export type RailPanel = 'chats' | 'calls' | 'status';
 export type SettingsSection =
   | 'profile'
+  | 'accounts'
   | 'appearance'
   | 'notifications'
   | 'privacy'

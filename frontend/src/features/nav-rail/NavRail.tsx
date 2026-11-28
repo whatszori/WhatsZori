@@ -7,6 +7,7 @@ import { useUI, type RailPanel } from '../../stores/ui';
 import { Avatar, Tooltip } from '../../ui';
 import { RailViewButtons } from '../../plugin-core/host';
 import { ActivityIndicator } from '../../plugin-core/ActivityIndicator';
+import { AccountSwitcher } from '../accounts/Accounts';
 import './NavRail.css';
 
 type RailItem = 'chats' | 'archived' | 'calls' | 'status' | 'changes' | 'settings' | 'plugin';
@@ -125,6 +126,7 @@ export function NavRail() {
       </div>
       <div className="wz-rail__group">
         <ActivityIndicator rail />
+        <AccountSwitcher rail />
         <RailButton
           item="settings"
           label="Settings"

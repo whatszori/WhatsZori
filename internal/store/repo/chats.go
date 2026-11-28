@@ -224,3 +224,11 @@ func SetParent(ctx context.Context, q DBTX, group, parent string) error {
 
 // IsChannel tells channel JIDs (…@newsletter) apart.
 func IsChannel(jid string) bool { return strings.HasSuffix(jid, "@newsletter") }
+
+// UnreadChats counts chats with unread messages that aren't muted or archived (now = muted_until check).
+func UnreadChats(ctx context.Context, q DBTX) (int, error) {
+	var n int
+	err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM chats WHERE unread > 0 AND archived = 0 AND jid <> 'status@broadcast'
+		AND (muted_until = 0 OR (muted_until > 0 AND muted_until < CAST(strftime('%s', 'now') AS INTEGER) * 1000))`).Scan(&n)
+	return n, err
+}

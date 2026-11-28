@@ -22,6 +22,7 @@ import { buildChatList, type ChatFilter } from '../../stores/chat-selectors';
 import { SectionTabs, useSectionTabs } from './SectionTabs';
 import { useNewsChat } from '../../stores/news';
 import { UpdateBanner } from '../updates/Updates';
+import { AccountSwitcher } from '../accounts/Accounts';
 import { useChats } from '../../stores/chats';
 import { useUI } from '../../stores/ui';
 import { IconButton, Input, Logo, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
@@ -161,6 +162,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
             </>
           ) : (
             <>
+              <AccountSwitcher />
               <IconButton
                 label="Status"
                 icon={<CircleDashed size={18} />}

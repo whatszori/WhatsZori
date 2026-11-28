@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, RefreshCw, Smartphone } from 'lucide-react';
+import { AuthAccounts } from '../accounts/Accounts';
 import { backend, devControls } from '../../api';
 import { formatPairingCode, isValidPhone } from '../../lib/format';
 import { useConnection } from '../../stores/connection';
@@ -242,6 +243,7 @@ export function AuthScreen() {
         ) : (
           <PhonePanel onBack={() => setMode('qr')} />
         )}
+        <AuthAccounts />
       </div>
       <Disclaimer />
     </main>

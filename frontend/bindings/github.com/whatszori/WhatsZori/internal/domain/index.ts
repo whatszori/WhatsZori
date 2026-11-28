@@ -10,6 +10,9 @@ export {
 } from "./models.js";
 
 export type {
+    Account,
+    AccountSwitchedEvent,
+    AccountsChangedEvent,
     AuthErrorEvent,
     AuthStatus,
     AvatarChangedEvent,

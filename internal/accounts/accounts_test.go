@@ -1,0 +1,113 @@
+package accounts
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+
+	"github.com/whatszori/WhatsZori/internal/config"
+	"github.com/whatszori/WhatsZori/internal/events"
+	"github.com/whatszori/WhatsZori/internal/settings"
+)
+
+type rec struct {
+	mu    sync.Mutex
+	names []string
+}
+
+func (r *rec) Emit(name string, _ any) {
+	r.mu.Lock()
+	r.names = append(r.names, name)
+	r.mu.Unlock()
+}
+
+func (r *rec) has(name string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, n := range r.names {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+func open(t *testing.T, root string, out events.Emitter) *Manager {
+	t.Helper()
+	p := config.NewPaths(root)
+	if err := p.Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	st, err := settings.Open(p.SettingsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := New(context.Background(), Options{Paths: p, Settings: st, Version: "test", NoConnect: true, Out: out})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func TestAccounts(t *testing.T) {
+	root := t.TempDir()
+	out := &rec{}
+	m := open(t, root, out)
+	if len(m.List(context.Background())) != 1 || m.Current() != m.Main() {
+		t.Fatal("a new install has one account, the first")
+	}
+	// the first account keeps the config folder itself
+	if _, err := os.Stat(filepath.Join(root, "whatszori.db")); err != nil {
+		t.Fatal("main database not in the config folder")
+	}
+
+	id, err := m.Add(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "accounts", id, "whatszori.db")); err != nil {
+		t.Fatal("the new account has no database of its own")
+	}
+	if m.Current() != m.Main() {
+		t.Fatal("adding switched by itself")
+	}
+
+	// a background account's events don't reach the window
+	gate{m: m, id: id, out: out}.Emit(events.MsgBatch, nil)
+	if out.has(events.MsgBatch) {
+		t.Fatal("a background account's message reached the window")
+	}
+	if err := m.Switch(id); err != nil {
+		t.Fatal(err)
+	}
+	gate{m: m, id: id, out: out}.Emit(events.MsgBatch, nil)
+	if !out.has(events.MsgBatch) || m.Current() == m.Main() {
+		t.Fatal("the active account's events don't reach the window")
+	}
+	if err := m.Rename(id, "Shop"); err != nil {
+		t.Fatal(err)
+	}
+
+	// it all comes back after a restart
+	m.Stop()
+	m2 := open(t, root, &rec{})
+	list := m2.List(context.Background())
+	if len(list) != 2 || !list[1].Active || list[1].Label != "Shop" {
+		t.Fatalf("after restart: %+v", list)
+	}
+	if err := m2.Remove(context.Background(), MainID); err == nil {
+		t.Fatal("the first account was removed")
+	}
+	if err := m2.Remove(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "accounts", id)); !os.IsNotExist(err) {
+		t.Fatal("the removed account's folder is still there")
+	}
+	if len(m2.List(context.Background())) != 1 || m2.Current() != m2.Main() {
+		t.Fatal("after removing, the first account is shown")
+	}
+	m2.Stop()
+}

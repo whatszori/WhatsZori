@@ -24,7 +24,7 @@ import (
 func (s *Chats) SetFavorite(jid string, on bool) error {
 	ctx, cancel := call()
 	defer cancel()
-	if err := repo.SetFavorite(ctx, s.c.DB, jid, on); err != nil {
+	if err := repo.SetFavorite(ctx, s.c().DB, jid, on); err != nil {
 		return err
 	}
 	s.emitChat(ctx, jid)
@@ -39,26 +39,26 @@ func (s *Chats) Open(jid string) (domain.Chat, error) {
 	if err != nil || j.User == "" {
 		return domain.Chat{}, fmt.Errorf("bad chat %q", jid)
 	}
-	if err := repo.EnsureChat(ctx, s.c.DB, jid, j.Server == types.GroupServer); err != nil {
+	if err := repo.EnsureChat(ctx, s.c().DB, jid, j.Server == types.GroupServer); err != nil {
 		return domain.Chat{}, err
 	}
-	row, err := repo.GetChat(ctx, s.c.DB, jid)
+	row, err := repo.GetChat(ctx, s.c().DB, jid)
 	if err != nil {
 		return domain.Chat{}, err
 	}
-	return s.c.View(ctx).Chat(ctx, s.c.DB, row)
+	return s.c().View(ctx).Chat(ctx, s.c().DB, row)
 }
 
 // Clear deletes the chat's messages on this computer only; the phone and other people keep them.
 func (s *Chats) Clear(jid string) error {
 	ctx, cancel := call()
 	defer cancel()
-	files, err := repo.ClearChat(ctx, s.c.DB, jid)
+	files, err := repo.ClearChat(ctx, s.c().DB, jid)
 	if err != nil {
 		return err
 	}
-	s.c.RemoveFiles(ctx, files)
-	s.c.Emit.Emit(events.ChatCleared, domain.ChatRemovedEvent{JID: jid})
+	s.c().RemoveFiles(ctx, files)
+	s.c().Emit.Emit(events.ChatCleared, domain.ChatRemovedEvent{JID: jid})
 	s.emitChat(ctx, jid)
 	return nil
 }
@@ -67,7 +67,7 @@ func (s *Chats) Clear(jid string) error {
 func (s *Chats) Delete(jid string) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func (s *Chats) Delete(jid string) error {
 	}
 	var ts time.Time
 	var key *waCommon.MessageKey
-	if last, err := repo.LastMessage(ctx, s.c.DB, jid); err == nil {
+	if last, err := repo.LastMessage(ctx, s.c().DB, jid); err == nil {
 		ts = time.UnixMilli(last.TS)
 		fromMe := last.FromMe
 		key = &waCommon.MessageKey{ID: &last.MsgID, RemoteJID: &jid, FromMe: &fromMe}
@@ -88,12 +88,12 @@ func (s *Chats) Delete(jid string) error {
 	if err := cli.SendAppState(ctx, appstate.BuildDeleteChat(j, ts, key, true)); err != nil {
 		return fmt.Errorf("WhatsApp didn't take the change: %w", err)
 	}
-	files, err := repo.DeleteChat(ctx, s.c.DB, jid)
+	files, err := repo.DeleteChat(ctx, s.c().DB, jid)
 	if err != nil {
 		return err
 	}
-	s.c.RemoveFiles(ctx, files)
-	s.c.Emit.Emit(events.ChatRemoved, domain.ChatRemovedEvent{JID: jid})
+	s.c().RemoveFiles(ctx, files)
+	s.c().Emit.Emit(events.ChatRemoved, domain.ChatRemovedEvent{JID: jid})
 	return nil
 }
 
@@ -108,7 +108,7 @@ func (s *Chats) isBlocked(ctx context.Context, jid string) bool {
 	blocked.Lock()
 	defer blocked.Unlock()
 	if time.Since(blocked.at) > time.Minute {
-		cli, err := s.c.Mgr.Ready()
+		cli, err := s.c().Mgr.Ready()
 		if err != nil {
 			return blocked.jids[jid]
 		}
@@ -118,7 +118,7 @@ func (s *Chats) isBlocked(ctx context.Context, jid string) bool {
 		}
 		blocked.jids = map[string]bool{}
 		for _, j := range list {
-			blocked.jids[s.c.JIDs.Key(ctx, j)] = true
+			blocked.jids[s.c().JIDs.Key(ctx, j)] = true
 		}
 		blocked.at = time.Now()
 	}
@@ -128,7 +128,7 @@ func (s *Chats) isBlocked(ctx context.Context, jid string) bool {
 func (s *Chats) SetBlocked(jid string, block bool) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -150,14 +150,14 @@ func (s *Chats) SetBlocked(jid string, block bool) error {
 func (s *Chats) SetDisappearing(jid string, seconds int) error {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.SetDisappearing(ctx, jid, seconds)
+	return s.c().Sender.SetDisappearing(ctx, jid, seconds)
 }
 
 // SyncChannels refreshes the channels we follow (at most every few minutes).
 func (s *Chats) SyncChannels() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	return s.c.SyncChannels(ctx)
+	return s.c().SyncChannels(ctx)
 }
 
 // RefreshChannel fetches a channel's newest posts (older: the page before the oldest we have)
@@ -165,37 +165,37 @@ func (s *Chats) SyncChannels() error {
 func (s *Chats) RefreshChannel(jid string, older bool) (bool, error) {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return false, err
 	}
-	return wa.RefreshChannel(ctx, cli, s.c.In, s.c.DB, jid, older)
+	return wa.RefreshChannel(ctx, cli, s.c().In, s.c().DB, jid, older)
 }
 
 // FollowChannel follows a channel by its link (whatsapp.com/channel/…).
 func (s *Chats) FollowChannel(link string) (domain.Chat, error) {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return domain.Chat{}, err
 	}
-	jid, err := wa.FollowChannel(ctx, cli, s.c.In, link)
+	jid, err := wa.FollowChannel(ctx, cli, s.c().In, link)
 	if err != nil {
 		return domain.Chat{}, err
 	}
-	row, err := repo.GetChat(ctx, s.c.DB, jid)
+	row, err := repo.GetChat(ctx, s.c().DB, jid)
 	if err != nil {
 		return domain.Chat{}, err
 	}
-	return s.c.View(ctx).Chat(ctx, s.c.DB, row)
+	return s.c().View(ctx).Chat(ctx, s.c().DB, row)
 }
 
 // UnfollowChannel stops following a channel; its posts stay here.
 func (s *Chats) UnfollowChannel(jid string) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -206,7 +206,7 @@ func (s *Chats) UnfollowChannel(jid string) error {
 	if err := cli.UnfollowNewsletter(ctx, j); err != nil {
 		return fmt.Errorf("couldn't unfollow: %w", err)
 	}
-	if err := repo.SetChannelRole(ctx, s.c.DB, jid, ""); err != nil {
+	if err := repo.SetChannelRole(ctx, s.c().DB, jid, ""); err != nil {
 		return err
 	}
 	s.emitChat(ctx, jid)
@@ -217,7 +217,7 @@ func (s *Chats) UnfollowChannel(jid string) error {
 func (s *Chats) CommunityGroups(jid string) ([]domain.CommunityGroup, error) {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return nil, err
 	}
@@ -231,7 +231,7 @@ func (s *Chats) CommunityGroups(jid string) ([]domain.CommunityGroup, error) {
 	}
 	out := make([]domain.CommunityGroup, 0, len(subs))
 	for _, g := range subs {
-		c, err := repo.GetChat(ctx, s.c.DB, g.JID.String())
+		c, err := repo.GetChat(ctx, s.c().DB, g.JID.String())
 		joined := err == nil && c.MemberCount > 0
 		out = append(out, domain.CommunityGroup{JID: g.JID.String(), Name: g.Name, IsAnnounce: g.IsDefaultSubGroup, Joined: joined})
 	}
@@ -242,7 +242,7 @@ func (s *Chats) CommunityGroups(jid string) ([]domain.CommunityGroup, error) {
 func (s *Chats) Leave(jid string) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -253,10 +253,10 @@ func (s *Chats) Leave(jid string) error {
 	if err := cli.LeaveGroup(ctx, j); err != nil {
 		return fmt.Errorf("couldn't leave: %w", err)
 	}
-	me := s.c.In.Me(ctx)
-	_ = repo.RemoveParticipants(ctx, s.c.DB, jid, []string{me})
-	_ = repo.SyncMemberCount(ctx, s.c.DB, jid)
-	_ = repo.AddGroupEvent(ctx, s.c.DB, jid, repo.GroupEvent{TS: time.Now().UnixMilli(), Kind: repo.GroupLeave, Actor: me, Target: me})
+	me := s.c().In.Me(ctx)
+	_ = repo.RemoveParticipants(ctx, s.c().DB, jid, []string{me})
+	_ = repo.SyncMemberCount(ctx, s.c().DB, jid)
+	_ = repo.AddGroupEvent(ctx, s.c().DB, jid, repo.GroupEvent{TS: time.Now().UnixMilli(), Kind: repo.GroupLeave, Actor: me, Target: me})
 	s.emitChat(ctx, jid)
 	return nil
 }
@@ -265,7 +265,7 @@ func (s *Chats) Leave(jid string) error {
 func (s *Chats) RemoveMember(group, member string) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -277,9 +277,9 @@ func (s *Chats) RemoveMember(group, member string) error {
 	if err := cli.RemoveParticipants(ctx, g, []types.JID{m}); err != nil {
 		return fmt.Errorf("couldn't remove: %w", err)
 	}
-	_ = repo.RemoveParticipants(ctx, s.c.DB, group, []string{member})
-	_ = repo.SyncMemberCount(ctx, s.c.DB, group)
-	_ = repo.AddGroupEvent(ctx, s.c.DB, group, repo.GroupEvent{TS: time.Now().UnixMilli(), Kind: repo.GroupRemove, Actor: s.c.In.Me(ctx), Target: member})
+	_ = repo.RemoveParticipants(ctx, s.c().DB, group, []string{member})
+	_ = repo.SyncMemberCount(ctx, s.c().DB, group)
+	_ = repo.AddGroupEvent(ctx, s.c().DB, group, repo.GroupEvent{TS: time.Now().UnixMilli(), Kind: repo.GroupRemove, Actor: s.c().In.Me(ctx), Target: member})
 	s.emitChat(ctx, group)
 	return nil
 }
@@ -287,7 +287,7 @@ func (s *Chats) RemoveMember(group, member string) error {
 func (s *Chats) GroupEvents(jid string) ([]domain.GroupEvent, error) {
 	ctx, cancel := call()
 	defer cancel()
-	evs, err := repo.GroupEvents(ctx, s.c.DB, jid, 1000)
+	evs, err := repo.GroupEvents(ctx, s.c().DB, jid, 1000)
 	if err != nil {
 		return nil, err
 	}
@@ -301,11 +301,11 @@ func (s *Chats) GroupEvents(jid string) ([]domain.GroupEvent, error) {
 			list = append(list, j)
 		}
 	}
-	contacts, err := repo.ContactsFor(ctx, s.c.DB, list)
+	contacts, err := repo.ContactsFor(ctx, s.c().DB, list)
 	if err != nil {
 		return nil, err
 	}
-	v := s.c.View(ctx)
+	v := s.c().View(ctx)
 	name := func(j string) string {
 		if j == "" {
 			return ""
@@ -329,7 +329,7 @@ func listDTO(l repo.ChatList) domain.ChatList {
 func (s *Chats) Lists() ([]domain.ChatList, error) {
 	ctx, cancel := call()
 	defer cancel()
-	ls, err := repo.Lists(ctx, s.c.DB)
+	ls, err := repo.Lists(ctx, s.c().DB)
 	if err != nil {
 		return nil, err
 	}
@@ -343,7 +343,7 @@ func (s *Chats) Lists() ([]domain.ChatList, error) {
 func (s *Chats) CreateList(name string) (domain.ChatList, error) {
 	ctx, cancel := call()
 	defer cancel()
-	l, err := repo.CreateList(ctx, s.c.DB, name, time.Now().UnixMilli())
+	l, err := repo.CreateList(ctx, s.c().DB, name, time.Now().UnixMilli())
 	if err != nil {
 		return domain.ChatList{}, err
 	}
@@ -353,19 +353,19 @@ func (s *Chats) CreateList(name string) (domain.ChatList, error) {
 func (s *Chats) RenameList(id int64, name string) error {
 	ctx, cancel := call()
 	defer cancel()
-	return repo.RenameList(ctx, s.c.DB, id, name)
+	return repo.RenameList(ctx, s.c().DB, id, name)
 }
 
 func (s *Chats) DeleteList(id int64) error {
 	ctx, cancel := call()
 	defer cancel()
-	return repo.DeleteList(ctx, s.c.DB, id)
+	return repo.DeleteList(ctx, s.c().DB, id)
 }
 
 func (s *Chats) SetInList(id int64, jid string, in bool) error {
 	ctx, cancel := call()
 	defer cancel()
-	if err := repo.SetInList(ctx, s.c.DB, id, jid, in); err != nil {
+	if err := repo.SetInList(ctx, s.c().DB, id, jid, in); err != nil {
 		if strings.Contains(err.Error(), "FOREIGN KEY") {
 			return errors.New("that list or chat doesn't exist anymore")
 		}
@@ -387,11 +387,11 @@ func (s *Messages) ListShared(jid, kind, query, beforePk string, limit int) (dom
 			return domain.MessagePage{}, err
 		}
 	}
-	rows, more, err := repo.SharedPage(ctx, s.c.DB, jid, kind, query, before, limit)
+	rows, more, err := repo.SharedPage(ctx, s.c().DB, jid, kind, query, before, limit)
 	if err != nil {
 		return domain.MessagePage{}, err
 	}
-	msgs, err := s.c.View(ctx).Messages(ctx, s.c.DB, rows)
+	msgs, err := s.c().View(ctx).Messages(ctx, s.c().DB, rows)
 	if err != nil {
 		return domain.MessagePage{}, err
 	}

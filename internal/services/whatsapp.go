@@ -38,66 +38,73 @@ func parsePK(s string) (int64, error) {
 }
 
 // Auth also owns the WhatsApp lifecycle: the client starts and stops with this service.
-type Auth struct{ c *core.Core }
+type Auth struct {
+	c func() *core.Core
+	// every account's lifecycle (all of them stay connected)
+	start func(context.Context) error
+	stop  func()
+}
 
-func NewAuth(c *core.Core) *Auth { return &Auth{c: c} }
+func NewAuth(c func() *core.Core, start func(context.Context) error, stop func()) *Auth {
+	return &Auth{c: c, start: start, stop: stop}
+}
 
 func (a *Auth) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
-	// not ctx: Wails cancels it right after startup returns, and the client has to outlive that
-	return a.c.Start(context.Background())
+	// not ctx: Wails cancels it right after startup returns, and the clients have to outlive that
+	return a.start(context.Background())
 }
 
 func (a *Auth) ServiceShutdown() error {
-	a.c.Stop()
+	a.stop()
 	return nil
 }
 
-func (a *Auth) GetState() domain.AuthStatus { return a.c.Mgr.Status() }
+func (a *Auth) GetState() domain.AuthStatus { return a.c().Mgr.Status() }
 
-func (a *Auth) GetConnState() domain.ConnState { return a.c.Mgr.Conn() }
+func (a *Auth) GetConnState() domain.ConnState { return a.c().Mgr.Conn() }
 
 func (a *Auth) StartQRLogin() error {
 	ctx, cancel := call()
 	defer cancel()
-	return a.c.Mgr.StartQR(ctx)
+	return a.c().Mgr.StartQR(ctx)
 }
 
 func (a *Auth) PairWithPhone(phone string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	return a.c.Mgr.PairPhone(ctx, phone)
+	return a.c().Mgr.PairPhone(ctx, phone)
 }
 
 // Logout unlinks this device. With wipe, our local history and media go too.
 func (a *Auth) Logout(wipe bool) error {
 	ctx, cancel := call()
 	defer cancel()
-	if err := a.c.Mgr.Logout(ctx); err != nil {
+	if err := a.c().Mgr.Logout(ctx); err != nil {
 		return err
 	}
 	if wipe {
-		return a.c.Wipe(ctx)
+		return a.c().Wipe(ctx)
 	}
 	return nil
 }
 
-type Chats struct{ c *core.Core }
+type Chats struct{ c func() *core.Core }
 
-func NewChats(c *core.Core) *Chats { return &Chats{c: c} }
+func NewChats(c func() *core.Core) *Chats { return &Chats{c: c} }
 
 func (s *Chats) ListChats() ([]domain.Chat, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.View(ctx).Chats(ctx, s.c.DB)
+	return s.c().View(ctx).Chats(ctx, s.c().DB)
 }
 
 func (s *Chats) emitChat(ctx context.Context, jid string) {
-	row, err := repo.GetChat(ctx, s.c.DB, jid)
+	row, err := repo.GetChat(ctx, s.c().DB, jid)
 	if err != nil {
 		return
 	}
-	if dto, err := s.c.View(ctx).Chat(ctx, s.c.DB, row); err == nil {
-		s.c.Emit.Emit(events.ChatUpdate, domain.ChatUpdateEvent{Chat: dto})
+	if dto, err := s.c().View(ctx).Chat(ctx, s.c().DB, row); err == nil {
+		s.c().Emit.Emit(events.ChatUpdate, domain.ChatUpdateEvent{Chat: dto})
 	}
 }
 
@@ -106,17 +113,17 @@ func (s *Chats) emitChat(ctx context.Context, jid string) {
 func (s *Chats) MarkRead(jid string) error {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.MarkChatRead(ctx, jid)
+	return s.c().MarkChatRead(ctx, jid)
 }
 
 // SetActive is the chat open in the window ("" for none), so notifications skip it.
 func (s *Chats) SetActive(jid string) {
-	s.c.Notify.SetActive(jid)
+	s.c().Notify.SetActive(jid)
 }
 
 // SetTyping is the composer telling us the user is (or stopped) typing.
 func (s *Chats) SetTyping(jid string, typing bool) error {
-	if _, err := s.c.Mgr.Ready(); err != nil {
+	if _, err := s.c().Mgr.Ready(); err != nil {
 		return nil
 	}
 	j, err := types.ParseJID(jid)
@@ -125,14 +132,14 @@ func (s *Chats) SetTyping(jid string, typing bool) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Gate.Typing(ctx, j, typing)
+	return s.c().Gate.Typing(ctx, j, typing)
 }
 
 // chat flags go to WhatsApp first (app state, so the phone matches), then into our db
 func (s *Chats) patch(jid string, build func(types.JID) appstate.PatchInfo, local func(ctx context.Context) error) error {
 	ctx, cancel := call()
 	defer cancel()
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -152,24 +159,24 @@ func (s *Chats) patch(jid string, build func(types.JID) appstate.PatchInfo, loca
 
 func (s *Chats) SetPinned(jid string, pinned bool) error {
 	return s.patch(jid, func(j types.JID) appstate.PatchInfo { return appstate.BuildPin(j, pinned) },
-		func(ctx context.Context) error { return repo.SetPinned(ctx, s.c.DB, jid, pinned) })
+		func(ctx context.Context) error { return repo.SetPinned(ctx, s.c().DB, jid, pinned) })
 }
 
 func (s *Chats) SetArchived(jid string, archived bool) error {
 	return s.patch(jid, func(j types.JID) appstate.PatchInfo {
 		var ts time.Time
-		if last, err := repo.LastMessage(context.Background(), s.c.DB, jid); err == nil {
+		if last, err := repo.LastMessage(context.Background(), s.c().DB, jid); err == nil {
 			ts = time.UnixMilli(last.TS)
 		}
 		return appstate.BuildArchive(j, archived, ts, nil)
 	}, func(ctx context.Context) error {
 		if archived {
 			// archiving unpins, same as on the phone
-			if err := repo.SetPinned(ctx, s.c.DB, jid, false); err != nil {
+			if err := repo.SetPinned(ctx, s.c().DB, jid, false); err != nil {
 				return err
 			}
 		}
-		return repo.SetArchived(ctx, s.c.DB, jid, archived)
+		return repo.SetArchived(ctx, s.c().DB, jid, archived)
 	})
 }
 
@@ -180,20 +187,20 @@ func (s *Chats) SetMuted(jid string, muted bool) error {
 			if muted {
 				until = -1
 			}
-			return repo.SetMutedUntil(ctx, s.c.DB, jid, until)
+			return repo.SetMutedUntil(ctx, s.c().DB, jid, until)
 		})
 }
 
 func (s *Chats) GetInfo(jid string) (domain.ChatInfo, error) {
 	ctx, cancel := call()
 	defer cancel()
-	info, err := s.c.View(ctx).ChatInfo(ctx, s.c.DB, jid)
+	info, err := s.c().View(ctx).ChatInfo(ctx, s.c().DB, jid)
 	if err != nil {
 		return info, err
 	}
 	if repo.IsChannel(jid) {
 		// a channel's about is its description
-		if c, err := repo.GetChat(ctx, s.c.DB, jid); err == nil {
+		if c, err := repo.GetChat(ctx, s.c().DB, jid); err == nil {
 			info.About = c.Description
 		}
 		return info, nil
@@ -203,14 +210,14 @@ func (s *Chats) GetInfo(jid string) (domain.ChatInfo, error) {
 	}
 	// a 1:1 "about" we never saw: ask once, it's cheap and cached in contacts
 	if info.Members == nil && info.About == "" {
-		if cli, err := s.c.Mgr.Ready(); err == nil {
+		if cli, err := s.c().Mgr.Ready(); err == nil {
 			if j, err := types.ParseJID(jid); err == nil {
 				about, err := cli.GetAbout(ctx, j)
 				switch {
 				case err != nil:
 					slog.Warn("couldn't read a contact's about", "error", err)
 				case about != "":
-					_ = repo.SetAbout(ctx, s.c.DB, jid, about, time.Now().UnixMilli())
+					_ = repo.SetAbout(ctx, s.c().DB, jid, about, time.Now().UnixMilli())
 					info.About = about
 				}
 			}
@@ -230,12 +237,12 @@ type FilesPicker interface {
 }
 
 type Messages struct {
-	c       *core.Core
+	c       func() *core.Core
 	picker  FilesPicker
 	uploads *uploads.Store
 }
 
-func NewMessages(c *core.Core, picker FilesPicker, up *uploads.Store) *Messages {
+func NewMessages(c func() *core.Core, picker FilesPicker, up *uploads.Store) *Messages {
 	return &Messages{c: c, picker: picker, uploads: up}
 }
 
@@ -250,11 +257,11 @@ func (s *Messages) GetMessages(jid, beforePk string, limit int) (domain.MessageP
 			return domain.MessagePage{}, err
 		}
 	}
-	rows, more, err := repo.Page(ctx, s.c.DB, jid, before, limit)
+	rows, more, err := repo.Page(ctx, s.c().DB, jid, before, limit)
 	if err != nil {
 		return domain.MessagePage{}, err
 	}
-	msgs, err := s.c.View(ctx).Messages(ctx, s.c.DB, rows)
+	msgs, err := s.c().View(ctx).Messages(ctx, s.c().DB, rows)
 	if err != nil {
 		return domain.MessagePage{}, err
 	}
@@ -269,11 +276,11 @@ func (s *Messages) Receipts(pk string) (domain.MessageReceipts, error) {
 	if err != nil {
 		return domain.MessageReceipts{}, err
 	}
-	m, err := repo.GetMessage(ctx, s.c.DB, id)
+	m, err := repo.GetMessage(ctx, s.c().DB, id)
 	if err != nil {
 		return domain.MessageReceipts{}, err
 	}
-	return s.c.View(ctx).MessageReceipts(ctx, s.c.DB, m)
+	return s.c().View(ctx).MessageReceipts(ctx, s.c().DB, m)
 }
 
 func (s *Messages) GetEditHistory(pk string) ([]domain.EditVersion, error) {
@@ -283,7 +290,7 @@ func (s *Messages) GetEditHistory(pk string) ([]domain.EditVersion, error) {
 	if err != nil {
 		return nil, err
 	}
-	edits, err := repo.Edits(ctx, s.c.DB, id)
+	edits, err := repo.Edits(ctx, s.c().DB, id)
 	if err != nil {
 		return nil, err
 	}
@@ -293,7 +300,7 @@ func (s *Messages) GetEditHistory(pk string) ([]domain.EditVersion, error) {
 	}
 	if len(out) == 0 {
 		// edit history was off: all we have is the current text
-		if m, err := repo.GetMessage(ctx, s.c.DB, id); err == nil && m.EditCount > 0 {
+		if m, err := repo.GetMessage(ctx, s.c().DB, id); err == nil && m.EditCount > 0 {
 			out = append(out, domain.EditVersion{Text: m.Body, At: m.EditedAt})
 		}
 	}
@@ -312,7 +319,7 @@ func (s *Messages) SendText(jid, text, replyToPk string, mentions []string) (dom
 			return domain.Message{}, err
 		}
 	}
-	return s.c.Sender.SendText(ctx, jid, text, reply, mentions...)
+	return s.c().Sender.SendText(ctx, jid, text, reply, mentions...)
 }
 
 // Schedule keeps a text message to send at sendAt (ms).
@@ -326,14 +333,14 @@ func (s *Messages) Schedule(jid, text string, sendAt int64, replyToPk string, me
 			return domain.ScheduledMessage{}, err
 		}
 	}
-	return s.c.Schedule.Schedule(ctx, jid, text, sendAt, reply, mentions)
+	return s.c().Schedule.Schedule(ctx, jid, text, sendAt, reply, mentions)
 }
 
 // Scheduled lists a chat's scheduled messages ("" for all chats).
 func (s *Messages) Scheduled(jid string) ([]domain.ScheduledMessage, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Schedule.List(ctx, jid)
+	return s.c().Schedule.List(ctx, jid)
 }
 
 func (s *Messages) Reschedule(id, text string, sendAt int64) error {
@@ -343,7 +350,7 @@ func (s *Messages) Reschedule(id, text string, sendAt int64) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Schedule.Update(ctx, n, text, sendAt)
+	return s.c().Schedule.Update(ctx, n, text, sendAt)
 }
 
 func (s *Messages) Unschedule(id string) error {
@@ -353,7 +360,7 @@ func (s *Messages) Unschedule(id string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Schedule.Delete(ctx, n)
+	return s.c().Schedule.Delete(ctx, n)
 }
 
 func (s *Messages) SendScheduledNow(id string) error {
@@ -363,35 +370,35 @@ func (s *Messages) SendScheduledNow(id string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Schedule.SendNow(ctx, n)
+	return s.c().Schedule.SendNow(ctx, n)
 }
 
 // SendContacts shares contacts (their JIDs) as contact cards.
 func (s *Messages) SendContacts(jid string, contacts []string) (domain.Message, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.SendContacts(ctx, jid, contacts)
+	return s.c().Sender.SendContacts(ctx, jid, contacts)
 }
 
 // SendLocation sends a pin.
 func (s *Messages) SendLocation(jid string, p domain.LocationDraft) (domain.Message, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.SendLocation(ctx, jid, p)
+	return s.c().Sender.SendLocation(ctx, jid, p)
 }
 
 // SendPoll sends a poll; multiple allows more than one answer per person.
 func (s *Messages) SendPoll(jid, question string, options []string, multiple bool) (domain.Message, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.SendPoll(ctx, jid, question, options, multiple)
+	return s.c().Sender.SendPoll(ctx, jid, question, options, multiple)
 }
 
 // SendEvent sends an event.
 func (s *Messages) SendEvent(jid string, e domain.EventDraft) (domain.Message, error) {
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.SendEvent(ctx, jid, e)
+	return s.c().Sender.SendEvent(ctx, jid, e)
 }
 
 // Answer taps a reply button or picks a list row (by its id) of a business message.
@@ -402,7 +409,7 @@ func (s *Messages) Answer(pk, id string) (domain.Message, error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.Answer(ctx, n, id)
+	return s.c().Sender.Answer(ctx, n, id)
 }
 
 func (s *Messages) Edit(pk, text string) error {
@@ -412,7 +419,7 @@ func (s *Messages) Edit(pk, text string) error {
 	if err != nil {
 		return err
 	}
-	return s.c.Sender.Edit(ctx, id, text)
+	return s.c().Sender.Edit(ctx, id, text)
 }
 
 func (s *Messages) Revoke(pk string) error {
@@ -422,7 +429,7 @@ func (s *Messages) Revoke(pk string) error {
 	if err != nil {
 		return err
 	}
-	return s.c.Sender.Revoke(ctx, id)
+	return s.c().Sender.Revoke(ctx, id)
 }
 
 func (s *Messages) React(pk, emoji string) ([]domain.Reaction, error) {
@@ -432,7 +439,7 @@ func (s *Messages) React(pk, emoji string) ([]domain.Reaction, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.c.Sender.React(ctx, id, emoji)
+	return s.c().Sender.React(ctx, id, emoji)
 }
 
 // Search finds messages everywhere, or only in jid when it's set. In one chat it returns more,
@@ -444,7 +451,7 @@ func (s *Messages) Search(query, jid string) ([]domain.SearchHit, error) {
 	if jid != "" {
 		limit = 200
 	}
-	return s.c.View(ctx).Search(ctx, s.c.DB, query, jid, limit)
+	return s.c().View(ctx).Search(ctx, s.c().DB, query, jid, limit)
 }
 
 var errNoPicker = errors.New("file picking isn't available")
@@ -481,7 +488,7 @@ func (s *Messages) PickAttachments() ([]uploads.Item, error) {
 // SendAttachment sends a file from the preview. asFile sends a photo as a document, uncompressed
 // and with its name.
 func (s *Messages) SendAttachment(jid, token, caption string, asFile bool) (domain.Message, error) {
-	if _, err := s.c.Mgr.Ready(); err != nil {
+	if _, err := s.c().Mgr.Ready(); err != nil {
 		return domain.Message{}, err
 	}
 	if s.uploads == nil {
@@ -494,7 +501,7 @@ func (s *Messages) SendAttachment(jid, token, caption string, asFile bool) (doma
 	// uploads can take a while on a slow line
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	m, err := s.c.Sender.SendFile(ctx, jid, it.Name, data, strings.TrimSpace(caption), asFile)
+	m, err := s.c().Sender.SendFile(ctx, jid, it.Name, data, strings.TrimSpace(caption), asFile)
 	if err != nil {
 		return domain.Message{}, err
 	}
@@ -525,26 +532,26 @@ func (s *Messages) SendVoice(jid, data string, waveform []int) (domain.Message, 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	return s.c.Sender.SendVoice(ctx, jid, raw, wave)
+	return s.c().Sender.SendVoice(ctx, jid, raw, wave)
 }
 
-type Profile struct{ c *core.Core }
+type Profile struct{ c func() *core.Core }
 
-func NewProfile(c *core.Core) *Profile { return &Profile{c: c} }
+func NewProfile(c func() *core.Core) *Profile { return &Profile{c: c} }
 
 func (p *Profile) Get() (domain.Profile, error) {
 	ctx, cancel := call()
 	defer cancel()
-	st := p.c.Mgr.Status()
+	st := p.c().Mgr.Status()
 	if st.Me == nil {
 		return domain.Profile{}, wa.ErrNotLoggedIn
 	}
 	out := domain.Profile{Name: st.Me.Name, Phone: st.Me.Phone}
-	me := p.c.In.Me(ctx)
-	if ct, err := repo.GetContact(ctx, p.c.DB, me); err == nil {
+	me := p.c().In.Me(ctx)
+	if ct, err := repo.GetContact(ctx, p.c().DB, me); err == nil {
 		out.About = ct.About
 	}
-	if cli, err := p.c.Mgr.Ready(); err == nil {
+	if cli, err := p.c().Mgr.Ready(); err == nil {
 		if j, err := types.ParseJID(me); err == nil {
 			// an empty answer doesn't wipe what we know: WhatsApp's newer "text status" (what
 			// SetAbout writes) doesn't always come back through this query
@@ -554,7 +561,7 @@ func (p *Profile) Get() (domain.Profile, error) {
 				slog.Warn("couldn't read your about", "error", err)
 			case about != "":
 				out.About = about
-				_ = repo.SetAbout(ctx, p.c.DB, me, about, time.Now().UnixMilli())
+				_ = repo.SetAbout(ctx, p.c().DB, me, about, time.Now().UnixMilli())
 			}
 		}
 	}
@@ -569,7 +576,7 @@ func (p *Profile) SetName(name string) error {
 	if len([]rune(name)) > 25 {
 		name = string([]rune(name)[:25])
 	}
-	cli, err := p.c.Mgr.Ready()
+	cli, err := p.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -583,7 +590,7 @@ func (p *Profile) SetAbout(about string) error {
 	if len([]rune(about)) > 139 {
 		about = string([]rune(about)[:139])
 	}
-	cli, err := p.c.Mgr.Ready()
+	cli, err := p.c().Mgr.Ready()
 	if err != nil {
 		return err
 	}
@@ -593,33 +600,33 @@ func (p *Profile) SetAbout(about string) error {
 		slog.Warn("couldn't change your about", "error", err)
 		return fmt.Errorf("WhatsApp didn't accept the new about: %w", err)
 	}
-	return repo.SetAbout(ctx, p.c.DB, p.c.In.Me(ctx), about, time.Now().UnixMilli())
+	return repo.SetAbout(ctx, p.c().DB, p.c().In.Me(ctx), about, time.Now().UnixMilli())
 }
 
-type Privacy struct{ c *core.Core }
+type Privacy struct{ c func() *core.Core }
 
-func NewPrivacy(c *core.Core) *Privacy { return &Privacy{c: c} }
+func NewPrivacy(c func() *core.Core) *Privacy { return &Privacy{c: c} }
 
-func (p *Privacy) GetGhost() domain.GhostSettings { return p.c.Gate.Ghost() }
+func (p *Privacy) GetGhost() domain.GhostSettings { return p.c().Gate.Ghost() }
 
 func (p *Privacy) SetGhost(g domain.GhostSettings) error {
 	ctx, cancel := call()
 	defer cancel()
-	return p.c.SetGhost(ctx, g)
+	return p.c().SetGhost(ctx, g)
 }
 
-type Contacts struct{ c *core.Core }
+type Contacts struct{ c func() *core.Core }
 
-func NewContacts(c *core.Core) *Contacts { return &Contacts{c: c} }
+func NewContacts(c func() *core.Core) *Contacts { return &Contacts{c: c} }
 
 func (s *Contacts) List() ([]domain.Contact, error) {
 	ctx, cancel := call()
 	defer cancel()
-	rows, err := repo.ListContacts(ctx, s.c.DB)
+	rows, err := repo.ListContacts(ctx, s.c().DB)
 	if err != nil {
 		return nil, err
 	}
-	v := s.c.View(ctx)
+	v := s.c().View(ctx)
 	out := make([]domain.Contact, 0, len(rows))
 	for _, r := range rows {
 		if r.JID == v.Me {
@@ -659,7 +666,7 @@ func (s *Contacts) Lookup(phone string) (domain.Contact, error) {
 	if d == "" {
 		return domain.Contact{}, errors.New("enter the number with its country code, like +49 151 2345678")
 	}
-	cli, err := s.c.Mgr.Ready()
+	cli, err := s.c().Mgr.Ready()
 	if err != nil {
 		return domain.Contact{}, err
 	}
@@ -671,11 +678,11 @@ func (s *Contacts) Lookup(phone string) (domain.Contact, error) {
 		return domain.Contact{}, fmt.Errorf("+%s isn't on WhatsApp", d)
 	}
 	jid := res[0].JID.ToNonAD().String()
-	rows, err := repo.ContactsFor(ctx, s.c.DB, []string{jid})
+	rows, err := repo.ContactsFor(ctx, s.c().DB, []string{jid})
 	if err != nil {
 		return domain.Contact{}, err
 	}
-	return domain.Contact{JID: jid, Name: s.c.View(ctx).Name(rows[jid], jid), Phone: repo.PhoneOf(jid)}, nil
+	return domain.Contact{JID: jid, Name: s.c().View(ctx).Name(rows[jid], jid), Phone: repo.PhoneOf(jid)}, nil
 }
 
 // Forward sends copies of the messages (oldest first) to up to five chats. It stops at the first
@@ -693,13 +700,13 @@ func (s *Messages) Forward(pks, jids []string) (sent int, err error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	rows, err := repo.MessagesByPKs(ctx, s.c.DB, ids)
+	rows, err := repo.MessagesByPKs(ctx, s.c().DB, ids)
 	if err != nil {
 		return 0, err
 	}
 	for _, jid := range jids {
 		for _, r := range rows {
-			if _, err := s.c.Sender.Forward(ctx, r.PK, jid); err != nil {
+			if _, err := s.c().Sender.Forward(ctx, r.PK, jid); err != nil {
 				return sent, err
 			}
 			sent++
@@ -716,15 +723,15 @@ func (s *Messages) DeleteLocal(jid string, pks []string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	files, err := repo.DeleteMessages(ctx, s.c.DB, jid, ids)
+	files, err := repo.DeleteMessages(ctx, s.c().DB, jid, ids)
 	if err != nil {
 		return err
 	}
-	s.c.RemoveFiles(ctx, files)
-	s.c.Emit.Emit(events.MsgRemoved, domain.MsgRemovedEvent{ChatJID: jid, PKs: pks})
-	if row, err := repo.GetChat(ctx, s.c.DB, jid); err == nil {
-		if dto, err := s.c.View(ctx).Chat(ctx, s.c.DB, row); err == nil {
-			s.c.Emit.Emit(events.ChatUpdate, domain.ChatUpdateEvent{Chat: dto})
+	s.c().RemoveFiles(ctx, files)
+	s.c().Emit.Emit(events.MsgRemoved, domain.MsgRemovedEvent{ChatJID: jid, PKs: pks})
+	if row, err := repo.GetChat(ctx, s.c().DB, jid); err == nil {
+		if dto, err := s.c().View(ctx).Chat(ctx, s.c().DB, row); err == nil {
+			s.c().Emit.Emit(events.ChatUpdate, domain.ChatUpdateEvent{Chat: dto})
 		}
 	}
 	return nil
@@ -750,7 +757,7 @@ func (s *Messages) Vote(pk string, options []string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.Sender.Vote(ctx, id, options)
+	return s.c().Sender.Vote(ctx, id, options)
 }
 
 // Changes is the "Deleted & edited" feed. kind: "deleted", "edited" or "" for both; pass the last
@@ -765,7 +772,7 @@ func (s *Messages) Changes(kind string, beforeAt int64, beforePk string, limit i
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return s.c.View(ctx).Changes(ctx, s.c.DB, kind, beforeAt, pk, limit)
+	return s.c().View(ctx).Changes(ctx, s.c().DB, kind, beforeAt, pk, limit)
 }
 
 var errNotStatus = errors.New("not a status update")
@@ -791,7 +798,7 @@ func (s *Messages) Played(pk string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	m, err := repo.GetMessage(ctx, s.c.DB, id)
+	m, err := repo.GetMessage(ctx, s.c().DB, id)
 	if err != nil || m.FromMe || m.ChatJID == repo.StatusChat {
 		return err
 	}
@@ -803,5 +810,5 @@ func (s *Messages) Played(pk string) error {
 		return err
 	}
 	sender, _ := types.ParseJID(m.SenderJID)
-	return s.c.Gate.Played(ctx, chat, sender, m.MsgID, time.UnixMilli(m.TS))
+	return s.c().Gate.Played(ctx, chat, sender, m.MsgID, time.UnixMilli(m.TS))
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"io/fs"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -17,6 +18,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	wailsevents "github.com/wailsapp/wails/v3/pkg/events"
 
+	"github.com/whatszori/WhatsZori/internal/accounts"
 	"github.com/whatszori/WhatsZori/internal/assets"
 	"github.com/whatszori/WhatsZori/internal/boot"
 	"github.com/whatszori/WhatsZori/internal/config"
@@ -51,7 +53,7 @@ type App struct {
 	wails  *application.App
 	window *application.WebviewWindow
 
-	core     *core.Core
+	accounts *accounts.Manager
 	notifier notify.Desktop
 	toasts   *toastWindow
 	tray     *tray
@@ -89,18 +91,23 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 	}
 	store.Decode(services.KeyWindow, &a.state)
 
-	wa, err := core.New(context.Background(), core.Options{
+	acc, err := accounts.New(context.Background(), accounts.Options{
 		Paths:     cfg.Paths,
 		Settings:  store,
 		Version:   Version,
 		NoConnect: cfg.Flags.NoConnect,
 		Out:       events.Wails{},
+		Setup: func(c *core.Core) {
+			c.SetFolderOpener(func(dir string) error { return a.wails.Env.OpenFileManager(dir, false) })
+		},
 	})
 	if err != nil {
 		return nil, err
 	}
-	wa.SetFolderOpener(func(dir string) error { return a.wails.Env.OpenFileManager(dir, false) })
-	a.core = wa
+	a.accounts = acc
+	// plugins are the app's, not an account's: their grants live in the first account's database
+	wa := acc.Main()
+	cur := acc.Current
 	// files waiting in the attachment preview; emptied on start and on quit
 	up, err := uploads.New(filepath.Join(cfg.Paths.Root, "uploads"))
 	if err != nil {
@@ -112,7 +119,7 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Emit:         events.Wails{},
 		Uploads:      up,
 		PickSavePath: desktop{a}.PickSavePath,
-		Notify:       wa.PluginNotification,
+		Notify:       func(title, body string) error { return acc.Current().PluginNotification(title, body) },
 	})
 	a.toasts = newToastWindow(a)
 	a.tray = newTray(a)
@@ -144,19 +151,20 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 			application.NewService(a.sysTheme),
 			application.NewService(services.NewThemes(cfg.Paths.Themes, events.Wails{}, filePicker{a})),
 			application.NewService(services.NewWindow(a)),
-			application.NewService(services.NewAuth(wa)),
-			application.NewService(services.NewChats(wa)),
-			application.NewService(services.NewMessages(wa, filePicker{a}, up)),
-			application.NewService(services.NewProfile(wa)),
-			application.NewService(services.NewPrivacy(wa)),
-			application.NewService(services.NewContacts(wa)),
-			application.NewService(services.NewStatus(wa)),
-			application.NewService(services.NewStickers(wa, cfg.Paths.Stickers)),
+			application.NewService(services.NewAuth(cur, acc.Start, acc.Stop)),
+			application.NewService(services.NewAccounts(acc)),
+			application.NewService(services.NewChats(cur)),
+			application.NewService(services.NewMessages(cur, filePicker{a}, up)),
+			application.NewService(services.NewProfile(cur)),
+			application.NewService(services.NewPrivacy(cur)),
+			application.NewService(services.NewContacts(cur)),
+			application.NewService(services.NewStatus(cur)),
+			application.NewService(services.NewStickers(cur, cfg.Paths.Stickers)),
 			application.NewService(pluginSvc),
 			application.NewService(services.NewMarketplace(market.New(cfg.Paths.Plugins, cfg.Paths.Themes, Version), pluginSvc)),
-			application.NewService(services.NewMedia(wa, desktop{a})),
-			application.NewService(services.NewExport(wa, desktop{a})),
-			application.NewService(services.NewNotifications(wa)),
+			application.NewService(services.NewMedia(cur, desktop{a})),
+			application.NewService(services.NewExport(cur, desktop{a})),
+			application.NewService(services.NewNotifications(cur)),
 			application.NewService(&Toasts{t: a.toasts}),
 			// unread badge on the taskbar button
 			application.NewService(a.tray.dock),
@@ -167,11 +175,16 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 				ThemesDir:   cfg.Paths.Themes,
 				PluginsDir:  cfg.Paths.Plugins,
 				StickersDir: cfg.Paths.Stickers,
-				Media:       wa.Media.Handler(assets.MediaPrefix),
-				Avatars:     wa.Avatars.Handler(assets.AvatarPrefix),
-				Uploads:     up.Handler(assets.UploadsPrefix),
-				HTMLAttrs:   a.htmlAttrs,
-				CSP:         pageCSP(),
+				// the active account's files
+				Media: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					acc.Current().Media.Handler(assets.MediaPrefix).ServeHTTP(w, r)
+				}),
+				Avatars: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					acc.Current().Avatars.Handler(assets.AvatarPrefix).ServeHTTP(w, r)
+				}),
+				Uploads:   up.Handler(assets.UploadsPrefix),
+				HTMLAttrs: a.htmlAttrs,
+				CSP:       pageCSP(),
 			}),
 		},
 		SingleInstance: &application.SingleInstanceOptions{
@@ -314,9 +327,9 @@ func (a *App) createWindow() {
 		desk := notify.Switch{
 			System:    a.notifier,
 			Custom:    a.toasts,
-			UseCustom: func() bool { return a.core.CustomToasts(runtime.GOOS == "windows") },
+			UseCustom: func() bool { return a.accounts.Current().CustomToasts(runtime.GOOS == "windows") },
 		}
-		go a.core.SetDesktop(context.Background(), flashing{desk, a}, a.focused.Load, a.focus)
+		go a.accounts.SetDesktop(context.Background(), flashing{desk, a}, a.focused.Load, a.focus)
 	})
 }
 
@@ -500,7 +513,7 @@ func (a *App) trayNotice() {
 		return
 	}
 	a.saveWindowState()
-	a.core.Notify.Info("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.")
+	a.accounts.Current().Notify.Info("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.")
 }
 
 // SetUnread implements services.ThemeTarget: the frontend reports unread chats.

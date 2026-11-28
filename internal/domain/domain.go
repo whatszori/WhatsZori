@@ -814,3 +814,26 @@ type NewsItem struct {
 	Text string `json:"text"`
 	Link string `json:"link,omitempty"`
 }
+
+// one WhatsApp account in WhatsZori (there can be several)
+type Account struct {
+	ID string `json:"id"`
+	// what the user called it; empty: its name or number
+	Label  string    `json:"label,omitempty"`
+	Name   string    `json:"name,omitempty"`
+	Phone  string    `json:"phone,omitempty"`
+	JID    string    `json:"jid,omitempty"`
+	State  AuthState `json:"state"`
+	Conn   ConnState `json:"conn"`
+	Active bool      `json:"active"`
+	// chats with unread messages (not muted or archived)
+	Unread int `json:"unread"`
+}
+
+type AccountsChangedEvent struct {
+	Accounts []Account `json:"accounts"`
+}
+
+type AccountSwitchedEvent struct {
+	ID string `json:"id"`
+}

@@ -28,11 +28,11 @@ type Desktop interface {
 
 // Media gives the viewer its file actions: save, copy to the clipboard, show in folder.
 type Media struct {
-	c       *core.Core
+	c       func() *core.Core
 	desktop Desktop
 }
 
-func NewMedia(c *core.Core, d Desktop) *Media { return &Media{c: c, desktop: d} }
+func NewMedia(c func() *core.Core, d Desktop) *Media { return &Media{c: c, desktop: d} }
 
 // local makes sure the file is downloaded and returns its absolute path and a suggested name.
 func (m *Media) local(pk string) (string, string, repo.MediaRow, error) {
@@ -42,7 +42,7 @@ func (m *Media) local(pk string) (string, string, repo.MediaRow, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	row, err := m.c.Media.Ensure(ctx, id)
+	row, err := m.c().Media.Ensure(ctx, id)
 	if errors.Is(err, media.ErrExpired) {
 		return "", "", row, errors.New("this file is no longer on WhatsApp's servers")
 	} else if errors.Is(err, media.ErrNoDownload) {
@@ -57,12 +57,12 @@ func (m *Media) local(pk string) (string, string, repo.MediaRow, error) {
 	name := row.FileName
 	if name == "" {
 		ts := time.Now()
-		if msg, err := repo.GetMessage(ctx, m.c.DB, id); err == nil {
+		if msg, err := repo.GetMessage(ctx, m.c().DB, id); err == nil {
 			ts = time.UnixMilli(msg.TS)
 		}
 		name = "WhatsZori " + ts.Format("2006-01-02 15.04.05") + filepath.Ext(rel)
 	}
-	return filepath.Join(m.c.Paths.Media, filepath.FromSlash(rel)), sanitizeName(name), row, nil
+	return filepath.Join(m.c().Paths.Media, filepath.FromSlash(rel)), sanitizeName(name), row, nil
 }
 
 // SaveAs asks where to save the file and copies it there. It returns the chosen path, or "" when
@@ -133,7 +133,7 @@ func (m *Media) avatarPath(jid string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	p, err := m.c.Avatars.FullPath(ctx, j)
+	p, err := m.c().Avatars.FullPath(ctx, j)
 	if err != nil {
 		return "", errors.New("there's no profile picture to save (or it's hidden)")
 	}

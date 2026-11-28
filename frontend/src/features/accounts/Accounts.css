@@ -1,0 +1,121 @@
+.wz-acc-switch {
+  position: relative;
+  display: inline-flex;
+}
+
+.wz-acc-switch__badge {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 2px solid var(--wz-bg-primary);
+  border-radius: var(--wz-radius-full);
+  background: var(--wz-accent);
+  color: var(--wz-text-on-accent, #fff);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wz-accounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.wz-accounts__lead {
+  margin: 0;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+  line-height: 1.45;
+}
+
+.wz-accounts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wz-accounts__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-md);
+}
+
+.wz-accounts__row--on {
+  border-color: color-mix(in srgb, var(--wz-accent) 45%, var(--wz-border));
+  background: color-mix(in srgb, var(--wz-accent) 6%, transparent);
+}
+
+.wz-accounts__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wz-accounts__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wz-accounts__tag {
+  padding: 1px 6px;
+  border-radius: var(--wz-radius-full);
+  background: color-mix(in srgb, var(--wz-accent) 14%, transparent);
+  color: var(--wz-accent-text);
+  font-size: var(--wz-font-size-xs);
+  font-weight: 500;
+}
+
+.wz-accounts__sub {
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-xs);
+}
+
+.wz-accounts__unread {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--wz-radius-full);
+  background: var(--wz-accent);
+  color: var(--wz-text-on-accent, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.wz-auth-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+}
+
+.wz-auth-accounts button {
+  padding: 4px 10px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-full);
+  color: var(--wz-accent-text);
+  cursor: pointer;
+}

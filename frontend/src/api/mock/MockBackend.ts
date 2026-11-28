@@ -35,6 +35,7 @@ import type {
   SearchHit,
   LocationDraft,
   EventDraft,
+  Account,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -1299,6 +1300,31 @@ export class MockBackend implements Backend {
       this.settings_ = clone(s);
       this.save();
     },
+  };
+
+  // one account in the browser preview; adding more works in the desktop app
+  accounts = {
+    list: async (): Promise<Account[]> => [
+      {
+        id: 'main',
+        name: this.db.me.name,
+        phone: this.db.me.phone,
+        jid: this.db.me.jid,
+        state: 'logged-in',
+        conn: 'connected',
+        active: true,
+        unread: 0,
+      },
+    ],
+    add: async (): Promise<string> => {
+      throw new Error('More accounts work in the desktop app');
+    },
+    switch: async (): Promise<void> => undefined,
+    rename: async (): Promise<void> => undefined,
+    remove: async (): Promise<void> => {
+      throw new Error('More accounts work in the desktop app');
+    },
+    takePending: async () => null,
   };
 
   // the browser preview pretends a release is out, so the banner and dialog can be seen

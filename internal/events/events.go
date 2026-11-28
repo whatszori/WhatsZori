@@ -44,6 +44,10 @@ const (
 	ScheduledChanged = "scheduled:changed"
 	// installing an update: download progress, restarting, failed
 	UpdateProgress = "update:progress"
+	// several accounts: the list changed (unread counts, someone logged in), or a notification
+	// switched the window to another one (the page reloads)
+	AccountsChanged = "accounts:changed"
+	AccountSwitched = "account:switched"
 )
 
 // All lists every event name, for the sync test.
@@ -51,7 +55,7 @@ var All = []string{
 	SystemThemeChanged, ThemeChanged, SettingsChanged, ToastShow, ToastWithdraw, PluginChanged,
 	AuthQR, AuthState, AuthError, ConnState, MsgBatch, MsgStatus, MsgEdited, MsgDeleted, MsgReaction, MsgRemoved,
 	ChatUpdate, ChatRemoved, AvatarChange, ChatCleared, ExportProg, NotifyOpen, Presence, ChatTyping, StatusUpdate, SyncProgress, Toast,
-	ScheduledChanged, UpdateProgress,
+	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched,
 }
 
 func init() {
@@ -85,6 +89,8 @@ func init() {
 	application.RegisterEvent[domain.ToastEvent](Toast)
 	application.RegisterEvent[domain.ScheduledChangedEvent](ScheduledChanged)
 	application.RegisterEvent[domain.UpdateProgressEvent](UpdateProgress)
+	application.RegisterEvent[domain.AccountsChangedEvent](AccountsChanged)
+	application.RegisterEvent[domain.AccountSwitchedEvent](AccountSwitched)
 }
 
 type Emitter interface {

@@ -11,6 +11,7 @@ import { registerDemoPlugins } from '../plugin-core/demo';
 import { registerAppCommands } from '../plugin-core/app-commands';
 import { startUpdateChecks } from '../stores/updates';
 import { startNews } from '../stores/news';
+import { startAccounts, useOtherUnread } from '../stores/accounts';
 import { loadPlugins } from '../plugin-core/loader';
 import { useUserThemes } from '../themes/user-themes';
 import { useAppearance } from './useAppearance';
@@ -34,6 +35,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       registerAppCommands(),
       startUpdateChecks(),
       startNews(),
+      startAccounts(),
     ];
     void useSettings
       .getState()
@@ -63,10 +65,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const unreadChats = useChats(
     (s) => Object.values(s.chats).filter((c) => c.unread > 0 && !c.muted && !c.archived).length,
   );
+  // and the other accounts' too
+  const otherUnread = useOtherUnread();
   useEffect(() => {
     if (backend.kind !== 'wails') return;
-    void backend.window.setUnread(authState === 'logged-in' ? unreadChats : 0).catch(() => {});
-  }, [unreadChats, authState]);
+    const mine = authState === 'logged-in' ? unreadChats : 0;
+    void backend.window.setUnread(mine + otherUnread).catch(() => {});
+  }, [unreadChats, authState, otherUnread]);
 
   // tell the native window once the page has its real colors, so the title bar and the
   // background behind the webview match (and the next start opens in the right colors)

@@ -1,6 +1,7 @@
 import { Events } from '@wailsio/runtime';
 import '../../../bindings/events';
 import {
+  Accounts,
   Auth,
   Chats,
   Contacts,
@@ -66,6 +67,7 @@ import type {
   SearchHit,
   UserTheme,
   LocationDraft,
+  Account,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -385,6 +387,18 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  accounts = {
+    list: async (): Promise<Account[]> => ((await Accounts.List()) ?? []) as Account[],
+    add: () => Accounts.Add(),
+    switch: (id: string) => Accounts.Switch(id),
+    rename: (id: string, label: string) => Accounts.Rename(id, label),
+    remove: (id: string) => Accounts.Remove(id),
+    takePending: async () => {
+      const p = await Accounts.TakePending();
+      return p ? { chatJid: p.chatJid, pk: p.pk, reply: p.reply } : null;
+    },
   };
 
   updates = {

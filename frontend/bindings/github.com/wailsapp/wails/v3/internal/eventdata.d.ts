@@ -18,6 +18,8 @@ import type * as themes$0 from "../../../../whatszori/WhatsZori/internal/themes/
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "account:switched": domain$0.AccountSwitchedEvent;
+            "accounts:changed": domain$0.AccountsChangedEvent;
             "auth:error": domain$0.AuthErrorEvent;
             "auth:qr": domain$0.QRPayload;
             "auth:state": domain$0.AuthStatus;
