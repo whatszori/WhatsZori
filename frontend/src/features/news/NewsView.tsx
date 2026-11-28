@@ -81,8 +81,8 @@ export function NewsSettingsDialog({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <p className="wz-news__note">
-        Messages come from whatszori.obzori.dev and are only shown when they’re signed by the
-        project. A hidden contact can be brought back in Settings → Notifications.
+        Messages come from whatszori.obzori.dev. A hidden contact can be brought back in Settings →
+        Notifications.
       </p>
     </Dialog>
   );
@@ -153,6 +153,7 @@ export function NewsView() {
         </div>
       </header>
       <div ref={listRef} className="wz-news__list">
+        {loaded && messages.length === 0 && <p className="wz-news__empty">No news yet</p>}
         {messages.map((m, i) => (
           <Bubble
             key={m.pk}

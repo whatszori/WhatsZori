@@ -5,19 +5,10 @@ import { useSettings } from './settings';
 import { useToasts } from './toasts';
 
 // The WhatsZori contact: messages from the project (changelogs, security notices, tips) read from
-// its signed feed. It lives only in the app: nothing is ever sent to it, it isn't a WhatsApp chat.
+// https://whatszori.obzori.dev/news.json. It lives only in the app: nothing is ever sent to it, it isn't a WhatsApp chat.
 
 export const NEWS_JID = 'whatszori@news';
 export type NewsKind = 'changelog' | 'security' | 'tips';
-
-// always there, so the contact isn't empty before the first fetch
-const WELCOME: NewsItem = {
-  id: 'welcome',
-  at: Date.UTC(2026, 10, 29, 9, 0),
-  kind: 'tips',
-  title: 'Hi, this is WhatsZori',
-  text: 'News about the app comes here: what’s new in each version, and anything you should know about security.\nYou can’t reply here. Pick what you get with *Notification settings* below, or hide this contact from its menu.',
-};
 
 const EVERY = 6 * 3_600_000;
 
@@ -28,13 +19,13 @@ interface NewsState {
 }
 
 export const useNews = create<NewsState>((set) => ({
-  items: [WELCOME],
+  items: [],
   loaded: false,
   async load() {
     try {
       const fresh = await backend.news.fetch();
       const before = useNews.getState().items;
-      set({ items: [WELCOME, ...fresh.filter((i) => i.id !== WELCOME.id)], loaded: true });
+      set({ items: fresh, loaded: true });
       // a new security notice gets a toast too, once
       const seen = new Set(before.map((i) => i.id));
       const lastRead = newsSettings().lastRead ?? 0;
@@ -44,8 +35,8 @@ export const useNews = create<NewsState>((set) => ({
             .getState()
             .push({ kind: 'info', text: `WhatsZori: ${i.title || 'security notice'}` });
     } catch {
-      // offline or no feed yet: what we have stays
-      set({ loaded: true });
+      // offline, an error, not JSON: an empty chat
+      set({ items: [], loaded: true });
     }
   },
 }));
@@ -70,9 +61,7 @@ export function useVisibleNews(): NewsItem[] {
   const items = useNews((s) => s.items);
   const kinds = useSettings((s) => s.settings.news?.kinds);
   return items.filter(
-    (i) =>
-      i.id === WELCOME.id ||
-      (kinds as Record<string, boolean | undefined> | undefined)?.[i.kind] !== false,
+    (i) => (kinds as Record<string, boolean | undefined> | undefined)?.[i.kind] !== false,
   );
 }
 
@@ -90,7 +79,7 @@ export function useNewsChat(): Chat | null {
     pinned: false,
     archived: false,
     muted: false,
-    unread: items.filter((i) => i.at > lastRead && i.id !== WELCOME.id).length,
+    unread: items.filter((i) => i.at > lastRead).length,
     lastMessage: last
       ? {
           pk: last.id,

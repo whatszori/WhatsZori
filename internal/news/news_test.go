@@ -2,27 +2,22 @@ package news
 
 import (
 	"context"
-	"crypto/ed25519"
-	"crypto/rand"
-	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 )
 
-func serve(t *testing.T, body []byte, sig []byte) *httptest.Server {
+func serve(t *testing.T, body string, status int) *httptest.Server {
 	t.Helper()
-	mux := http.NewServeMux()
-	mux.HandleFunc("/news.json", func(w http.ResponseWriter, r *http.Request) { w.Write(body) })
-	mux.HandleFunc("/news.json.sig", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(base64.StdEncoding.EncodeToString(sig)))
-	})
-	srv := httptest.NewServer(mux)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(status)
+		w.Write([]byte(body))
+	}))
 	t.Cleanup(srv.Close)
 	return srv
 }
 
-const body = `{"version":1,"items":[
+const body = `{"items":[
  {"id":"b","at":"2026-11-29T10:00:00Z","kind":"security","title":"Patch now","text":"Old versions leak","maxVersion":"0.9.9"},
  {"id":"a","at":"2026-11-28T10:00:00Z","kind":"changelog","text":"*1.0.0* is out","link":"https://github.com/x"},
  {"id":"c","at":"2026-11-30T10:00:00Z","kind":"weird","text":"tip","link":"javascript:alert(1)"},
@@ -30,9 +25,8 @@ const body = `{"version":1,"items":[
 ]}`
 
 func TestFetch(t *testing.T) {
-	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
-	srv := serve(t, []byte(body), ed25519.Sign(priv, []byte(body)))
-	c := &Client{Current: "1.0.0", URL: srv.URL + "/news.json", Key: pub, GOOS: "windows"}
+	srv := serve(t, body, 200)
+	c := &Client{Current: "1.0.0", URL: srv.URL, GOOS: "windows"}
 	items, err := c.Fetch(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -47,12 +41,10 @@ func TestFetch(t *testing.T) {
 	}
 }
 
-func TestFetchRefusesUnsigned(t *testing.T) {
-	pub, _, _ := ed25519.GenerateKey(rand.Reader)
-	_, other, _ := ed25519.GenerateKey(rand.Reader)
-	srv := serve(t, []byte(body), ed25519.Sign(other, []byte(body)))
-	c := &Client{Current: "1.0.0", URL: srv.URL + "/news.json", Key: pub}
-	if _, err := c.Fetch(context.Background()); err == nil {
-		t.Fatal("accepted a feed signed by someone else")
+func TestFetchFailsQuietly(t *testing.T) {
+	for _, srv := range []*httptest.Server{serve(t, "<html>oops</html>", 200), serve(t, body, 404)} {
+		if items, err := (&Client{Current: "1.0.0", URL: srv.URL}).Fetch(context.Background()); err == nil || len(items) != 0 {
+			t.Fatalf("got %v, %v", items, err)
+		}
 	}
 }

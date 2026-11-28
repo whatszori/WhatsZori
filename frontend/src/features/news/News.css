@@ -61,3 +61,9 @@
 .wz-avatar--whatszori img {
   padding: 18%;
 }
+
+.wz-news__empty {
+  margin: auto;
+  color: var(--wz-text-muted);
+  font-size: var(--wz-font-size-sm);
+}
