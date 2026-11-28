@@ -2,6 +2,7 @@ package wa_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -79,5 +80,15 @@ func TestInviteKey(t *testing.T) {
 		if _, err := wa.InviteKey(bad); err == nil {
 			t.Errorf("InviteKey(%q) accepted", bad)
 		}
+	}
+}
+
+func TestNothingGoesToTheOfficialAccount(t *testing.T) {
+	e := newEnv(t)
+	if _, err := e.s.SendText(context.Background(), repo.OfficialJID, "hi", 0); !errors.Is(err, wa.ErrOfficial) {
+		t.Fatalf("sent to +0: %v", err)
+	}
+	if len(e.cli.sent) != 0 {
+		t.Fatal("something went out")
 	}
 }

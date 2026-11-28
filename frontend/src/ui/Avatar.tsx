@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Users } from 'lucide-react';
+import { MessageCircle, User, Users } from 'lucide-react';
 import { backend, type JID } from '../api';
 import { initials, nameHue } from '../lib/format';
 import { missingAvatars, useAvatars } from '../stores/avatars';
@@ -28,16 +28,20 @@ function useAvatarUrl(jid: JID | undefined, size: number): string {
   return `${url}${url.includes('?') ? '&' : '?'}v=${version}`;
 }
 
+// WhatsApp's own account ("+0"): its picture from the server, or a green mark until then
+const OFFICIAL = '0@s.whatsapp.net';
+
 export function Avatar({ name, jid, size = 40, group, online }: AvatarProps) {
-  const text = PHONE_LIKE.test(name.trim()) ? '' : initials(name);
-  const Fallback = group ? Users : User;
+  const official = jid === OFFICIAL;
+  const text = official || PHONE_LIKE.test(name.trim()) ? '' : initials(name);
+  const Fallback = official ? MessageCircle : group ? Users : User;
   const url = useAvatarUrl(jid, size);
   const [loaded, setLoaded] = useState('');
   const [, setMissing] = useState(0);
   const showImg = url !== '' && !missingAvatars.has(url);
   return (
     <span
-      className={`wz-avatar${group ? ' wz-avatar--group' : ''}${loaded === url && showImg ? ' wz-avatar--photo' : ''}`}
+      className={`wz-avatar${group ? ' wz-avatar--group' : ''}${official ? ' wz-avatar--official' : ''}${loaded === url && showImg ? ' wz-avatar--photo' : ''}`}
       style={{
         width: size,
         height: size,

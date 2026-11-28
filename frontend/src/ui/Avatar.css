@@ -47,3 +47,8 @@
     transition: none;
   }
 }
+
+.wz-avatar--official {
+  background: #25a35a;
+  color: #fff;
+}

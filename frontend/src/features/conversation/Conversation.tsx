@@ -11,6 +11,7 @@ import { useUI } from '../../stores/ui';
 import { ChatInfoPanel } from '../chat-info/ChatInfoPanel';
 import { Composer } from '../composer/Composer';
 import { ChannelBar } from './ChannelBar';
+import '../chat-list/CommunityChannel.css';
 import { ConversationHeader } from './ConversationHeader';
 import { MessageList } from './MessageList';
 import { toPluginChat } from './plugin-adapters';
@@ -67,6 +68,8 @@ export function Conversation({ jid }: { jid: JID }) {
           <SelectionBar chat={chat} />
         ) : chat.channel ? (
           <ChannelBar chat={chat} />
+        ) : chat.official ? (
+          <div className="wz-channel-bar">Only WhatsApp can send messages here</div>
         ) : (
           <Composer chat={chat} />
         )}

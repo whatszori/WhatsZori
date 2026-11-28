@@ -106,10 +106,16 @@ func (s *Sender) view(ctx context.Context) repo.View { return repo.View{Me: s.Lo
 
 // prepare runs the checks every outgoing message goes through: connected, rate limit, and the
 // privacy gate's "mark read before replying".
+// ErrOfficial: WhatsApp's own account ("+0") only sends; nobody reads what's sent to it.
+var ErrOfficial = errors.New("WhatsApp's own account doesn't take messages")
+
 func (s *Sender) prepare(ctx context.Context, chat, text string) (Client, types.JID, error) {
 	cli, err := s.Ready()
 	if err != nil {
 		return nil, types.EmptyJID, err
+	}
+	if chat == repo.OfficialJID {
+		return nil, types.EmptyJID, ErrOfficial
 	}
 	jid, err := ForSend(chat)
 	if err != nil {
