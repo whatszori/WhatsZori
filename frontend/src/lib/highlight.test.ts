@@ -18,3 +18,13 @@ describe('highlight', () => {
     expect(marks('price $5', '$5')).toEqual(['5']);
   });
 });
+
+describe('highlight with ё', () => {
+  it('treats ё and е as the same letter', () => {
+    expect(
+      highlight('Купили ёлку', 'елк')
+        .filter((p) => p.hit)
+        .map((p) => p.text),
+    ).toEqual(['ёлк']);
+  });
+});

@@ -105,6 +105,8 @@
 .wz-chat-pane--searching .wz-chat-list {
   flex: 0 1 auto;
   max-height: 45%;
+  /* sized by its rows here; "strict" would include size containment and make it 0 tall */
+  contain: layout paint style;
 }
 
 .wz-chat-search {
@@ -126,4 +128,10 @@
   font-size: var(--wz-font-size-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.wz-hits__layout {
+  margin: 0 16px 6px;
+  color: var(--wz-text-muted);
+  font-size: var(--wz-font-size-xs);
 }

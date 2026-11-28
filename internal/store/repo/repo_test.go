@@ -203,3 +203,16 @@ func TestSearchInOneChat(t *testing.T) {
 		t.Errorf("all=%d one=%+v", len(all), one)
 	}
 }
+
+func TestSearchFoldsYo(t *testing.T) {
+	ctx := context.Background()
+	db := openDB(t)
+	insert(t, db, "a@s.whatsapp.net", "Y1", 1, "Купили ёлку вчера")
+	hits, err := repo.View{}.Search(ctx, db, "елк", "", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 1 {
+		t.Fatalf("ё/е: %d hits", len(hits))
+	}
+}

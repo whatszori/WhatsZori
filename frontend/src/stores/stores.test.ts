@@ -60,6 +60,32 @@ describe('buildChatList', () => {
     expect(v.others.map((c) => c.jid)).toEqual(['a']);
   });
 
+  it('ranks search results by how well the name matches', () => {
+    const people = [
+      chat({ jid: '1', name: 'Hannah', lastActivity: 9 }),
+      chat({ jid: '2', name: 'Anna Petrova', lastActivity: 1 }),
+      chat({ jid: '3', name: 'Joanna', lastActivity: 5 }),
+      chat({
+        jid: '4',
+        name: 'Bob',
+        lastActivity: 7,
+        lastMessage: {
+          pk: 'x',
+          fromMe: false,
+          senderName: '',
+          kind: 'text',
+          text: 'anna said hi',
+          deleted: false,
+        },
+      }),
+    ];
+    // the start of the name first, then the middle; a last message doesn't make a match
+    expect(buildChatList(people, 'all', 'ann').others.map((c) => c.jid)).toEqual(['2', '1', '3']);
+    // the wrong keyboard layout still finds
+    expect(buildChatList(people, 'all', 'fyy').others.map((c) => c.jid)).toEqual([]);
+    expect(buildChatList([chat({ jid: '5', name: 'Анна' })], 'all', 'fyy').others.length).toBe(1);
+  });
+
   it('gives a keyboard order', () => {
     const v = buildChatList(chats, 'all', '');
     expect(navigationOrder(v, false).map((c) => c.jid)).toEqual(['a', 'b', 'c']);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { backend, type SearchHit } from '../../api';
 import { formatChatTime } from '../../lib/format';
 import { highlight } from '../../lib/highlight';
+import { otherLayout } from '../../lib/search';
 import { useChats } from '../../stores/chats';
 import { useUI } from '../../stores/ui';
 import { Avatar, Spinner } from '../../ui';
@@ -30,20 +31,31 @@ export function MessageHits({ query }: { query: string }) {
   const q = query.trim();
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [forQuery, setForQuery] = useState('');
+  // the query actually used, when the typed one gave nothing and the other layout did
+  const [layoutQuery, setLayoutQuery] = useState('');
   const chats = useChats((s) => s.chats);
 
   useEffect(() => {
     if (q.length < MIN_CHARS) return;
     let alive = true;
     const t = window.setTimeout(() => {
-      backend.messages
-        .search(q)
-        .then((h) => {
+      void (async () => {
+        try {
+          let h = await backend.messages.search(q);
+          let used = '';
+          const alt = h.length === 0 ? otherLayout(q) : null;
+          if (alt) {
+            const again = await backend.messages.search(alt);
+            if (again.length > 0) [h, used] = [again, alt];
+          }
           if (!alive) return;
           setHits(h);
+          setLayoutQuery(used);
           setForQuery(q);
-        })
-        .catch(() => alive && setHits([]));
+        } catch {
+          if (alive) setHits([]);
+        }
+      })();
     }, 250);
     return () => {
       alive = false;
@@ -63,6 +75,11 @@ export function MessageHits({ query }: { query: string }) {
           hits && <span className="wz-hits__count">{hits.length}</span>
         )}
       </h2>
+      {!loading && layoutQuery && (
+        <p className="wz-hits__layout">
+          Showing results for <strong>{layoutQuery}</strong>
+        </p>
+      )}
       {!loading && hits?.length === 0 && (
         <p className="wz-empty-text wz-hits__empty">No messages found</p>
       )}
@@ -90,7 +107,7 @@ export function MessageHits({ query }: { query: string }) {
                     {(chat?.isGroup || m.fromMe) && (
                       <span className="wz-hit__sender">{m.fromMe ? 'You' : m.senderName}: </span>
                     )}
-                    <Marked text={m.text} query={forQuery} />
+                    <Marked text={m.text} query={layoutQuery || forQuery} />
                   </span>
                 </span>
               </button>

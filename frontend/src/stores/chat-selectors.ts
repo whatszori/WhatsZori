@@ -1,4 +1,5 @@
 import type { Chat } from '../api/types';
+import { matchScore } from '../lib/search';
 
 // list:<id> is one of the user's own lists
 export type ChatFilter =
@@ -26,21 +27,23 @@ function matches(chat: Chat, filter: ChatFilter, query: string): boolean {
   if (filter === 'favorites' && !chat.favorite) return false;
   if (filter.startsWith('list:') && !chat.lists?.includes(Number(filter.slice(5)))) return false;
   if (!query) return true;
-  const q = query.toLocaleLowerCase();
-  return (
-    chat.name.toLocaleLowerCase().includes(q) ||
-    (chat.lastMessage?.text.toLocaleLowerCase().includes(q) ?? false)
-  );
+  // the name (or number); message text has its own results under the chats
+  return matchScore(chat.name, chat.jid, query) > 0;
 }
 
 export function buildChatList(chats: Chat[], filter: ChatFilter, query: string): ChatListView {
   const q = query.trim();
   const visible = chats.filter((c) => matches(c, filter, q));
-  const archived = visible.filter((c) => c.archived).sort(byActivity);
+  // searching: the best matches first (the start of the name, then a word, then the middle)
+  const scores = new Map(q ? visible.map((c) => [c.jid, matchScore(c.name, c.jid, q)]) : []);
+  const order = q
+    ? (a: Chat, b: Chat) => (scores.get(b.jid) ?? 0) - (scores.get(a.jid) ?? 0) || byActivity(a, b)
+    : byActivity;
+  const archived = visible.filter((c) => c.archived).sort(order);
   const active = visible.filter((c) => !c.archived);
   // pins only get their own section in the plain view; when searching, everything is one list
   const pinned = q ? [] : active.filter((c) => c.pinned).sort(byActivity);
-  const others = active.filter((c) => q || !c.pinned).sort(byActivity);
+  const others = active.filter((c) => q || !c.pinned).sort(order);
   return {
     pinned,
     others,

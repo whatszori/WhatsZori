@@ -16,9 +16,46 @@ func ftsQuery(s string) string {
 	words := strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) })
 	var terms []string
 	for _, w := range words {
-		terms = append(terms, `"`+strings.ReplaceAll(w, `"`, `""`)+`"*`)
+		variants := yoVariants(w)
+		parts := make([]string, len(variants))
+		for i, v := range variants {
+			parts[i] = `"` + strings.ReplaceAll(v, `"`, `""`) + `"*`
+		}
+		if len(parts) == 1 {
+			terms = append(terms, parts[0])
+		} else {
+			terms = append(terms, "("+strings.Join(parts, " OR ")+")")
+		}
 	}
 	return strings.Join(terms, " ")
+}
+
+// yoVariants spells a word with every е/ё swapped both ways ("елка" -> елка, ёлка): SQLite's
+// tokenizer only folds Latin accents, and people rarely type ё. At most 8 spellings.
+func yoVariants(w string) []string {
+	out := []string{""}
+	for _, r := range w {
+		var opts []rune
+		switch r {
+		case 'е', 'ё':
+			opts = []rune{'е', 'ё'}
+		case 'Е', 'Ё':
+			opts = []rune{'Е', 'Ё'}
+		default:
+			opts = []rune{r}
+		}
+		if len(opts) > 1 && len(out) >= 8 {
+			opts = opts[:1]
+		}
+		next := make([]string, 0, len(out)*len(opts))
+		for _, o := range out {
+			for _, c := range opts {
+				next = append(next, o+string(c))
+			}
+		}
+		out = next
+	}
+	return out
 }
 
 // Search finds messages matching query, newest first; chat narrows it to one chat ("" = all).
