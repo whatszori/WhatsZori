@@ -503,6 +503,36 @@ export interface LocationInfo {
     "thumb"?: string;
 }
 
+export interface LockChangedEvent {
+    "locked": boolean;
+}
+
+/**
+ * LockState is the app lock as the window sees it.
+ */
+export interface LockState {
+    /**
+     * a password is set
+     */
+    "enabled": boolean;
+    "locked": boolean;
+
+    /**
+     * the databases are encrypted with a key the password opens
+     */
+    "encrypted": boolean;
+
+    /**
+     * idle minutes before locking; 0 = never
+     */
+    "autoLock": number;
+
+    /**
+     * the accounts are open (false after a start with encrypted databases, until unlocked)
+     */
+    "opened": boolean;
+}
+
 export interface Me {
     "jid": string;
     "name": string;

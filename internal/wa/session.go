@@ -22,8 +22,9 @@ type Session struct {
 	log       *slog.Logger
 }
 
-func OpenSession(ctx context.Context, path, version string, log *slog.Logger) (*Session, error) {
-	db, err := sql.Open(store.Driver, store.DSN(path))
+// OpenSession opens session.db; key encrypts it (nil: a plain file).
+func OpenSession(ctx context.Context, path string, key []byte, version string, log *slog.Logger) (*Session, error) {
+	db, err := store.SQL(ctx, path, key)
 	if err != nil {
 		return nil, err
 	}
@@ -43,6 +44,9 @@ func OpenSession(ctx context.Context, path, version string, log *slog.Logger) (*
 }
 
 func (s *Session) Close() error { return s.db.Close() }
+
+// DB is session.db itself (for backups).
+func (s *Session) DB() *sql.DB { return s.db }
 
 // Factory returns the stored device's client, or a fresh device's when nobody is logged in.
 func (s *Session) Factory() Factory {

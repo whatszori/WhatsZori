@@ -2,6 +2,7 @@ import { Events } from '@wailsio/runtime';
 import '../../../bindings/events';
 import {
   Accounts,
+  Lock,
   Auth,
   Chats,
   Contacts,
@@ -67,6 +68,7 @@ import type {
   SearchHit,
   UserTheme,
   LocationDraft,
+  LockState,
   Account,
   UpdateInfo,
   NewsItem,
@@ -387,6 +389,17 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  lock = {
+    state: async (): Promise<LockState> => (await Lock.State()) as LockState,
+    unlock: (password: string) => Lock.Unlock(password),
+    lock: () => Lock.Lock(),
+    touch: () => Lock.Touch(),
+    setPassword: (old: string, password: string) => Lock.SetPassword(old, password),
+    disable: (password: string) => Lock.Disable(password),
+    setAutoLock: (minutes: number) => Lock.SetAutoLock(minutes),
+    setEncrypted: (on: boolean, password: string) => Lock.SetEncrypted(on, password),
   };
 
   accounts = {

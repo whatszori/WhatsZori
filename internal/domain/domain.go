@@ -837,3 +837,20 @@ type AccountsChangedEvent struct {
 type AccountSwitchedEvent struct {
 	ID string `json:"id"`
 }
+
+// LockState is the app lock as the window sees it.
+type LockState struct {
+	// a password is set
+	Enabled bool `json:"enabled"`
+	Locked  bool `json:"locked"`
+	// the databases are encrypted with a key the password opens
+	Encrypted bool `json:"encrypted"`
+	// idle minutes before locking; 0 = never
+	AutoLock int `json:"autoLock"`
+	// the accounts are open (false after a start with encrypted databases, until unlocked)
+	Opened bool `json:"opened"`
+}
+
+type LockChangedEvent struct {
+	Locked bool `json:"locked"`
+}

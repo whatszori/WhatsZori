@@ -5,6 +5,7 @@ import { useSettings } from '../../../stores/settings';
 import { accountTitle, useAccounts } from '../../../stores/accounts';
 import { IconButton, Segmented, Toggle } from '../../../ui';
 import { Group, Page, Row } from './common';
+import { LockSettings } from '../../lock/LockSettings';
 
 const RECEIPT_HELP: Record<ReadReceiptMode, string> = {
   always: 'Blue ticks are sent as soon as you open a chat.',
@@ -101,6 +102,7 @@ export function PrivacySection() {
           servers send them on their own, so people can always tell a message reached you.
         </span>
       </p>
+      <LockSettings />
     </Page>
   );
 }

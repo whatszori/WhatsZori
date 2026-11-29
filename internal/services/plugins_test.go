@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,7 +34,7 @@ func TestPlugins(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	p := NewPlugins(dir, db, func() bool { return false }, PluginOptions{AppVersion: "0.1.0"})
+	p := NewPlugins(dir, func() *sql.DB { return db }, func() bool { return false }, PluginOptions{AppVersion: "0.1.0"})
 
 	list, err := p.List()
 	if err != nil {
@@ -108,7 +109,7 @@ func TestPluginApproval(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	p := NewPlugins(dir, db, func() bool { return false }, PluginOptions{AppVersion: "0.1.0"})
+	p := NewPlugins(dir, func() *sql.DB { return db }, func() bool { return false }, PluginOptions{AppVersion: "0.1.0"})
 
 	get := func() (out struct {
 		needs bool

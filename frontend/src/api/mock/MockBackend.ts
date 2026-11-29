@@ -36,6 +36,7 @@ import type {
   LocationDraft,
   EventDraft,
   Account,
+  LockState,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -1299,6 +1300,24 @@ export class MockBackend implements Backend {
       await this.wait();
       this.settings_ = clone(s);
       this.save();
+    },
+  };
+
+  // no lock in the browser preview
+  lock = {
+    state: async (): Promise<LockState> => ({ enabled: false, locked: false, encrypted: false, autoLock: 0, opened: true }),
+    unlock: async (): Promise<void> => undefined,
+    lock: async (): Promise<void> => {
+      throw new Error('The app lock works in the desktop app');
+    },
+    touch: async (): Promise<void> => undefined,
+    setPassword: async (): Promise<void> => {
+      throw new Error('The app lock works in the desktop app');
+    },
+    disable: async (): Promise<void> => undefined,
+    setAutoLock: async (): Promise<void> => undefined,
+    setEncrypted: async (): Promise<void> => {
+      throw new Error('Encryption works in the desktop app');
     },
   };
 

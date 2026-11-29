@@ -149,3 +149,57 @@ func TestPrivacyPerAccount(t *testing.T) {
 		t.Fatal("a removed account's ghost mode stayed in settings")
 	}
 }
+
+func TestRekeyAndDeferredOpen(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	m := open(t, root, &rec{})
+	id, err := m.Add(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := make([]byte, 32)
+	key[0] = 42
+	if err := m.Rekey(ctx, key); err != nil {
+		t.Fatal(err)
+	}
+	if !m.Opened() || m.core(id) == nil {
+		t.Fatal("accounts not open again after the rekey")
+	}
+	m.Stop()
+	for _, f := range []string{filepath.Join(root, "whatszori.db"), filepath.Join(root, "session.db"), filepath.Join(root, "accounts", id, "whatszori.db")} {
+		raw, _ := os.ReadFile(f)
+		if len(raw) < 16 || string(raw[:15]) == "SQLite format 3" {
+			t.Fatalf("%s isn't encrypted", filepath.Base(f))
+		}
+	}
+
+	// next start: nothing opens until the key comes
+	p := config.NewPaths(root)
+	st, _ := settings.Open(p.SettingsFile())
+	m2, err := New(ctx, Options{Paths: p, Settings: st, Version: "test", NoConnect: true, Out: &rec{}, Deferred: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m2.Opened() || m2.Current() != nil {
+		t.Fatal("a deferred manager opened by itself")
+	}
+	bad := make([]byte, 32)
+	if err := m2.Open(ctx, bad); err == nil {
+		t.Fatal("opened with a wrong key")
+	}
+	if err := m2.Open(ctx, key); err != nil {
+		t.Fatal(err)
+	}
+	if len(m2.List(ctx)) != 2 {
+		t.Fatal("not every account came back")
+	}
+	if err := m2.Rekey(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	m2.Stop()
+	raw, _ := os.ReadFile(filepath.Join(root, "whatszori.db"))
+	if string(raw[:15]) != "SQLite format 3" {
+		t.Fatal("decrypting left the file encrypted")
+	}
+}

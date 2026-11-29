@@ -30,6 +30,7 @@ declare module "@wailsio/runtime" {
             "chat:update": domain$0.ChatUpdateEvent;
             "conn:state": domain$0.ConnStateEvent;
             "export:progress": domain$0.ExportProgressEvent;
+            "lock:changed": domain$0.LockChangedEvent;
             "msg:batch": domain$0.MsgBatchEvent;
             "msg:deleted": domain$0.MsgDeletedEvent;
             "msg:edited": domain$0.MsgEditedEvent;

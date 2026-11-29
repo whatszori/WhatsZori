@@ -740,6 +740,19 @@ export interface AppSettings {
   };
 }
 
+// the app lock (Settings → Privacy → App lock)
+export interface LockState {
+  // a password is set
+  enabled: boolean;
+  locked: boolean;
+  // the databases are encrypted with a key only the password opens
+  encrypted: boolean;
+  // idle minutes before locking; 0 = never
+  autoLock: number;
+  // false after a start with encrypted databases, until unlocked
+  opened: boolean;
+}
+
 // a saved reply: "/shortcut" in the message box puts the text in
 export interface QuickReply {
   shortcut: string;
@@ -818,6 +831,8 @@ export interface BackendEvents extends WzEvents {
   // account switched the window to it (the page reloads)
   'accounts:changed': { accounts: Account[] };
   'account:switched': { id: string };
+  // locked or unlocked: the page reloads onto the lock screen or back
+  'lock:changed': { locked: boolean };
 }
 
 export type BackendEventName = keyof BackendEvents;

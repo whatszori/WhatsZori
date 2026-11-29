@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"io/fs"
 	"log/slog"
@@ -23,9 +24,11 @@ import (
 	"github.com/whatszori/WhatsZori/internal/boot"
 	"github.com/whatszori/WhatsZori/internal/config"
 	"github.com/whatszori/WhatsZori/internal/core"
+	"github.com/whatszori/WhatsZori/internal/domain"
 	"github.com/whatszori/WhatsZori/internal/events"
 	"github.com/whatszori/WhatsZori/internal/market"
 	"github.com/whatszori/WhatsZori/internal/notify"
+	"github.com/whatszori/WhatsZori/internal/security"
 	"github.com/whatszori/WhatsZori/internal/services"
 	"github.com/whatszori/WhatsZori/internal/settings"
 	"github.com/whatszori/WhatsZori/internal/systheme"
@@ -54,6 +57,7 @@ type App struct {
 	window *application.WebviewWindow
 
 	accounts *accounts.Manager
+	guard    *security.Guard
 	notifier notify.Desktop
 	toasts   *toastWindow
 	tray     *tray
@@ -91,6 +95,12 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 	}
 	store.Decode(services.KeyWindow, &a.state)
 
+	// the app lock; with encrypted databases nothing opens before the password
+	guard, err := security.Open(filepath.Join(cfg.Paths.Root, "security.json"))
+	if err != nil {
+		return nil, err
+	}
+	a.guard = guard
 	acc, err := accounts.New(context.Background(), accounts.Options{
 		Paths:     cfg.Paths,
 		Settings:  store,
@@ -100,13 +110,23 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Setup: func(c *core.Core) {
 			c.SetFolderOpener(func(dir string) error { return a.wails.Env.OpenFileManager(dir, false) })
 		},
+		Deferred: guard.State().Encrypted,
+		Hidden:   guard.Locked,
 	})
 	if err != nil {
 		return nil, err
 	}
 	a.accounts = acc
+	guard.OnLock(func() { events.Wails{}.Emit(events.LockChanged, domain.LockChangedEvent{Locked: true}) })
+	go guard.Run(make(chan struct{}))
+	locked := func() bool { return guard.Locked() || !acc.Opened() }
 	// plugins are the app's, not an account's: their grants live in the first account's database
-	wa := acc.Main()
+	mainDB := func() *sql.DB {
+		if c := acc.Main(); c != nil {
+			return c.DB
+		}
+		return nil
+	}
 	cur := acc.Current
 	// files waiting in the attachment preview; emptied on start and on quit
 	up, err := uploads.New(filepath.Join(cfg.Paths.Root, "uploads"))
@@ -114,12 +134,17 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		return nil, err
 	}
 	a.uploads = up
-	pluginSvc := services.NewPlugins(cfg.Paths.Plugins, wa.DB, a.boot.SafeMode, services.PluginOptions{
+	pluginSvc := services.NewPlugins(cfg.Paths.Plugins, mainDB, a.boot.SafeMode, services.PluginOptions{
 		AppVersion:   Version,
 		Emit:         events.Wails{},
 		Uploads:      up,
 		PickSavePath: desktop{a}.PickSavePath,
-		Notify:       func(title, body string) error { return acc.Current().PluginNotification(title, body) },
+		Notify: func(title, body string) error {
+			if c := acc.Current(); c != nil {
+				return c.PluginNotification(title, body)
+			}
+			return nil
+		},
 	})
 	a.toasts = newToastWindow(a)
 	a.tray = newTray(a)
@@ -137,6 +162,21 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		slog.Warn("WhatsApp connection disabled", "env", config.EnvNoConnect)
 	}
 
+	systemSvc := services.NewSystem(Version, cfg.Paths, a.boot, shell{a})
+	settingsSvc := services.NewSettings(store, events.Wails{})
+	settingsSvc.Locked = locked
+	windowSvc := services.NewWindow(a)
+	lockSvc := services.NewLock(guard, acc, events.Wails{})
+	toastsSvc := &Toasts{t: a.toasts}
+	// what the lock screen (and the notification window) may still call
+	allowed := methodIDs(lockSvc, systemSvc, windowSvc, a.sysTheme, toastsSvc, a.tray.dock)
+	allowed[fnvID("github.com/whatszori/WhatsZori/internal/services.Settings.Get")] = true
+	for _, s := range toastService {
+		for id := range methodIDs(s.Instance()) {
+			allowed[id] = true
+		}
+	}
+
 	// a second launch exits inside application.New (single instance), so nothing below runs for it
 	a.wails = application.New(application.Options{
 		// Windows keys toast registration on this name; a second profile gets its own, so its
@@ -144,13 +184,14 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Name:        appName(cfg),
 		Description: "Desktop WhatsApp client",
 		Services: append(toastService,
-			application.NewService(services.NewSystem(Version, cfg.Paths, a.boot, shell{a})),
+			application.NewService(systemSvc),
+			application.NewService(lockSvc),
 			application.NewService(services.NewUpdates(Version, events.Wails{}, a.quit)),
 			application.NewService(services.NewNews(Version)),
-			application.NewService(services.NewSettings(store, events.Wails{})),
+			application.NewService(settingsSvc),
 			application.NewService(a.sysTheme),
 			application.NewService(services.NewThemes(cfg.Paths.Themes, events.Wails{}, filePicker{a})),
-			application.NewService(services.NewWindow(a)),
+			application.NewService(windowSvc),
 			application.NewService(services.NewAuth(cur, acc.Start, acc.Stop)),
 			application.NewService(services.NewAccounts(acc)),
 			application.NewService(services.NewChats(cur)),
@@ -165,27 +206,35 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 			application.NewService(services.NewMedia(cur, desktop{a})),
 			application.NewService(services.NewExport(cur, desktop{a})),
 			application.NewService(services.NewNotifications(cur)),
-			application.NewService(&Toasts{t: a.toasts}),
+			application.NewService(toastsSvc),
 			// unread badge on the taskbar button
 			application.NewService(a.tray.dock),
 		),
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontend),
-			Middleware: assets.Middleware(assets.Options{
+			Middleware: application.ChainMiddleware(lockGuard(locked, allowed, assets.MediaPrefix, assets.AvatarPrefix), assets.Middleware(assets.Options{
 				ThemesDir:   cfg.Paths.Themes,
 				PluginsDir:  cfg.Paths.Plugins,
 				StickersDir: cfg.Paths.Stickers,
 				// the active account's files
 				Media: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					acc.Current().Media.Handler(assets.MediaPrefix).ServeHTTP(w, r)
+					if c := acc.Current(); c != nil {
+						c.Media.Handler(assets.MediaPrefix).ServeHTTP(w, r)
+						return
+					}
+					http.NotFound(w, r)
 				}),
 				Avatars: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					acc.Current().Avatars.Handler(assets.AvatarPrefix).ServeHTTP(w, r)
+					if c := acc.Current(); c != nil {
+						c.Avatars.Handler(assets.AvatarPrefix).ServeHTTP(w, r)
+						return
+					}
+					http.NotFound(w, r)
 				}),
 				Uploads:   up.Handler(assets.UploadsPrefix),
 				HTMLAttrs: a.htmlAttrs,
 				CSP:       pageCSP(),
-			}),
+			})),
 		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID:               instanceID(cfg),
@@ -325,9 +374,14 @@ func (a *App) createWindow() {
 		})
 		// D-Bus setup can take a moment; not on the UI thread
 		desk := notify.Switch{
-			System:    a.notifier,
-			Custom:    a.toasts,
-			UseCustom: func() bool { return a.accounts.Current().CustomToasts(runtime.GOOS == "windows") },
+			System: a.notifier,
+			Custom: a.toasts,
+			UseCustom: func() bool {
+				if c := a.accounts.Main(); c != nil {
+					return c.CustomToasts(runtime.GOOS == "windows")
+				}
+				return runtime.GOOS == "windows"
+			},
 		}
 		go a.accounts.SetDesktop(context.Background(), flashing{desk, a}, a.focused.Load, a.focus)
 	})
@@ -513,7 +567,9 @@ func (a *App) trayNotice() {
 		return
 	}
 	a.saveWindowState()
-	a.accounts.Current().Notify.Info("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.")
+	if c := a.accounts.Current(); c != nil {
+		c.Notify.Info("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.")
+	}
 }
 
 // SetUnread implements services.ThemeTarget: the frontend reports unread chats.

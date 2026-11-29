@@ -33,3 +33,7 @@ export function toastError(err: unknown, prefix?: string): void {
     err instanceof Error ? err.message : typeof err === 'string' ? err : 'Something went wrong';
   useToasts.getState().push({ kind: 'error', text: prefix ? `${prefix}: ${text}` : text });
 }
+
+export function toastInfo(text: string): void {
+  useToasts.getState().push({ kind: 'info', text });
+}

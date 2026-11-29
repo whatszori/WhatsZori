@@ -69,6 +69,11 @@ export const ConnState = "conn:state";
 export const ExportProgress = "export:progress";
 
 /**
+ * Name of the custom event "lock:changed".
+ */
+export const LockChanged = "lock:changed";
+
+/**
  * Name of the custom event "msg:batch".
  */
 export const MsgBatch = "msg:batch";

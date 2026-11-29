@@ -57,6 +57,8 @@ type Core struct {
 	Emit           *events.Batcher
 	settings       *settings.Store
 	privacyKey     string
+	hidden         func() bool
+	encrypted      bool
 	log            *slog.Logger
 	cancel         context.CancelFunc
 
@@ -88,17 +90,21 @@ type Options struct {
 	Log       *slog.Logger
 	// where this account keeps ghost mode in settings.json; empty means "privacy"
 	PrivacyKey string
+	// the databases' key when they're encrypted; nil for plain files
+	Key []byte
+	// true while WhatsZori is locked: notifications then say only "New message"
+	Hidden func() bool
 }
 
 func New(ctx context.Context, o Options) (*Core, error) {
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
-	db, err := store.Open(ctx, o.Paths.DataDB())
+	db, err := store.OpenKey(ctx, o.Paths.DataDB(), o.Key)
 	if err != nil {
 		return nil, err
 	}
-	sess, err := wa.OpenSession(ctx, o.Paths.SessionDB(), o.Version, o.Log)
+	sess, err := wa.OpenSession(ctx, o.Paths.SessionDB(), o.Key, o.Version, o.Log)
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -106,7 +112,7 @@ func New(ctx context.Context, o Options) (*Core, error) {
 	if o.PrivacyKey == "" {
 		o.PrivacyKey = KeyPrivacy
 	}
-	c := &Core{Paths: o.Paths, DB: db, Session: sess, settings: o.Settings, log: o.Log, privacyKey: o.PrivacyKey}
+	c := &Core{Paths: o.Paths, DB: db, Session: sess, settings: o.Settings, log: o.Log, privacyKey: o.PrivacyKey, hidden: o.Hidden, encrypted: o.Key != nil}
 	c.Emit = events.NewBatcher(o.Out, 50*time.Millisecond, 200)
 
 	// an account without its own ghost mode yet starts from the first account's
@@ -278,6 +284,18 @@ func (c *Core) Wipe(ctx context.Context) error {
 				return fmt.Errorf("clear %s: %w", filepath.Base(dir), err)
 			}
 		}
+	}
+	return nil
+}
+
+// Snapshot writes plain copies of both databases into dir (whatszori.db, session.db), for a
+// backup; the live ones stay open.
+func (c *Core) Snapshot(ctx context.Context, dir string) error {
+	if err := store.Snapshot(ctx, c.DB, filepath.Join(dir, "whatszori.db"), c.encrypted); err != nil {
+		return fmt.Errorf("copy whatszori.db: %w", err)
+	}
+	if err := store.Snapshot(ctx, c.Session.DB(), filepath.Join(dir, "session.db"), c.encrypted); err != nil {
+		return fmt.Errorf("copy session.db: %w", err)
 	}
 	return nil
 }

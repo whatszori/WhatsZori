@@ -1,0 +1,107 @@
+.wz-lock {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  padding: var(--wz-space-4);
+  background: var(--wz-bg-app);
+}
+
+.wz-lock__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wz-space-3);
+  width: min(360px, 100%);
+  padding: 36px 32px 28px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-lg, 14px);
+  background: var(--wz-bg-primary);
+  box-shadow: var(--wz-shadow-popover);
+  text-align: center;
+}
+
+.wz-lock__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: var(--wz-font-size-lg, 18px);
+  font-weight: 600;
+}
+
+.wz-lock__hint {
+  margin: 0;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+  line-height: 1.45;
+}
+
+.wz-lock__input {
+  width: 100%;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-md);
+  background: var(--wz-bg-input);
+  color: var(--wz-text-primary);
+  font: inherit;
+  font-size: var(--wz-font-size-md);
+  text-align: center;
+}
+
+.wz-lock__input:focus {
+  border-color: var(--wz-accent);
+  outline: none;
+}
+
+.wz-lock__input[aria-invalid='true'] {
+  border-color: var(--wz-danger, #c0392b);
+  animation: wz-lock-shake 300ms;
+}
+
+.wz-lock__error {
+  min-height: 1.2em;
+  margin: -4px 0 0;
+  color: var(--wz-danger, #c0392b);
+  font-size: var(--wz-font-size-sm);
+}
+
+.wz-lock__card .wz-button {
+  width: 100%;
+}
+
+@keyframes wz-lock-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-lock__input[aria-invalid='true'] {
+    animation: none;
+  }
+}
+
+.wz-lock-set__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.wz-lock-set__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wz-lock-set__form .wz-lock__input {
+  margin: 0;
+  text-align: left;
+}
+
+.wz-lock-set__form .wz-lock__hint {
+  margin-bottom: 4px;
+}

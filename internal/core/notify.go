@@ -31,7 +31,8 @@ func (c *Core) notifySettings() notify.Settings {
 	c.settings.Decode(KeyApp, &s)
 	on := func(b *bool) bool { return b == nil || *b }
 	n := s.Notifications
-	return notify.Settings{Enabled: on(n.Enabled), Preview: on(n.Preview), Sound: on(n.Sound)}
+	preview := on(n.Preview) && (c.hidden == nil || !c.hidden())
+	return notify.Settings{Enabled: on(n.Enabled), Preview: preview, Sound: on(n.Sound)}
 }
 
 // CustomToasts reports whether notifications should be WhatsZori's own window rather than the

@@ -119,6 +119,8 @@ export type Checks = [
   Assert<SameKeys<Payload<'update:progress'>, Go.UpdateProgressEvent>>,
   Assert<SameKeys<T.UpdateInfo, Go.UpdateInfo>>,
   Assert<SameKeys<T.Account, Go.Account>>,
+  Assert<SameKeys<T.LockState, Go.LockState>>,
+  Assert<SameKeys<Payload<'lock:changed'>, Go.LockChangedEvent>>,
   Assert<SameKeys<Payload<'accounts:changed'>, Go.AccountsChangedEvent>>,
   Assert<SameKeys<Payload<'account:switched'>, Go.AccountSwitchedEvent>>,
   Assert<SameKeys<T.NewsItem, Go.NewsItem>>,

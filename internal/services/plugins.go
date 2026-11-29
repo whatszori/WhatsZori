@@ -32,7 +32,7 @@ import (
 // are checked against what the user allowed.
 type Plugins struct {
 	dir     string
-	db      *sql.DB
+	db      func() *sql.DB
 	safe    func() bool
 	opts    PluginOptions
 	fetcher *plugins.Fetcher
@@ -51,7 +51,9 @@ type PluginOptions struct {
 	Notify func(title, body string) error
 }
 
-func NewPlugins(dir string, db *sql.DB, safe func() bool, opts PluginOptions) *Plugins {
+// db is the database plugin grants live in (the first account's); a func, since it opens late
+// when the databases are encrypted.
+func NewPlugins(dir string, db func() *sql.DB, safe func() bool, opts PluginOptions) *Plugins {
 	return &Plugins{
 		dir: dir, db: db, safe: safe, opts: opts,
 		fetcher:    plugins.NewFetcher("WhatsZori/" + opts.AppVersion),
@@ -84,11 +86,11 @@ type grant struct {
 func (p *Plugins) List() ([]domain.PluginInfo, error) {
 	ctx, cancel := call()
 	defer cancel()
-	enabled, err := repo.PluginsEnabled(ctx, p.db)
+	enabled, err := repo.PluginsEnabled(ctx, p.db())
 	if err != nil {
 		return nil, err
 	}
-	grants, err := repo.PluginGrants(ctx, p.db)
+	grants, err := repo.PluginGrants(ctx, p.db())
 	if err != nil {
 		return nil, err
 	}
@@ -175,11 +177,11 @@ func (p *Plugins) one(id string) (domain.PluginInfo, plugins.Manifest, error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	enabled, err := repo.PluginsEnabled(ctx, p.db)
+	enabled, err := repo.PluginsEnabled(ctx, p.db())
 	if err != nil {
 		return domain.PluginInfo{}, plugins.Manifest{}, err
 	}
-	grants, err := repo.PluginGrants(ctx, p.db)
+	grants, err := repo.PluginGrants(ctx, p.db())
 	if err != nil {
 		return domain.PluginInfo{}, plugins.Manifest{}, err
 	}
@@ -202,7 +204,7 @@ func (p *Plugins) Approve(id string) error {
 	data, _ := json.Marshal(grant{Permissions: info.Permissions, Network: info.Network, Key: info.Signature.Key})
 	ctx, cancel := call()
 	defer cancel()
-	return repo.SetPluginGrant(ctx, p.db, id, info.Version, string(data))
+	return repo.SetPluginGrant(ctx, p.db(), id, info.Version, string(data))
 }
 
 // Revoke turns a plugin off and forgets what the user allowed it; turning it on asks again.
@@ -212,10 +214,10 @@ func (p *Plugins) Revoke(id string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	if err := repo.SetPluginEnabled(ctx, p.db, id, "", false); err != nil {
+	if err := repo.SetPluginEnabled(ctx, p.db(), id, "", false); err != nil {
 		return err
 	}
-	return repo.SetPluginGrant(ctx, p.db, id, "", "")
+	return repo.SetPluginGrant(ctx, p.db(), id, "", "")
 }
 
 // SetEnabled turns a plugin on or off. The frontend starts or stops it right away.
@@ -232,7 +234,7 @@ func (p *Plugins) SetEnabled(id string, on bool) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.SetPluginEnabled(ctx, p.db, id, info.Version, on)
+	return repo.SetPluginEnabled(ctx, p.db(), id, info.Version, on)
 }
 
 // allowed: the plugin is on, approved, and has perm
@@ -348,7 +350,7 @@ func (p *Plugins) Settings(id string) (map[string]string, error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.PluginSettings(ctx, p.db, id)
+	return repo.PluginSettings(ctx, p.db(), id)
 }
 
 func (p *Plugins) SetSetting(id, key, value string) error {
@@ -360,7 +362,7 @@ func (p *Plugins) SetSetting(id, key, value string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.SetPluginSetting(ctx, p.db, id, key, value)
+	return repo.SetPluginSetting(ctx, p.db(), id, key, value)
 }
 
 func (p *Plugins) DeleteSetting(id, key string) error {
@@ -369,7 +371,7 @@ func (p *Plugins) DeleteSetting(id, key string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.DeletePluginSetting(ctx, p.db, id, key)
+	return repo.DeletePluginSetting(ctx, p.db(), id, key)
 }
 
 // StorageGet returns nil when the key isn't there.
@@ -379,7 +381,7 @@ func (p *Plugins) StorageGet(id, key string) (*string, error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	v, ok, err := repo.PluginGet(ctx, p.db, id, key)
+	v, ok, err := repo.PluginGet(ctx, p.db(), id, key)
 	if err != nil || !ok {
 		return nil, err
 	}
@@ -396,7 +398,7 @@ func (p *Plugins) StorageSet(id, key, value string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.PluginSet(ctx, p.db, id, key, []byte(value))
+	return repo.PluginSet(ctx, p.db(), id, key, []byte(value))
 }
 
 func (p *Plugins) StorageDelete(id, key string) error {
@@ -405,7 +407,7 @@ func (p *Plugins) StorageDelete(id, key string) error {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.PluginDelete(ctx, p.db, id, key)
+	return repo.PluginDelete(ctx, p.db(), id, key)
 }
 
 func (p *Plugins) StorageKeys(id string) ([]string, error) {
@@ -414,7 +416,7 @@ func (p *Plugins) StorageKeys(id string) ([]string, error) {
 	}
 	ctx, cancel := call()
 	defer cancel()
-	return repo.PluginKeys(ctx, p.db, id)
+	return repo.PluginKeys(ctx, p.db(), id)
 }
 
 func clipRunes(s string, n int) string {

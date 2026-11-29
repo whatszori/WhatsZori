@@ -34,6 +34,7 @@ import type {
   Reaction,
   SearchHit,
   LocationDraft,
+  LockState,
   Account,
   UpdateInfo,
   NewsItem,
@@ -317,6 +318,20 @@ export interface AccountService {
   takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
 }
 
+export interface LockService {
+  state(): Promise<LockState>;
+  unlock(password: string): Promise<void>;
+  lock(): Promise<void>;
+  // someone is using the window (postpones the auto-lock)
+  touch(): Promise<void>;
+  // turns the lock on (old = '') or changes the password
+  setPassword(old: string, password: string): Promise<void>;
+  disable(password: string): Promise<void>;
+  setAutoLock(minutes: number): Promise<void>;
+  // encrypts every account's databases, or makes them plain files again; reload after
+  setEncrypted(on: boolean, password: string): Promise<void>;
+}
+
 export interface UpdateService {
   // asks GitHub for the latest release
   check(): Promise<UpdateInfo>;
@@ -352,6 +367,7 @@ export interface Backend {
   settings: SettingsService;
   updates: UpdateService;
   accounts: AccountService;
+  lock: LockService;
   news: NewsService;
   on<E extends BackendEventName>(
     event: E,

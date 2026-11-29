@@ -6,6 +6,7 @@ import * as Auth from "./auth.js";
 import * as Chats from "./chats.js";
 import * as Contacts from "./contacts.js";
 import * as Export from "./export.js";
+import * as Lock from "./lock.js";
 import * as Marketplace from "./marketplace.js";
 import * as Media from "./media.js";
 import * as Messages from "./messages.js";
@@ -28,6 +29,7 @@ export {
     Chats,
     Contacts,
     Export,
+    Lock,
     Marketplace,
     Media,
     Messages,

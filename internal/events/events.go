@@ -48,6 +48,8 @@ const (
 	// switched the window to another one (the page reloads)
 	AccountsChanged = "accounts:changed"
 	AccountSwitched = "account:switched"
+	// WhatsZori locked or unlocked; the window reloads onto the lock screen or back
+	LockChanged = "lock:changed"
 )
 
 // All lists every event name, for the sync test.
@@ -55,7 +57,7 @@ var All = []string{
 	SystemThemeChanged, ThemeChanged, SettingsChanged, ToastShow, ToastWithdraw, PluginChanged,
 	AuthQR, AuthState, AuthError, ConnState, MsgBatch, MsgStatus, MsgEdited, MsgDeleted, MsgReaction, MsgRemoved,
 	ChatUpdate, ChatRemoved, AvatarChange, ChatCleared, ExportProg, NotifyOpen, Presence, ChatTyping, StatusUpdate, SyncProgress, Toast,
-	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched,
+	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched, LockChanged,
 }
 
 func init() {
@@ -91,6 +93,7 @@ func init() {
 	application.RegisterEvent[domain.UpdateProgressEvent](UpdateProgress)
 	application.RegisterEvent[domain.AccountsChangedEvent](AccountsChanged)
 	application.RegisterEvent[domain.AccountSwitchedEvent](AccountSwitched)
+	application.RegisterEvent[domain.LockChangedEvent](LockChanged)
 }
 
 type Emitter interface {

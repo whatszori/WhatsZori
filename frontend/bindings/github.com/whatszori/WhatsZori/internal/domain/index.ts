@@ -48,6 +48,8 @@ export type {
     InAppToast,
     LocationDraft,
     LocationInfo,
+    LockChangedEvent,
+    LockState,
     Me,
     MediaInfo,
     MediaRef,

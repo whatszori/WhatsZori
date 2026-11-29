@@ -6,6 +6,7 @@ import { Toasts } from './Toasts';
 import { MediaViewer } from '../features/media-viewer/MediaViewer';
 import { AvatarViewer } from '../features/media-viewer/AvatarViewer';
 import { AppProviders } from './providers';
+import { LockGate } from '../features/lock/Lock';
 import { PluginHost } from '../plugin-core/host';
 import './App.css';
 
@@ -24,12 +25,14 @@ function Screens() {
 
 export function App() {
   return (
-    <AppProviders>
-      <Screens />
-      <MediaViewer />
-      <AvatarViewer />
-      <PluginHost />
-      <Toasts />
-    </AppProviders>
+    <LockGate>
+      <AppProviders>
+        <Screens />
+        <MediaViewer />
+        <AvatarViewer />
+        <PluginHost />
+        <Toasts />
+      </AppProviders>
+    </LockGate>
   );
 }

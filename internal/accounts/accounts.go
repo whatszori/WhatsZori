@@ -25,6 +25,7 @@ import (
 	"github.com/whatszori/WhatsZori/internal/events"
 	"github.com/whatszori/WhatsZori/internal/notify"
 	"github.com/whatszori/WhatsZori/internal/settings"
+	"github.com/whatszori/WhatsZori/internal/store"
 	"github.com/whatszori/WhatsZori/internal/store/repo"
 )
 
@@ -54,6 +55,11 @@ type Options struct {
 	Log       *slog.Logger
 	// called with each new core (folder opener and the like)
 	Setup func(*core.Core)
+	// don't open the accounts yet: their databases are encrypted and the key comes with the
+	// password (Open)
+	Deferred bool
+	// true while WhatsZori is locked (notifications hide the text)
+	Hidden func() bool
 }
 
 type Manager struct {
@@ -71,6 +77,11 @@ type Manager struct {
 	desk *mux
 	// unread counts of the other accounts changed; coalesced
 	poke chan struct{}
+
+	// the databases' key (nil: plain files) and whether the accounts are open yet
+	key     []byte
+	opened  bool
+	deskCtx context.Context
 }
 
 func New(ctx context.Context, o Options) (*Manager, error) {
@@ -79,6 +90,34 @@ func New(ctx context.Context, o Options) (*Manager, error) {
 	}
 	m := &Manager{o: o, cores: map[string]*core.Core{}, poke: make(chan struct{}, 1)}
 	m.desk = newMux(m)
+	if !o.Deferred {
+		if err := m.Open(ctx, nil); err != nil {
+			return nil, err
+		}
+	}
+	go m.unreadLoop()
+	return m, nil
+}
+
+// Opened reports whether the accounts are open (they wait for the password when encrypted).
+func (m *Manager) Opened() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.opened
+}
+
+// Open opens every account's databases with key (nil: plain), then connects them if Start was
+// already called and gives them the desktop's notifications.
+func (m *Manager) Open(ctx context.Context, key []byte) error {
+	m.mu.Lock()
+	if m.opened {
+		m.mu.Unlock()
+		return nil
+	}
+	m.key = key
+	m.list = nil
+	m.mu.Unlock()
+	o := m.o
 	var s saved
 	o.Settings.Decode(KeyAccounts, &s)
 	if len(s.List) == 0 || s.List[0].ID != MainID {
@@ -92,19 +131,116 @@ func New(ctx context.Context, o Options) (*Manager, error) {
 		seen[e.ID] = true
 		if _, err := m.open(ctx, e.ID); err != nil {
 			if e.ID == MainID {
-				return nil, err
+				m.closeAll()
+				return err
 			}
 			o.Log.Error("open account", "error", err)
 			continue
 		}
+		m.mu.Lock()
 		m.list = append(m.list, e)
+		m.mu.Unlock()
 	}
+	m.mu.Lock()
 	m.active = MainID
 	if s.Active != "" && m.cores[s.Active] != nil {
 		m.active = s.Active
 	}
-	go m.unreadLoop()
-	return m, nil
+	m.opened = true
+	started, sctx, dctx := m.started, m.ctx, m.deskCtx
+	m.mu.Unlock()
+	if d, focused, show := m.desk.get(); d != nil {
+		for _, e := range m.entries() {
+			if c := m.core(e.ID); c != nil {
+				c.SetDesktop(dctx, m.desk.forAccount(e.ID), focused, show)
+			}
+		}
+	}
+	if started {
+		var errs []error
+		for _, c := range m.all() {
+			if err := c.Start(sctx); err != nil {
+				errs = append(errs, err)
+			}
+		}
+		return errors.Join(errs...)
+	}
+	return nil
+}
+
+// closeAll stops every open core and forgets them (a failed Open, or before a rekey).
+func (m *Manager) closeAll() {
+	m.mu.Lock()
+	cores := m.cores
+	m.cores = map[string]*core.Core{}
+	m.opened = false
+	m.mu.Unlock()
+	for _, c := range cores {
+		c.Stop()
+	}
+}
+
+// Rekey rewrites every account's databases from the current key to another (nil decrypts
+// them): the accounts are closed, rewritten one file at a time and opened again.
+func (m *Manager) Rekey(ctx context.Context, key []byte) error {
+	m.mu.Lock()
+	from := m.key
+	ids := make([]string, 0, len(m.list))
+	for _, e := range m.list {
+		ids = append(ids, e.ID)
+	}
+	m.mu.Unlock()
+	m.closeAll()
+	var errs []error
+	for _, id := range ids {
+		p := m.paths(id)
+		for _, f := range []string{p.DataDB(), p.SessionDB()} {
+			if err := store.Rekey(ctx, f, from, key); err != nil {
+				errs = append(errs, err)
+			}
+		}
+	}
+	if err := errors.Join(errs...); err != nil {
+		// whatever was rewritten opens with the new key, the rest with the old one; reopen
+		// with the old key so the first account (rewritten first) tells
+		m.o.Log.Error("rekey", "error", err)
+		if oerr := m.Open(ctx, from); oerr != nil {
+			return errors.Join(err, oerr)
+		}
+		return err
+	}
+	return m.Open(ctx, key)
+}
+
+// Snapshot writes plain copies of every account's databases under dir, laid out like the
+// config folder (the first account at the top, the others in accounts/<id>/).
+func (m *Manager) Snapshot(ctx context.Context, dir string) error {
+	for _, e := range m.entries() {
+		c := m.core(e.ID)
+		if c == nil {
+			continue
+		}
+		sub := dir
+		if e.ID != MainID {
+			sub = filepath.Join(dir, "accounts", e.ID)
+		}
+		if err := os.MkdirAll(sub, 0o755); err != nil {
+			return err
+		}
+		if err := c.Snapshot(ctx, sub); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Dirs are the folders an account keeps files in, by id (for backups).
+func (m *Manager) Dirs() map[string]config.Paths {
+	out := map[string]config.Paths{}
+	for _, e := range m.entries() {
+		out[e.ID] = m.paths(e.ID)
+	}
+	return out
 }
 
 func validID(id string) bool {
@@ -134,10 +270,21 @@ func (m *Manager) open(ctx context.Context, id string) (*core.Core, error) {
 			return nil, err
 		}
 	}
+	// a file still plain while the rest are encrypted: an encryption that stopped halfway (or a
+	// decryption, which is then undone); finish it before opening
+	if m.key != nil {
+		for _, f := range []string{p.DataDB(), p.SessionDB()} {
+			if store.IsPlain(f) {
+				if err := store.Rekey(ctx, f, nil, m.key); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
 	c, err := core.New(ctx, core.Options{
 		Paths: p, Settings: m.o.Settings, Version: m.o.Version, NoConnect: m.o.NoConnect,
 		Out: gate{m: m, id: id, out: m.o.Out}, Log: m.o.Log.With("account", id),
-		PrivacyKey: PrivacyKey(id),
+		PrivacyKey: PrivacyKey(id), Key: m.key, Hidden: m.o.Hidden,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("account %s: %w", id, err)
@@ -220,6 +367,9 @@ func (m *Manager) Stop() {
 // SetDesktop gives every account (and those added later) the desktop's notifications, through
 // a switchboard that sends a click to the account it came from.
 func (m *Manager) SetDesktop(ctx context.Context, d notify.Desktop, focused func() bool, show func()) {
+	m.mu.Lock()
+	m.deskCtx = ctx
+	m.mu.Unlock()
 	m.desk.set(d, focused, show)
 	if err := d.Start(ctx); err != nil {
 		m.o.Log.Warn("desktop notifications unavailable", "error", err)
