@@ -40,10 +40,10 @@ export function Poll({ m }: { m: Message }) {
       </p>
       <p className="wz-poll__hint">
         {single
-          ? 'Select one'
+          ? t('Select one')
           : poll.selectable > 1
             ? t('Select up to {0}', { 0: poll.selectable })
-            : 'Select one or more'}
+            : t('Select one or more')}
       </p>
       <ul className="wz-poll__options">
         {poll.options.map((o) => (
@@ -84,7 +84,7 @@ export function Poll({ m }: { m: Message }) {
       >
         {poll.totalVoters
           ? t('View votes · {0}', { 0: pluralize(poll.totalVoters, 'voter') })
-          : 'No votes yet'}
+          : t('No votes yet')}
       </button>
 
       <Dialog open={details} title={t('Poll details')} onClose={() => setDetails(false)}>

@@ -6,5 +6,8 @@
   "{n} member|{n} members",
   "{n} voter|{n} voters",
   "{n} vote|{n} votes",
-  "last seen {n} minute ago|last seen {n} minutes ago"
+  "last seen {n} minute ago|last seen {n} minutes ago",
+  "Edited, show {n} earlier version|Edited, show {n} earlier versions",
+  "{n} site|{n} sites",
+  "{n} scheduled message|{n} scheduled messages"
 ]

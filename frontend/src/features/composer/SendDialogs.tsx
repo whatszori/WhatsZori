@@ -73,7 +73,7 @@ function ContactDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
             disabled={!picked.length || busy}
             onClick={() => void go(() => backend.messages.sendContacts(jid, picked))}
           >
-            {picked.length > 1 ? t('Send {0} contacts', { 0: picked.length }) : 'Send'}
+            {picked.length > 1 ? t('Send {0} contacts', { 0: picked.length }) : t('Send')}
           </Button>
         </>
       }
@@ -194,7 +194,7 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
         hint={
           coords
             ? `${coords.lat.toFixed(5)}, ${coords.lon.toFixed(5)}`
-            : 'Coordinates like 52.5163, 13.3777 or a Google Maps / OpenStreetMap link'
+            : t('Coordinates like 52.5163, 13.3777 or a Google Maps / OpenStreetMap link')
         }
       >
         <Input
@@ -291,7 +291,7 @@ function PollDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
               value={o}
               maxLength={100}
               aria-label={t('Option {0}', { 0: i + 1 })}
-              placeholder={i < 2 ? t('Option {0}', { 0: i + 1 }) : 'Add an option'}
+              placeholder={i < 2 ? t('Option {0}', { 0: i + 1 }) : t('Add an option')}
               icon={i >= 2 && !o ? <Plus size={14} /> : undefined}
               onChange={(e) => set(i, e.target.value)}
               trailing={

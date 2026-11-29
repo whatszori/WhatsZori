@@ -21,7 +21,7 @@ import { useUI } from '../../stores/ui';
 import { StatusTicks } from './StatusTicks';
 import { toPluginMessage } from './plugin-adapters';
 
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 export interface BubbleHandlers {
   onMenu(m: Message, anchor: PopoverAnchor): void;
   onReact(m: Message, emoji: string): void;
@@ -75,7 +75,7 @@ function Leaf({ text, mentions, query }: { text: string; mentions?: Mention[]; q
             role="button"
             tabIndex={0}
             className="wz-mention"
-            title={part.name ? undefined : 'Not in your contacts'}
+            title={part.name ? undefined : t('Not in your contacts')}
             onClick={(e) => {
               e.stopPropagation();
               useUI.getState().openInfo(part.jid);
@@ -236,10 +236,11 @@ function Meta({
             type="button"
             className="wz-bubble__edited"
             onClick={onHistory}
-            aria-label={t('Edited, show {0} earlier version{1}', {
-              0: m.editCount ?? 1,
-              1: (m.editCount ?? 1) === 1 ? '' : 's',
-            })}
+            aria-label={plural(
+              m.editCount ?? 1,
+              'Edited, show {n} earlier version',
+              'Edited, show {n} earlier versions',
+            )}
           >
             edited
           </button>
@@ -370,7 +371,7 @@ export const Bubble = memo(function Bubble({
               {!!m.forwarded && (
                 <span className="wz-bubble__forwarded">
                   <Forward size={12} aria-hidden="true" />
-                  {m.forwarded >= 5 ? 'Forwarded many times' : 'Forwarded'}
+                  {m.forwarded >= 5 ? t('Forwarded many times') : t('Forwarded')}
                 </span>
               )}
               {m.replyTo && (
@@ -384,9 +385,11 @@ export const Bubble = memo(function Bubble({
                   })}
                 >
                   <span className="wz-quote__name">
-                    {m.replyTo.fromMe ? 'You' : m.replyTo.senderName}
+                    {m.replyTo.fromMe ? t('You') : m.replyTo.senderName}
                   </span>
-                  <span className="wz-quote__text">{plainText(m.replyTo.text) || 'Message'}</span>
+                  <span className="wz-quote__text">
+                    {plainText(m.replyTo.text) || t('Message')}
+                  </span>
                 </button>
               )}
               {album ? (
@@ -443,7 +446,7 @@ export const Bubble = memo(function Bubble({
               <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {t('Deleted by')}{' '}
-                {m.deleted.byJid === m.senderJid && m.fromMe ? 'you' : m.deleted.byName} ·{' '}
+                {m.deleted.byJid === m.senderJid && m.fromMe ? t('you') : m.deleted.byName} ·{' '}
                 {formatTime(m.deleted.at)}
               </span>
             </div>

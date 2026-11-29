@@ -150,7 +150,7 @@ export function MarketplaceSection() {
       </div>
       {updates > 0 && (
         <p className="wz-market__updates">
-          {updates === 1 ? 'An update is ready.' : `${updates} updates are ready.`}
+          {updates === 1 ? t('An update is ready.') : `${updates} updates are ready.`}
         </p>
       )}
 
@@ -166,7 +166,11 @@ export function MarketplaceSection() {
       ) : shown.length === 0 ? (
         <div className="wz-market__state">
           <p>
-            {query ? 'Nothing matches.' : kind === 'plugin' ? 'No plugins yet.' : 'No themes yet.'}
+            {query
+              ? t('Nothing matches.')
+              : kind === 'plugin'
+                ? t('No plugins yet.')
+                : t('No themes yet.')}
           </p>
         </div>
       ) : (
@@ -306,7 +310,7 @@ function Card({
         <span className="wz-market__card-text">
           <span className="wz-market__name">{e.item.name}</span>
           <span className="wz-market__by">
-            {e.item.author || 'Unknown'} {t('· v')}
+            {e.item.author || t('Unknown')} {t('· v')}
             {e.item.version}
           </span>
           <span className="wz-market__desc">{e.item.description}</span>
@@ -391,7 +395,7 @@ function Details({
           <ItemIcon e={e} size={56} />
           <div>
             <p className="wz-market__by">
-              {it.author || 'Unknown'} {t('· v')}
+              {it.author || t('Unknown')} {t('· v')}
               {it.version}
               {e.installed && e.installed !== it.version && ` (installed ${e.installed})`}
               {size > 0 && ` · ${formatSize(size)}`}

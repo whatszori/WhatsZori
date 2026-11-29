@@ -54,7 +54,7 @@ export function EditHistoryPopover({ target, onClose }: Props) {
               >
                 <div className="wz-history__meta">
                   <span>
-                    {i === 0 ? 'Original' : current ? 'Current' : t('Edit {0}', { 0: i })}
+                    {i === 0 ? t('Original') : current ? t('Current') : t('Edit {0}', { 0: i })}
                   </span>
                   <time dateTime={new Date(v.at).toISOString()}>{formatDateTime(v.at)}</time>
                 </div>

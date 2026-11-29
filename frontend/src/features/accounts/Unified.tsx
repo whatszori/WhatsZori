@@ -20,7 +20,7 @@ const KIND_LABEL: Partial<Record<MessageKind, string>> = {
   video: '🎥 Video',
   voice: '🎤 Voice message',
   document: '📄 File',
-  sticker: 'Sticker',
+  sticker: t('Sticker'),
   location: '📍 Location',
   contact: '👤 Contact',
   poll: '📊 Poll',
@@ -29,7 +29,7 @@ const KIND_LABEL: Partial<Record<MessageKind, string>> = {
 function previewOf(c: Chat): string {
   const m = c.lastMessage;
   if (!m) return '';
-  if (m.deleted) return 'Deleted message';
+  if (m.deleted) return t('Deleted message');
   const body = m.text || KIND_LABEL[m.kind] || '';
   return (m.fromMe ? 'You: ' : c.isGroup && m.senderName ? `${m.senderName}: ` : '') + body;
 }
@@ -152,7 +152,7 @@ export function UnifiedList({ query }: { query: string }) {
                     className="wz-unified__tag"
                     style={{ ['--tag' as string]: tagColor(r.account) }}
                   >
-                    {r.label || 'Account'}
+                    {r.label || t('Account')}
                   </span>
                   <span className="wz-unified__preview">{previewOf(r.chat)}</span>
                   {r.chat.unread > 0 && !r.chat.muted && (
@@ -169,7 +169,7 @@ export function UnifiedList({ query }: { query: string }) {
 }
 
 function bubbleText(m: Message): string {
-  if (m.deleted) return 'This message was deleted';
+  if (m.deleted) return t('This message was deleted');
   return m.text || KIND_LABEL[m.kind] || `(${m.kind})`;
 }
 
@@ -229,7 +229,7 @@ export function ForeignChatView({ chat }: { chat: ForeignChat }) {
         <span className="wz-foreign__who">
           <span className="wz-foreign__name">{chat.name}</span>
           <span className="wz-unified__tag" style={{ ['--tag' as string]: tagColor(chat.account) }}>
-            {chat.accountLabel || 'Account'}
+            {chat.accountLabel || t('Account')}
           </span>
         </span>
         <Button size="sm" variant="ghost" icon={<ArrowLeftRight size={14} />} onClick={openThere}>

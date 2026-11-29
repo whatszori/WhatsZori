@@ -13,10 +13,10 @@ import { t } from '../../i18n';
 export type HideableTab = 'channels' | 'communities';
 
 const LABELS: Record<ChatSection, string> = {
-  chats: 'Chats',
-  channels: 'Channels',
-  communities: 'Communities',
-  all: 'All numbers',
+  chats: t('Chats'),
+  channels: t('Channels'),
+  communities: t('Communities'),
+  all: t('All numbers'),
 };
 
 // one empty list, so the selector returns the same thing every time
@@ -77,21 +77,21 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
 
   return (
     <div className="wz-sections" role="tablist" aria-label={t('Sections')}>
-      {tabs.map((t) => {
+      {tabs.map((tab) => {
         const badge =
-          t === 'channels' ? unreadChannels : t === 'communities' ? unreadCommunities : 0;
+          tab === 'channels' ? unreadChannels : tab === 'communities' ? unreadCommunities : 0;
         return (
           <button
-            key={t}
+            key={tab}
             type="button"
             role="tab"
-            aria-selected={section === t}
-            className={`wz-sections__tab${section === t ? ' wz-sections__tab--on' : ''}`}
-            onClick={() => setSection(t)}
-            onContextMenu={onContext(t)}
-            title={t === 'chats' ? undefined : 'Right-click to hide this tab'}
+            aria-selected={section === tab}
+            className={`wz-sections__tab${section === tab ? ' wz-sections__tab--on' : ''}`}
+            onClick={() => setSection(tab)}
+            onContextMenu={onContext(tab)}
+            title={tab === 'chats' ? undefined : t('Right-click to hide this tab')}
           >
-            {LABELS[t]}
+            {LABELS[tab]}
             {badge > 0 && <span className="wz-sections__dot" aria-label={`${badge} unread`} />}
           </button>
         );

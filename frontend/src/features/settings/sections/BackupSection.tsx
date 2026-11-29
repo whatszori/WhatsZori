@@ -103,7 +103,7 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
   return (
     <Dialog
       open
-      title={create ? 'Back up everything' : 'Restore from a backup'}
+      title={create ? t('Back up everything') : t('Restore from a backup')}
       onClose={busy ? () => {} : onClose}
       width={440}
       footer={
@@ -114,11 +114,11 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
           <Button variant="primary" disabled={!ok || busy} onClick={() => void submit()}>
             {busy
               ? create
-                ? 'Saving…'
-                : 'Restoring…'
+                ? t('Saving…')
+                : t('Restoring…')
               : create
-                ? 'Choose where to save…'
-                : 'Choose the file…'}
+                ? t('Choose where to save…')
+                : t('Choose the file…')}
           </Button>
         </>
       }
@@ -132,8 +132,12 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
       >
         <p className="wz-lock__hint">
           {create
-            ? 'Choose a password for the file. Without it the backup can’t be opened by anyone, you included.'
-            : 'Enter the password the backup was made with, then pick the .wzbackup file. WhatsZori restarts with it.'}
+            ? t(
+                'Choose a password for the file. Without it the backup can’t be opened by anyone, you included.',
+              )
+            : t(
+                'Enter the password the backup was made with, then pick the .wzbackup file. WhatsZori restarts with it.',
+              )}
         </p>
         <input
           className="wz-lock__input"

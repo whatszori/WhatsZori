@@ -63,14 +63,14 @@ function View({ jid, name, onClose }: { jid: string; name: string; onClose: () =
           {state === 'ok' && (
             <>
               <Btn
-                label={desktop ? 'Save' : 'Saving works in the desktop app'}
+                label={desktop ? t('Save') : t('Saving works in the desktop app')}
                 onClick={() => void save()}
                 disabled={!desktop}
               >
                 <Download size={18} />
               </Btn>
               <Btn
-                label={desktop ? 'Copy' : 'Copying works in the desktop app'}
+                label={desktop ? t('Copy') : t('Copying works in the desktop app')}
                 onClick={() => void copy()}
                 disabled={!desktop}
               >

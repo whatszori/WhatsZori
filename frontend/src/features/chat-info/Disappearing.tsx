@@ -54,7 +54,9 @@ export function DisappearingSection({ chat }: { chat: Chat }) {
               'New messages disappear from everyone’s phones after {0}. WhatsZori keeps its own copy here.',
               { 0: timerLabel(chat.disappearing).toLowerCase() },
             )
-          : 'When on, new messages disappear from everyone’s phones after the time you pick. WhatsZori still keeps its own copy here.'}
+          : t(
+              'When on, new messages disappear from everyone’s phones after the time you pick. WhatsZori still keeps its own copy here.',
+            )}
       </p>
     </section>
   );

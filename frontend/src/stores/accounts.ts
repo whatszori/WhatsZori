@@ -42,7 +42,9 @@ export const useAccounts = create<AccountsState>((set) => ({
 }));
 
 export function accountTitle(a: Account): string {
-  return a.label || a.name || a.phone || (a.state === 'logged-in' ? 'Account' : 'Not linked yet');
+  return (
+    a.label || a.name || a.phone || (a.state === 'logged-in' ? 'Account' : t('Not linked yet'))
+  );
 }
 
 // unread chats in the accounts the window isn't showing

@@ -4,6 +4,7 @@ import { toastError } from '../../stores/toasts';
 import { Button } from '../../ui';
 import '../chat-list/CommunityChannel.css';
 
+import { t } from '../../i18n';
 // A channel can't be written to: this takes the composer's place. Opening one fetches its newest
 // posts (and live updates while it's open).
 export function ChannelBar({ chat }: { chat: Chat }) {
@@ -26,14 +27,14 @@ export function ChannelBar({ chat }: { chat: Chat }) {
   };
   return (
     <div className="wz-channel-bar">
-      <span>{following ? 'You follow this channel' : 'You don’t follow this channel'}</span>
+      <span>{following ? t('You follow this channel') : t('You don’t follow this channel')}</span>
       <Button
         size="sm"
         variant={following ? 'ghost' : 'primary'}
         disabled={busy}
         onClick={() => void toggle()}
       >
-        {following ? 'Unfollow' : 'Follow'}
+        {following ? t('Unfollow') : t('Follow')}
       </Button>
     </div>
   );

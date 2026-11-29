@@ -23,7 +23,7 @@ interface ChatItemProps {
 function typingText(chat: Chat, typing: Record<JID, string> | undefined): string | null {
   const names = typing ? Object.values(typing) : [];
   if (names.length === 0) return null;
-  if (!chat.isGroup) return 'typing…';
+  if (!chat.isGroup) return t('typing…');
   const first = names[0].split(' ')[0];
   return names.length === 1
     ? `${first} is typing…`

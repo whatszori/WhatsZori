@@ -4,9 +4,9 @@ import { Spinner } from '../ui';
 
 import { t } from '../i18n';
 const TEXT = {
-  connecting: 'Connecting…',
-  reconnecting: 'Connection lost. Reconnecting…',
-  offline: 'You are offline. Messages will be sent when the connection is back.',
+  connecting: t('Connecting…'),
+  reconnecting: t('Connection lost. Reconnecting…'),
+  offline: t('You are offline. Messages will be sent when the connection is back.'),
 } as const;
 
 export function ConnectionBanner() {

@@ -135,7 +135,7 @@ export function FilterChips() {
               e.preventDefault();
               setMenu({ id: o.list, anchor: { x: e.clientX, y: e.clientY } });
             }}
-            title={o.list !== undefined ? 'Right-click to rename or delete' : undefined}
+            title={o.list !== undefined ? t('Right-click to rename or delete') : undefined}
           >
             {o.label}
           </button>

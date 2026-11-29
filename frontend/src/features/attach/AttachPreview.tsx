@@ -17,8 +17,8 @@ const EDITABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/bmp'];
 function titleFor(items: DraftItem[], asFiles: boolean): string {
   const n = items.length;
   const photos = !asFiles && items.every((it) => it.kind === 'image');
-  if (photos) return n === 1 ? 'Send photo' : t('Send {0} photos', { 0: n });
-  return n === 1 ? 'Send file' : t('Send {0}', { 0: pluralize(n, 'file') });
+  if (photos) return n === 1 ? t('Send photo') : t('Send {0} photos', { 0: n });
+  return n === 1 ? t('Send file') : t('Send {0}', { 0: pluralize(n, 'file') });
 }
 
 export function AttachPreview({ jid }: { jid: JID }) {
@@ -189,7 +189,7 @@ function Body() {
       <input
         ref={caption}
         className="wz-attach__caption"
-        placeholder={items.length > 1 ? 'Caption for this one' : 'Add a caption'}
+        placeholder={items.length > 1 ? t('Caption for this one') : t('Add a caption')}
         aria-label={t('Caption')}
         value={item.caption}
         maxLength={1024}
@@ -242,14 +242,14 @@ function Footer({ chatName }: { chatName: string }) {
             disabled={!!progress}
             onChange={(e) => st.setAsFiles(e.target.checked)}
           />
-          {items.length > 1 ? 'Send as files' : 'Send as a file'}
+          {items.length > 1 ? t('Send as files') : t('Send as a file')}
         </label>
       ) : (
         <span />
       )}
       <div className="wz-attach__buttons">
         <Button variant="ghost" onClick={() => st.close()}>
-          {progress ? 'Hide' : 'Cancel'}
+          {progress ? t('Hide') : t('Cancel')}
         </Button>
         <Button
           variant="primary"
@@ -262,10 +262,10 @@ function Footer({ chatName }: { chatName: string }) {
               <Spinner size={14} label={t('Sending')} />
               {progress.total > 1
                 ? t('Sending {0} of {1}', { 0: progress.done + 1, 1: progress.total })
-                : 'Sending'}
+                : t('Sending')}
             </>
           ) : (
-            'Send'
+            t('Send')
           )}
         </Button>
       </div>

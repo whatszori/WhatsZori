@@ -106,7 +106,7 @@ export function MessageHits({ query }: { query: string }) {
                   </span>
                   <span className="wz-hit__body" dir="auto">
                     {(chat?.isGroup || m.fromMe) && (
-                      <span className="wz-hit__sender">{m.fromMe ? 'You' : m.senderName}: </span>
+                      <span className="wz-hit__sender">{m.fromMe ? t('You') : m.senderName}: </span>
                     )}
                     <Marked text={m.text} query={layoutQuery || forQuery} />
                   </span>

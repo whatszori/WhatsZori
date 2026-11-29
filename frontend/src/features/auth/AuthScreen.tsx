@@ -26,7 +26,7 @@ function errorText(err: unknown): string {
     ? err.message
     : typeof err === 'string'
       ? err
-      : 'Something went wrong';
+      : t('Something went wrong');
 }
 
 function QRPanel({ onPhone }: { onPhone: () => void }) {
@@ -80,7 +80,7 @@ function QRPanel({ onPhone }: { onPhone: () => void }) {
           role={authError ? 'alert' : undefined}
           aria-live="polite"
         >
-          {authError ?? (qr ? t('Code refreshes in {0}s', { 0: secs }) : 'Generating code…')}
+          {authError ?? (qr ? t('Code refreshes in {0}s', { 0: secs }) : t('Generating code…'))}
         </p>
       </div>
       <Button variant="ghost" icon={<Smartphone size={16} />} onClick={onPhone}>
@@ -121,7 +121,7 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
   return (
     <>
       <h1 className="wz-auth__title">
-        {code ? 'Enter this code on your phone' : 'Link with phone number'}
+        {code ? 'Enter this code on your phone' : t('Link with phone number')}
       </h1>
       {code ? (
         <>
@@ -183,7 +183,7 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
             </p>
           )}
           <Button type="submit" variant="primary" disabled={busy || !phone.trim()}>
-            {busy ? <Spinner size={14} /> : 'Get code'}
+            {busy ? <Spinner size={14} /> : t('Get code')}
           </Button>
         </form>
       )}
@@ -207,7 +207,7 @@ function Disclaimer() {
           aria-controls="wz-disclaimer-full"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? 'Show less' : 'Learn more'}
+          {open ? t('Show less') : t('Learn more')}
         </button>
       </p>
       {open && (

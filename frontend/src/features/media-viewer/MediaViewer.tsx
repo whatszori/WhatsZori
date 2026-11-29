@@ -115,7 +115,7 @@ function Viewer({ jid, pk, given }: { jid: string; pk: string; given?: Message[]
       className="wz-viewer"
       role="dialog"
       aria-modal="true"
-      aria-label={m.kind === 'video' ? 'Video' : 'Photo'}
+      aria-label={m.kind === 'video' ? t('Video') : t('Photo')}
       tabIndex={-1}
     >
       {/* keyed by pk so zoom and loading state start fresh for every item */}
@@ -282,7 +282,7 @@ function Item({
             size={36}
           />
           <div className="wz-viewer__who-text">
-            <span className="wz-viewer__name">{m.fromMe ? 'You' : m.senderName}</span>
+            <span className="wz-viewer__name">{m.fromMe ? t('You') : m.senderName}</span>
             <span className="wz-viewer__time">{formatDateTime(m.timestamp)}</span>
           </div>
         </div>
@@ -317,7 +317,7 @@ function Item({
               <span className="wz-viewer__sep" aria-hidden="true" />
             </>
           )}
-          <Action label={isVideo ? 'Copy video' : 'Copy'} hint="Ctrl+C" onClick={copy}>
+          <Action label={isVideo ? t('Copy video') : t('Copy')} hint="Ctrl+C" onClick={copy}>
             <Copy size={18} />
           </Action>
           <Action label={t('Save as…')} hint="Ctrl+S" onClick={save}>
@@ -386,7 +386,7 @@ function Item({
                 <img
                   className={`wz-viewer__el${loaded ? ' wz-viewer__el--in' : ''}`}
                   src={url}
-                  alt={m.media?.caption || 'Photo'}
+                  alt={m.media?.caption || t('Photo')}
                   draggable={false}
                   onLoad={(e) => {
                     const img = e.currentTarget;
@@ -419,8 +419,8 @@ function Item({
         {failed && (
           <p className="wz-viewer__note">
             {thumbOk && !isVideo
-              ? 'Only the preview is left: the full file is no longer on WhatsApp’s servers.'
-              : 'This file couldn’t be loaded.'}
+              ? t('Only the preview is left: the full file is no longer on WhatsApp’s servers.')
+              : t('This file couldn’t be loaded.')}
           </p>
         )}
 

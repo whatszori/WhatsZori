@@ -135,10 +135,10 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
         ) : rail ? (
           <h1 className="wz-chat-pane__title wz-chat-pane__title--large">
             {section === 'channels'
-              ? 'Channels'
+              ? t('Channels')
               : section === 'communities'
-                ? 'Communities'
-                : 'Chats'}
+                ? t('Communities')
+                : t('Chats')}
           </h1>
         ) : (
           <Logo className="wz-wordmark" height={22} />
@@ -223,7 +223,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
           ref={searchRef}
           type="search"
           aria-label={t('Search chats')}
-          placeholder={rail ? 'Search or start a new chat' : 'Search'}
+          placeholder={rail ? t('Search or start a new chat') : t('Search')}
           icon={<Search size={16} strokeWidth={1.75} />}
           value={query}
           onChange={(e) => setQuery(e.target.value)}

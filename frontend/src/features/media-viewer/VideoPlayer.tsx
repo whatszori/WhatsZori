@@ -224,7 +224,7 @@ export function VideoPlayer({
         <button
           type="button"
           className="wz-player__big"
-          aria-label={ended ? 'Replay' : 'Play'}
+          aria-label={ended ? t('Replay') : t('Play')}
           onClick={toggle}
         >
           {ended ? <RotateCcw size={28} /> : <Play size={30} fill="currentColor" />}
@@ -269,8 +269,8 @@ export function VideoPlayer({
           <button
             type="button"
             className="wz-player__btn"
-            aria-label={playing ? 'Pause (Space)' : 'Play (Space)'}
-            title={playing ? 'Pause (Space)' : 'Play (Space)'}
+            aria-label={playing ? t('Pause (Space)') : t('Play (Space)')}
+            title={playing ? t('Pause (Space)') : t('Play (Space)')}
             onClick={toggle}
           >
             {playing ? (
@@ -283,8 +283,8 @@ export function VideoPlayer({
             <button
               type="button"
               className="wz-player__btn"
-              aria-label={muted ? 'Unmute (M)' : 'Mute (M)'}
-              title={muted ? 'Unmute (M)' : 'Mute (M)'}
+              aria-label={muted ? t('Unmute (M)') : t('Mute (M)')}
+              title={muted ? t('Unmute (M)') : t('Mute (M)')}
               onClick={toggleMute}
             >
               <VolumeIcon size={18} />
@@ -321,8 +321,8 @@ export function VideoPlayer({
           <button
             type="button"
             className="wz-player__btn"
-            aria-label={full ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
-            title={full ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
+            aria-label={full ? t('Exit fullscreen (F)') : t('Fullscreen (F)')}
+            title={full ? t('Exit fullscreen (F)') : t('Fullscreen (F)')}
             onClick={toggleFull}
           >
             {full ? <Minimize size={18} /> : <Maximize size={18} />}

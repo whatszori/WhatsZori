@@ -21,7 +21,7 @@ export function AboutSection() {
         <Logo height={34} />
         <p className="wz-about__version">
           {t('Version')} {__APP_VERSION__} ·{' '}
-          {backend.kind === 'wails' ? 'desktop app' : 'browser preview with mock backend'}
+          {backend.kind === 'wails' ? t('desktop app') : t('browser preview with mock backend')}
         </p>
       </div>
       <Group title={t('Updates')}>
@@ -68,7 +68,7 @@ export function AboutSection() {
       <Group title={t('Account')}>
         <div className="wz-setting-row">
           <div>
-            <div className="wz-setting-row__label">{me?.phone ?? 'Not linked'}</div>
+            <div className="wz-setting-row__label">{me?.phone ?? t('Not linked')}</div>
             <p className="wz-setting-row__desc">
               {t('Unlinks this computer. Local history stays on disk.')}
             </p>

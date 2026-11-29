@@ -7,7 +7,7 @@ import { toastError, useToasts } from '../../stores/toasts';
 import { Button, Dialog, IconButton, Input } from '../../ui';
 import './Schedule.css';
 
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 // Messages to send later: picking the time, the strip above the composer, and the list.
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -173,8 +173,8 @@ export function ScheduledBar({ jid }: { jid: JID }) {
       >
         {failed ? <AlertCircle size={14} /> : <Clock size={14} />}
         <span>
-          {items.length === 1 ? '1 scheduled message' : `${items.length} scheduled messages`}{' '}
-          {t('· next')} {formatDateTime(items[0].sendAt)}
+          {plural(items.length, '{n} scheduled message', '{n} scheduled messages')}{' '}
+          {t('· next {0}', { 0: formatDateTime(items[0].sendAt) })}
         </span>
       </button>
       {open && <ScheduledList items={items} onClose={() => setOpen(false)} />}

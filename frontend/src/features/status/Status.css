@@ -274,8 +274,10 @@
   color: rgb(255 255 255 / 0.6);
 }
 
-.wz-status-new__text:focus {
+.wz-status-new__text:focus,
+.wz-status-new__text:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .wz-status-new__row {

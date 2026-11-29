@@ -154,7 +154,7 @@ export function LocationCard({ m }: { m: Message }) {
         {live && (
           <span className={`wz-loc__badge${active ? '' : ' wz-loc__badge--ended'}`}>
             {active && <span className="wz-loc__dot" aria-hidden="true" />}
-            {active ? 'Live' : 'Ended'}
+            {active ? t('Live') : t('Ended')}
           </span>
         )}
         {(loc.heading ?? 0) > 0 && active && (

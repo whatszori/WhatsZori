@@ -178,26 +178,26 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
         ? [
             {
               id: 'pin',
-              label: menuChat.pinned ? 'Unpin' : 'Pin',
+              label: menuChat.pinned ? t('Unpin') : t('Pin'),
               icon: menuChat.pinned ? <PinOff /> : <Pin />,
               onSelect: () => void useChats.getState().setPinned(menuChat.jid, !menuChat.pinned),
             },
             {
               id: 'archive',
-              label: menuChat.archived ? 'Unarchive' : 'Archive',
+              label: menuChat.archived ? t('Unarchive') : t('Archive'),
               icon: menuChat.archived ? <ArchiveRestore /> : <Archive />,
               onSelect: () =>
                 void useChats.getState().setArchived(menuChat.jid, !menuChat.archived),
             },
             {
               id: 'mute',
-              label: menuChat.muted ? 'Unmute' : 'Mute',
+              label: menuChat.muted ? t('Unmute') : t('Mute'),
               icon: menuChat.muted ? <Bell /> : <BellOff />,
               onSelect: () => void useChats.getState().setMuted(menuChat.jid, !menuChat.muted),
             },
             {
               id: 'favorite',
-              label: menuChat.favorite ? 'Remove from favorites' : 'Add to favorites',
+              label: menuChat.favorite ? t('Remove from favorites') : t('Add to favorites'),
               icon: menuChat.favorite ? <StarOff /> : <Star />,
               onSelect: () =>
                 void useChats.getState().setFavorite(menuChat.jid, !menuChat.favorite),
@@ -228,16 +228,16 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
           {query.trim()
             ? t('No chats match “{0}”', { 0: query.trim() })
             : showArchived
-              ? 'No archived chats'
+              ? t('No archived chats')
               : filter === 'unread'
-                ? 'You’re all caught up'
+                ? t('You’re all caught up')
                 : filter === 'communities'
-                  ? 'You’re not in any community'
+                  ? t('You’re not in any community')
                   : filter === 'favorites'
-                    ? 'No favorites yet. Right-click a chat to add it.'
+                    ? t('No favorites yet. Right-click a chat to add it.')
                     : filter.startsWith('list:')
-                      ? 'This list is empty. Right-click a chat to add it.'
-                      : 'No chats here yet'}
+                      ? t('This list is empty. Right-click a chat to add it.')
+                      : t('No chats here yet')}
         </p>
       </div>
     );
@@ -247,7 +247,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
     <div ref={scrollRef} className="wz-chat-list" onKeyDown={onKeyDown}>
       <div
         role="list"
-        aria-label={showArchived ? 'Archived chats' : 'Chats'}
+        aria-label={showArchived ? t('Archived chats') : t('Chats')}
         style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
       >
         {virtualizer.getVirtualItems().map((vi) => {

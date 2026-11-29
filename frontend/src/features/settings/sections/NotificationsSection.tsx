@@ -96,9 +96,9 @@ export function NotificationsSection() {
             <p className="wz-setting-row__desc">
               {available === false
                 ? backend.kind === 'wails'
-                  ? 'This desktop has no notification service running.'
-                  : 'Desktop notifications work in the desktop app.'
-                : 'Shows a sample notification.'}
+                  ? t('This desktop has no notification service running.')
+                  : t('Desktop notifications work in the desktop app.')
+                : t('Shows a sample notification.')}
             </p>
           </div>
           <Button

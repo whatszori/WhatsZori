@@ -10,12 +10,12 @@ import './Changes.css';
 import { t } from '../../i18n';
 const PAGE = 50;
 const KIND_LABEL: Record<string, string> = {
-  image: 'Photo',
-  video: 'Video',
-  voice: 'Voice message',
-  document: 'Document',
-  sticker: 'Sticker',
-  poll: 'Poll',
+  image: t('Photo'),
+  video: t('Video'),
+  voice: t('Voice message'),
+  document: t('Document'),
+  sticker: t('Sticker'),
+  poll: t('Poll'),
 };
 
 // "Deleted & edited": every deleted message WhatsZori kept and every edit, across all chats.
@@ -98,8 +98,10 @@ export function ChangesView() {
         {items.length === 0 && !loading && (
           <p className="wz-changes__empty">
             {kind === 'edited'
-              ? 'No edited messages yet.'
-              : 'Nothing here yet. Messages people delete or edit show up here, with what they said.'}
+              ? t('No edited messages yet.')
+              : t(
+                  'Nothing here yet. Messages people delete or edit show up here, with what they said.',
+                )}
           </p>
         )}
         <ul className="wz-changes__list">
@@ -145,7 +147,7 @@ function Item({ it }: { it: ChangeItem }) {
           {deleted ? <Trash2 size={13} /> : <Pencil size={13} />}
           {deleted
             ? `Deleted${m.deleted && m.deleted.byJid !== m.senderJid ? ` by ${m.deleted.byName}` : ''}`
-            : 'Edited'}
+            : t('Edited')}
           {' · '}
           {formatDateTime(it.at)}
         </span>
@@ -183,7 +185,7 @@ function Item({ it }: { it: ChangeItem }) {
             >
               <History size={13} />
               {m.editCount === 1
-                ? 'Show the earlier version'
+                ? t('Show the earlier version')
                 : t('Show {0} earlier versions', { 0: m.editCount })}
             </button>
           )}

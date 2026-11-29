@@ -73,7 +73,7 @@ function Visual({
         className={`wz-media wz-media--${kind}`}
         style={style}
         role="img"
-        aria-label={kind === 'video' ? `Video, ${formatDuration(media.duration ?? 0)}` : 'Photo'}
+        aria-label={kind === 'video' ? `Video, ${formatDuration(media.duration ?? 0)}` : t('Photo')}
       >
         <Placeholder kind={kind} />
         <span className="wz-media__label">
@@ -137,7 +137,7 @@ function Visual({
       aria-label={
         kind === 'video'
           ? t('Play video, {0}', { 0: formatDuration(media.duration ?? 0) })
-          : 'Open photo'
+          : t('Open photo')
       }
     >
       {kind === 'video' ? (
@@ -153,7 +153,7 @@ function Visual({
         <img
           className="wz-media__el"
           src={url}
-          alt={media.caption || 'Photo'}
+          alt={media.caption || t('Photo')}
           loading="lazy"
           decoding="async"
           draggable={false}
@@ -226,7 +226,7 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
         <button
           type="button"
           className="wz-media__voice-play"
-          aria-label={playing ? 'Pause voice message' : 'Play voice message'}
+          aria-label={playing ? t('Pause voice message') : t('Play voice message')}
           onClick={toggle}
           disabled={!url}
         >
@@ -298,7 +298,7 @@ function Document({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
         <FileText size={20} strokeWidth={1.75} />
       </span>
       <span className="wz-media__doc-text">
-        <span className="wz-media__doc-name">{media.fileName ?? 'Document'}</span>
+        <span className="wz-media__doc-name">{media.fileName ?? t('Document')}</span>
         <span className="wz-media__doc-meta">
           {[media.size != null && formatFileSize(media.size), ext].filter(Boolean).join(' · ')}
         </span>

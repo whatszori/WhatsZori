@@ -111,7 +111,7 @@ function ReplyDialog({
   return (
     <Dialog
       open
-      title={reply ? 'Edit quick reply' : 'New quick reply'}
+      title={reply ? t('Edit quick reply') : t('New quick reply')}
       onClose={onClose}
       width={460}
       footer={

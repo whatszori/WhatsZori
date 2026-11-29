@@ -92,7 +92,7 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
       window.location.reload();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(/wrong password/i.test(msg) ? 'Wrong password' : msg);
+      setError(/wrong password/i.test(msg) ? t('Wrong password') : msg);
       setPassword('');
       setBusy(false);
     }
@@ -107,8 +107,10 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
         </h1>
         <p className="wz-lock__hint">
           {encrypted
-            ? 'Your chats are encrypted. Enter the password to open them; messages arrive once it’s unlocked.'
-            : 'Enter your password to continue.'}
+            ? t(
+                'Your chats are encrypted. Enter the password to open them; messages arrive once it’s unlocked.',
+              )
+            : t('Enter your password to continue.')}
         </p>
         <input
           className="wz-lock__input"
@@ -128,7 +130,7 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
           {error}
         </p>
         <Button type="submit" variant="primary" disabled={!password || busy}>
-          {busy ? <Spinner size={14} /> : 'Unlock'}
+          {busy ? <Spinner size={14} /> : t('Unlock')}
         </Button>
         {busy && encrypted && <p className="wz-lock__hint">{t('Opening the databases…')}</p>}
       </form>

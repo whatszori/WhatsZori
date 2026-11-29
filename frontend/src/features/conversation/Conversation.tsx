@@ -77,9 +77,7 @@ export function Conversation({ jid }: { jid: JID }) {
         {dragging && (
           <div className="wz-drop-hint" aria-hidden="true">
             <Paperclip size={28} />
-            <span>
-              {t('Drop to send to')} {chat.name}
-            </span>
+            <span>{t('Drop to send to {0}', { 0: chat.name })}</span>
           </div>
         )}
       </section>

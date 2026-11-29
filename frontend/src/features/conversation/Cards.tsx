@@ -32,7 +32,7 @@ function OneContact({ c }: { c: Card }) {
           {initials(c.name)}
         </span>
         <div className="wz-vcard__who">
-          <span className="wz-vcard__name">{c.name || 'Contact'}</span>
+          <span className="wz-vcard__name">{c.name || t('Contact')}</span>
           {c.org && <span className="wz-vcard__org">{c.org}</span>}
         </div>
       </div>
@@ -130,9 +130,9 @@ export function EventCard({ m }: { m: Message }) {
         </span>
         <div className="wz-event__who">
           <span className="wz-event__tag">
-            {ev.canceled ? 'Canceled' : ev.call ? 'Scheduled call' : 'Event'}
+            {ev.canceled ? t('Canceled') : ev.call ? t('Scheduled call') : t('Event')}
           </span>
-          <span className="wz-event__name">{ev.name || 'Event'}</span>
+          <span className="wz-event__name">{ev.name || t('Event')}</span>
         </div>
       </div>
       <ul className="wz-event__lines">
@@ -156,7 +156,7 @@ export function EventCard({ m }: { m: Message }) {
           <li>
             <Video size={14} />
             <a href={ev.joinLink} target="_blank" rel="noreferrer noopener">
-              {ev.call ? 'Join the call' : 'Join link'}
+              {ev.call ? t('Join the call') : t('Join link')}
             </a>
           </li>
         )}

@@ -43,7 +43,9 @@ export function LockSettings() {
         <>
           <Row
             label={t('Lock after')}
-            description={t('Of no use of the window, even while it’s in the tray.')}
+            description={t(
+              'Counted from the last time you used the window, even while it’s in the tray.',
+            )}
           >
             <Segmented
               label={t('Lock after')}
@@ -80,8 +82,10 @@ export function LockSettings() {
         label={t('Encrypt the chats on this computer')}
         description={
           state.enabled
-            ? 'The databases of every account (messages, contacts and the link to your phone) are encrypted with a key only your password opens. Without the password nobody can read them, you included: there’s no way to recover a forgotten one. Photos and files stay as they are. With this on, WhatsZori receives messages only after you unlock it.'
-            : 'Needs the app lock: the password is the key.'
+            ? t(
+                'The databases of every account (messages, contacts and the link to your phone) are encrypted with a key only your password opens. Without the password nobody can read them, you included: there’s no way to recover a forgotten one. Photos and files stay as they are. With this on, WhatsZori receives messages only after you unlock it.',
+              )
+            : t('Needs the app lock: the password is the key.')
         }
         checked={state.encrypted}
         disabled={!state.enabled}
@@ -176,7 +180,7 @@ function PasswordDialog({
       onDone(false);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      setError(/wrong password/i.test(msg) ? 'Wrong password' : msg);
+      setError(/wrong password/i.test(msg) ? t('Wrong password') : msg);
       setBusy(false);
     }
   };
@@ -197,7 +201,7 @@ function PasswordDialog({
             disabled={!ok || busy}
             onClick={() => void submit()}
           >
-            {busy ? 'Working…' : copy.ok}
+            {busy ? t('Working…') : copy.ok}
           </Button>
         </>
       }
@@ -217,8 +221,8 @@ function PasswordDialog({
             className="wz-lock__input"
             type="password"
             autoFocus
-            placeholder={ask === 'change' ? 'Current password' : 'Password'}
-            aria-label={ask === 'change' ? 'Current password' : 'Password'}
+            placeholder={ask === 'change' ? t('Current password') : t('Password')}
+            aria-label={ask === 'change' ? t('Current password') : t('Password')}
             value={old}
             onChange={(e) => setOld(e.target.value)}
           />

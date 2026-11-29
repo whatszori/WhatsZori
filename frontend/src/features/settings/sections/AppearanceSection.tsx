@@ -82,8 +82,8 @@ export function AppearanceSection() {
           label={t('Accent color')}
           description={
             themed && !a.accent && !a.useSystemAccent
-              ? 'Using the active theme’s accent. Pick one to override it.'
-              : 'Used for selection, your messages and badges.'
+              ? t('Using the active theme’s accent. Pick one to override it.')
+              : t('Used for selection, your messages and badges.')
           }
           id="wz-accent-label"
           stack
@@ -139,8 +139,8 @@ export function AppearanceSection() {
           label={t('Window layout')}
           description={
             (a.layout ?? 'panels') === 'rail'
-              ? 'Icon rail on the left, settings open inside the sidebar.'
-              : 'Sidebar and content, settings open in the content area.'
+              ? t('Icon rail on the left, settings open inside the sidebar.')
+              : t('Sidebar and content, settings open in the content area.')
           }
         >
           <Segmented

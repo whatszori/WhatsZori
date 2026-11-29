@@ -22,7 +22,7 @@ export function UpdateBanner() {
         className="wz-update-bar__text"
         onClick={() => useUpdates.getState().setDialogOpen(true)}
       >
-        WhatsZori {info.latest} {t('is out')}
+        {t('WhatsZori {0} is out', { 0: info.latest })}
       </button>
       <Button size="sm" variant="primary" onClick={() => useUpdates.getState().setDialogOpen(true)}>
         {t('Update')}
@@ -49,7 +49,7 @@ export function UpdateDialog() {
   return (
     <Dialog
       open
-      title={info.available ? t('WhatsZori {0}', { 0: info.latest }) : 'WhatsZori is up to date'}
+      title={info.available ? t('WhatsZori {0}', { 0: info.latest }) : t('WhatsZori is up to date')}
       onClose={busy ? () => {} : close}
       width={480}
       footer={
@@ -66,7 +66,7 @@ export function UpdateDialog() {
                 onClick={() => void useUpdates.getState().install()}
               >
                 {busy
-                  ? 'Updating…'
+                  ? t('Updating…')
                   : t('Update and restart{0}', {
                       0: info.size ? ` (${formatFileSize(info.size)})` : '',
                     })}
@@ -89,10 +89,14 @@ export function UpdateDialog() {
       {info.available ? (
         <>
           <p className="wz-update__lead">
-            {t('You have')} {info.current}.{' '}
+            {t('You have {0}.', { 0: info.current })}{' '}
             {info.canInstall
-              ? 'The new version is downloaded from GitHub, checked against its checksum, and WhatsZori restarts into it. Your chats and settings stay.'
-              : 'WhatsZori can’t replace itself here (installed as a system package?), so get the new version from its page.'}
+              ? t(
+                  'The new version is downloaded from GitHub, checked against its checksum, and WhatsZori restarts into it. Your chats and settings stay.',
+                )
+              : t(
+                  'WhatsZori can’t replace itself here (installed as a system package?), so get the new version from its page.',
+                )}
           </p>
           {info.notes && <pre className="wz-update__notes">{info.notes}</pre>}
           {progress && (
@@ -102,7 +106,7 @@ export function UpdateDialog() {
               </div>
               <span>
                 {progress.phase === 'restarting'
-                  ? 'Restarting…'
+                  ? t('Restarting…')
                   : `Downloading… ${progress.total ? `${pct}%` : formatFileSize(progress.done)}`}
               </span>
             </div>

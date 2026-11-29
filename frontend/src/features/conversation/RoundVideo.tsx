@@ -93,7 +93,7 @@ export function RoundVideo({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
       onClick={click}
       aria-label={
         mode === 'playing'
-          ? 'Pause video message'
+          ? t('Pause video message')
           : t('Play video message, {0}', { 0: formatDuration(media.duration ?? 0) })
       }
     >

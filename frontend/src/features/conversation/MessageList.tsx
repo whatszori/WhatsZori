@@ -269,7 +269,9 @@ export function MessageList({ chat }: { chat: Chat }) {
         <button
           type="button"
           className="wz-jump-bottom"
-          aria-label={newCount ? t('Jump to latest, {0} new', { 0: newCount }) : 'Jump to latest'}
+          aria-label={
+            newCount ? t('Jump to latest, {0} new', { 0: newCount }) : t('Jump to latest')
+          }
           onClick={() => {
             setNewCount(0);
             scrollToBottom(true);

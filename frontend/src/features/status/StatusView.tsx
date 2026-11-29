@@ -81,7 +81,7 @@ export function StatusView() {
         {groups && groups.length === 0 && (
           <p className="wz-status__empty">
             {t('No status updates')}
-            {all ? '' : ' in the last 24 hours'}.
+            {all ? '' : t(' in the last 24 hours')}.
           </p>
         )}
         <ul className="wz-status__people">
@@ -155,9 +155,9 @@ export function StatusView() {
         }
       >
         <p className="wz-dialog-text">
-          {t('In ghost mode')} {groups?.find((g) => g.jid === asking)?.name ?? 'they'}{' '}
           {t(
-            'won’t see that you viewed the status. To stop being asked, turn on ghost mode for statuses in Settings → Privacy.',
+            'In ghost mode {0} won’t see that you viewed the status. To stop being asked, turn on ghost mode for statuses in Settings → Privacy.',
+            { 0: groups?.find((g) => g.jid === asking)?.name ?? t('they') },
           )}
         </p>
       </Dialog>
@@ -264,7 +264,7 @@ function Viewer({
         {m.media &&
           m.kind === 'image' &&
           (url ? (
-            <img src={url} alt={m.text || 'Status photo'} />
+            <img src={url} alt={m.text || t('Status photo')} />
           ) : (
             <div className="wz-status-viewer__placeholder">
               {t('Photo ·')} {formatFileSize(m.media.size ?? 0)}

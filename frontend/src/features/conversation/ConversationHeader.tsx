@@ -60,7 +60,7 @@ function statusLine(chat: Chat, typing: string[]): { text: string; accent: boole
       accent: false,
     };
   if (chat.isGroup) return { text: pluralize(chat.memberCount ?? 0, 'member'), accent: false };
-  if (chat.online) return { text: 'online', accent: false };
+  if (chat.online) return { text: t('online'), accent: false };
   return { text: formatLastSeen(chat.lastSeen ?? null), accent: false };
 }
 
@@ -79,20 +79,20 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
   const items: MenuEntry[] = [
     {
       id: 'info',
-      label: chat.isGroup ? 'Group info' : 'Contact info',
+      label: chat.isGroup ? t('Group info') : t('Contact info'),
       icon: <Info />,
       onSelect: () => useUI.getState().setChatInfoOpen(true),
     },
     { kind: 'separator', id: 's-info' },
     {
       id: 'pin',
-      label: chat.pinned ? 'Unpin chat' : 'Pin chat',
+      label: chat.pinned ? t('Unpin chat') : t('Pin chat'),
       icon: chat.pinned ? <PinOff /> : <Pin />,
       onSelect: () => void chats.setPinned(chat.jid, !chat.pinned),
     },
     {
       id: 'archive',
-      label: chat.archived ? 'Unarchive' : 'Archive',
+      label: chat.archived ? t('Unarchive') : t('Archive'),
       icon: chat.archived ? <ArchiveRestore /> : <Archive />,
       onSelect: () => void chats.setArchived(chat.jid, !chat.archived),
     },
@@ -106,7 +106,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
     { kind: 'separator', id: 's-ghost' },
     {
       id: 'ghost',
-      label: ghosted ? 'Turn off ghost mode here' : 'Ghost mode in this chat',
+      label: ghosted ? t('Turn off ghost mode here') : t('Ghost mode in this chat'),
       icon: <Ghost />,
       onSelect: () =>
         useSettings.getState().setGhost({
@@ -166,7 +166,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
           onClick={() => useUI.getState().setChatSearchOpen(!searchOpen)}
         />
         <IconButton
-          label={chat.muted ? 'Unmute' : 'Mute'}
+          label={chat.muted ? t('Unmute') : t('Mute')}
           icon={chat.muted ? <BellOff size={18} /> : <Bell size={18} />}
           onClick={() => void chats.setMuted(chat.jid, !chat.muted)}
         />

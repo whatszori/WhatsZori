@@ -30,7 +30,7 @@ function useGlow(): { live: boolean; any: boolean; last: Access | undefined } {
 }
 
 function label(last: Access | undefined, names: Record<string, string>) {
-  if (!last) return 'Plugin activity';
+  if (!last) return t('Plugin activity');
   const who = names[last.pluginId] ?? last.pluginId;
   return `${who} ${ACCESS_TEXT[last.kind] ?? last.kind}${last.detail && last.kind === 'network' ? ` (${last.detail})` : ''}`;
 }

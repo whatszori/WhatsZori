@@ -63,7 +63,7 @@ function Installer({ onDone }: { onDone: () => void }) {
         </div>
       ) : (
         <Button variant="primary" disabled={busy} onClick={() => void install()}>
-          {busy ? 'Starting…' : 'Download'}
+          {busy ? t('Starting…') : t('Download')}
         </Button>
       )}
     </div>
@@ -107,8 +107,12 @@ export function VoiceSection() {
             label={`Ready · ${state.model === 'small' ? 'accurate model' : 'fast model'}`}
             description={
               state.system
-                ? 'Using the whisper-cli installed on this system. Press “Transcribe” on any voice note.'
-                : 'Press “Transcribe” on any voice note. Removing the download keeps the transcripts already made.'
+                ? t(
+                    'Using the whisper-cli installed on this system. Press “Transcribe” on any voice note.',
+                  )
+                : t(
+                    'Press “Transcribe” on any voice note. Removing the download keeps the transcripts already made.',
+                  )
             }
           >
             <Button

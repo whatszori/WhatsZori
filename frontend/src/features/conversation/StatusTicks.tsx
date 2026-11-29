@@ -1,12 +1,13 @@
 import { AlertCircle, Check, CheckCheck, Clock } from 'lucide-react';
 import type { MessageStatus } from '../../api';
 
+import { t } from '../../i18n';
 const LABEL: Record<MessageStatus, string> = {
-  pending: 'Sending',
-  sent: 'Sent',
-  delivered: 'Delivered',
-  read: 'Read',
-  failed: 'Not sent',
+  pending: t('Sending'),
+  sent: t('Sent'),
+  delivered: t('Delivered'),
+  read: t('Read'),
+  failed: t('Not sent'),
 };
 
 export function StatusTicks({ status }: { status: MessageStatus }) {

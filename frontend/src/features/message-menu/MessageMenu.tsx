@@ -64,7 +64,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
       if (visual)
         items.push({
           id: 'open',
-          label: m.kind === 'video' ? 'Play' : 'Open',
+          label: m.kind === 'video' ? t('Play') : t('Open'),
           icon: <Expand />,
           onSelect: () => useUI.getState().openViewer(chat.jid, m.pk),
         });
@@ -72,7 +72,11 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
         {
           id: 'copy-media',
           label:
-            m.kind === 'image' ? 'Copy image' : m.kind === 'video' ? 'Copy video' : 'Copy file',
+            m.kind === 'image'
+              ? t('Copy image')
+              : m.kind === 'video'
+                ? t('Copy video')
+                : t('Copy file'),
           icon: <ImageDown />,
           onSelect: () =>
             void backend.media

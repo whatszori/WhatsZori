@@ -36,7 +36,7 @@ import { Group, Page, Row } from './common';
 import { accessLevel, andList, LEVEL, READS, RISK, VERB, type Level } from './access';
 import './PluginsSection.css';
 
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 let version = 0;
 const subscribe = (fn: () => void) =>
   onPluginsChanged(() => {
@@ -143,8 +143,8 @@ export function PluginsSection() {
         {list && list.length === 0 && (
           <p className="wz-settings-hint">
             {desktop
-              ? 'No plugins yet. Each plugin is a folder with a manifest.json and its script.'
-              : 'Plugins load from the config folder in the desktop app.'}
+              ? t('No plugins yet. Each plugin is a folder with a manifest.json and its script.')
+              : t('Plugins load from the config folder in the desktop app.')}
           </p>
         )}
         <div className="wz-ext-list">
@@ -164,7 +164,7 @@ export function PluginsSection() {
         <Button
           icon={<FolderOpen size={16} />}
           disabled={!desktop}
-          title={desktop ? undefined : 'Available in the desktop app'}
+          title={desktop ? undefined : t('Available in the desktop app')}
           onClick={() => void backend.system.openConfigFolder('plugins')}
         >
           {t('Open plugins folder')}
@@ -309,8 +309,8 @@ function PluginRow({
           <p className="wz-plugin-row__warn">
             <ShieldAlert size={14} aria-hidden="true" />
             {p.keyChanged
-              ? 'This version is signed by someone else. It stays off until you look.'
-              : 'This version asks for more. It stays off until you allow it.'}
+              ? t('This version is signed by someone else. It stays off until you look.')
+              : t('This version asks for more. It stays off until you allow it.')}
             <Button size="sm" onClick={onReview}>
               {t('Review')}
             </Button>
@@ -367,7 +367,7 @@ function HoldButton({
       disabled={disabled}
       className="wz-approve__hold"
       style={{ ['--hold' as string]: progress }}
-      title={disabled ? 'Read the list first' : 'Press and hold'}
+      title={disabled ? t('Read the list first') : t('Press and hold')}
       onPointerDown={start}
       onPointerUp={stop}
       onPointerLeave={stop}
@@ -477,7 +477,7 @@ function ApprovalDialog({
             <Button
               variant="primary"
               disabled={left > 0}
-              title={left > 0 ? 'Read the list first' : undefined}
+              title={left > 0 ? t('Read the list first') : undefined}
               onClick={onAllow}
             >
               {allowLabel}
@@ -534,8 +534,13 @@ function ApprovalDialog({
           <p className="wz-approve__together">
             <AlertTriangle size={16} aria-hidden="true" />
             <span>
-              {t('Together, this means it can send')} {andList(reads.map((x) => READS[x]))} to{' '}
-              {p.network.length === 1 ? p.network[0] : `${p.network.length} sites`}.
+              {t('Together, this means it can send {0} to {1}.', {
+                0: andList(reads.map((x) => READS[x])),
+                1:
+                  p.network.length === 1
+                    ? p.network[0]
+                    : plural(p.network.length, '{n} site', '{n} sites'),
+              })}
             </span>
           </p>
         )}
@@ -555,7 +560,9 @@ function ApprovalDialog({
             <>
               <KeyRound size={16} aria-hidden="true" />
               <span>
-                {s.publisher ? t('Signed by {0}', { 0: s.publisher }) : 'Signed'} {t('with key')}{' '}
+                {s.publisher
+                  ? t('Signed by {0} with key', { 0: s.publisher })
+                  : t('Signed with key')}{' '}
                 <code>{s.key}</code>
                 {t('. A later version signed with another key will have to be allowed again.')}
               </span>

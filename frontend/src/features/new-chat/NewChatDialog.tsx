@@ -107,10 +107,7 @@ function Picker({ onDone }: { onDone: () => void }) {
                 {busy ? <Spinner size={18} /> : <MessageCirclePlus size={20} />}
               </span>
               <span className="wz-newchat__text">
-                <span className="wz-newchat__name">
-                  {t('Message +')}
-                  {number}
-                </span>
+                <span className="wz-newchat__name">{t('Message +{0}', { 0: number })}</span>
                 <span className="wz-newchat__sub">
                   {t('Checks the number with WhatsApp first')}
                 </span>
@@ -136,7 +133,9 @@ function Picker({ onDone }: { onDone: () => void }) {
         ))}
         {contacts !== null && list.length === 0 && !number && (
           <li className="wz-newchat__note">
-            {q ? 'No contacts found. Type a number with its country code.' : 'No contacts yet'}
+            {q
+              ? t('No contacts found. Type a number with its country code.')
+              : t('No contacts yet')}
           </li>
         )}
       </ul>

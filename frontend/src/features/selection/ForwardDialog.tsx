@@ -27,7 +27,7 @@ export function ForwardDialog() {
     <Dialog
       open={!!pks}
       title={
-        pks && pks.length > 1 ? t('Forward {0} messages', { 0: pks.length }) : 'Forward message'
+        pks && pks.length > 1 ? t('Forward {0} messages', { 0: pks.length }) : t('Forward message')
       }
       onClose={close}
       width={420}
@@ -89,7 +89,8 @@ function Picker({ pks, onDone }: { pks: string[]; onDone: () => void }) {
       const n = await backend.messages.forward(pks, picked);
       useToasts.getState().push({
         kind: 'info',
-        text: picked.length === 1 ? 'Forwarded' : t('Forwarded to {0} chats', { 0: picked.length }),
+        text:
+          picked.length === 1 ? t('Forwarded') : t('Forwarded to {0} chats', { 0: picked.length }),
       });
       useUI.getState().clearSelection();
       onDone();

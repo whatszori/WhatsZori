@@ -167,7 +167,7 @@ function Thumb({ m, onOpen }: { m: MediaRef; onOpen: () => void }) {
     <button
       type="button"
       className="wz-info__thumb"
-      aria-label={m.kind === 'video' ? 'Open video' : 'Open photo'}
+      aria-label={m.kind === 'video' ? t('Open video') : t('Open photo')}
       onClick={onOpen}
     >
       {src && ok ? (
@@ -292,7 +292,7 @@ function Members({
             <>
               <Avatar name={m.isMe ? profileName || 'You' : m.name} jid={m.jid} size={40} />
               <span className="wz-info__member-text">
-                <span className="wz-info__member-name">{m.isMe ? 'You' : m.name}</span>
+                <span className="wz-info__member-name">{m.isMe ? t('You') : m.name}</span>
                 {!m.isMe && <span className="wz-info__member-phone">{m.phone}</span>}
               </span>
               {m.isAdmin && <span className="wz-info__admin">{t('Group admin')}</span>}
@@ -395,7 +395,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="fav"
         icon={target.favorite ? <StarOff size={18} /> : <Star size={18} />}
-        label={target.favorite ? 'Remove from favorites' : 'Add to favorites'}
+        label={target.favorite ? t('Remove from favorites') : t('Add to favorites')}
         onClick={() => void chats.setFavorite(jid, !target.favorite)}
       />,
       <ActionRow
@@ -439,7 +439,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
             action: 'Clear chat',
             run: async () => {
               await backend.chats.clear(jid);
-              done('Chat cleared');
+              done(t('Chat cleared'));
             },
           })
         }
@@ -518,7 +518,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
             run: async () => {
               await backend.chats.delete(jid);
               useUI.getState().setChatInfoOpen(false);
-              done('Chat deleted');
+              done(t('Chat deleted'));
             },
           })
         }
@@ -526,7 +526,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
     );
 
   return (
-    <aside className="wz-info" aria-label={isGroup ? 'Group info' : 'Contact info'}>
+    <aside className="wz-info" aria-label={isGroup ? t('Group info') : t('Contact info')}>
       <header className="wz-info__header">
         {shared || nested ? (
           <IconButton label={t('Back')} hint="Esc" icon={<ArrowLeft size={18} />} onClick={back} />
@@ -535,12 +535,12 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
         )}
         <h2 className="wz-info__title">
           {shared
-            ? 'Media, links and docs'
+            ? t('Media, links and docs')
             : target?.channel
-              ? 'Channel info'
+              ? t('Channel info')
               : isGroup
-                ? 'Group info'
-                : 'Contact info'}
+                ? t('Group info')
+                : t('Contact info')}
         </h2>
         {nested && !shared && (
           <IconButton
@@ -574,7 +574,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                 {isGroup
                   ? `Group · ${pluralize(ready?.members?.length ?? target?.memberCount ?? 0, 'member')}`
                   : target?.official
-                    ? 'Official WhatsApp account'
+                    ? t('Official WhatsApp account')
                     : target?.channel
                       ? t('Channel · {0} followers', {
                           0: target.channel.followers.toLocaleString('en'),
@@ -593,17 +593,17 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                   <>
                     <QuickAction
                       icon={target.muted ? <Bell size={20} /> : <BellOff size={20} />}
-                      label={target.muted ? 'Unmute' : 'Mute'}
+                      label={target.muted ? t('Unmute') : t('Mute')}
                       onClick={() => void chats.setMuted(jid, !target.muted)}
                     />
                     <QuickAction
                       icon={target.pinned ? <PinOff size={20} /> : <Pin size={20} />}
-                      label={target.pinned ? 'Unpin' : 'Pin'}
+                      label={target.pinned ? t('Unpin') : t('Pin')}
                       onClick={() => void chats.setPinned(jid, !target.pinned)}
                     />
                     <QuickAction
                       icon={target.archived ? <ArchiveRestore size={20} /> : <Archive size={20} />}
-                      label={target.archived ? 'Unarchive' : 'Archive'}
+                      label={target.archived ? t('Unarchive') : t('Archive')}
                       onClick={() => void chats.setArchived(jid, !target.archived)}
                     />
                   </>
@@ -617,11 +617,11 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
               </div>
             ) : (
               <>
-                <Section title={isGroup ? 'Description' : 'About'}>
+                <Section title={isGroup ? t('Description') : t('About')}>
                   <p
                     className={`wz-info__about wz-selectable${ready.about ? '' : ' wz-info__about--empty'}`}
                   >
-                    {ready.about || (isGroup ? 'No group description' : 'Nothing here')}
+                    {ready.about || (isGroup ? t('No group description') : t('Nothing here'))}
                   </p>
                 </Section>
 

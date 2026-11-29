@@ -106,10 +106,10 @@ export function SharedMedia({ jid, initial }: { jid: JID; initial: SharedKind })
           icon={<Search size={15} />}
           placeholder={
             kind === 'docs'
-              ? 'Search file names and captions'
+              ? t('Search file names and captions')
               : kind === 'links'
-                ? 'Search links and messages'
-                : 'Search captions'
+                ? t('Search links and messages')
+                : t('Search captions')
           }
           aria-label={t('Search')}
           value={typed}
@@ -170,14 +170,14 @@ function SharedList({ jid, kind, query }: { jid: JID; kind: SharedKind; query: s
       {empty && (
         <p className="wz-empty-text wz-shared__empty">
           {query
-            ? 'Nothing matches'
+            ? t('Nothing matches')
             : kind === 'media'
-              ? 'No photos or videos'
+              ? t('No photos or videos')
               : kind === 'docs'
-                ? 'No documents'
+                ? t('No documents')
                 : kind === 'audio'
-                  ? 'No voice messages'
-                  : 'No links'}
+                  ? t('No voice messages')
+                  : t('No links')}
         </p>
       )}
       <Sentinel onVisible={() => void next()} active={more && !loading} />
@@ -194,7 +194,7 @@ function MediaTile({ m, items }: { m: Message; items: Message[] }) {
       type="button"
       className="wz-shared__tile"
       onClick={() => useUI.getState().openViewer(m.chatJid, m.pk, items)}
-      aria-label={m.kind === 'video' ? 'Open video' : 'Open photo'}
+      aria-label={m.kind === 'video' ? t('Open video') : t('Open photo')}
     >
       {src ? (
         <img
@@ -212,7 +212,7 @@ function MediaTile({ m, items }: { m: Message; items: Message[] }) {
       {m.kind === 'video' && (
         <span className="wz-shared__badge">
           <Play size={11} fill="currentColor" />
-          {m.media?.gif ? 'GIF' : formatDuration(m.media?.duration ?? 0)}
+          {m.media?.gif ? t('GIF') : formatDuration(m.media?.duration ?? 0)}
         </span>
       )}
     </button>

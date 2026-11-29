@@ -27,7 +27,7 @@ export function SelectionBar({ chat }: { chat: Chat }) {
     void navigator.clipboard?.writeText(copyText(picked)).then(() => {
       useToasts
         .getState()
-        .push({ kind: 'info', text: n === 1 ? 'Copied' : t('Copied {0} messages', { 0: n }) });
+        .push({ kind: 'info', text: n === 1 ? t('Copied') : t('Copied {0} messages', { 0: n }) });
       clear();
     });
   };
@@ -59,7 +59,7 @@ export function SelectionBar({ chat }: { chat: Chat }) {
 
       <Dialog
         open={confirm}
-        title={n === 1 ? 'Delete message?' : t('Delete {0} messages?', { 0: n })}
+        title={n === 1 ? t('Delete message?') : t('Delete {0} messages?', { 0: n })}
         onClose={() => setConfirm(false)}
         footer={
           <>
@@ -93,9 +93,13 @@ export function SelectionBar({ chat }: { chat: Chat }) {
         }
       >
         <p className="wz-dialog-text">
-          {t('“Delete for me” removes')} {n === 1 ? 'it' : 'them'}{' '}
-          {t('from this computer only; your phone and the other people keep')}{' '}
-          {n === 1 ? 'it' : 'them'}.
+          {n === 1
+            ? t(
+                '“Delete for me” removes it from this computer only; your phone and the other people keep it.',
+              )
+            : t(
+                '“Delete for me” removes them from this computer only; your phone and the other people keep them.',
+              )}
           {!revocable && picked.some((m) => m.fromMe) && (
             <>
               {' '}

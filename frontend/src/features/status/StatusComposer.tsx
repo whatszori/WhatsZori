@@ -106,7 +106,7 @@ export function StatusComposer({
             {t('Cancel')}
           </Button>
           <Button variant="primary" disabled={!ok || busy} onClick={() => void post()}>
-            {busy ? 'Posting…' : 'Post'}
+            {busy ? t('Posting…') : t('Post')}
           </Button>
         </>
       }

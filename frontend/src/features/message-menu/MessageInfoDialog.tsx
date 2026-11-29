@@ -8,11 +8,11 @@ import './MessageInfoDialog.css';
 
 import { t } from '../../i18n';
 const STATUS: Record<string, string> = {
-  pending: 'Sending',
-  sent: 'Sent',
-  delivered: 'Delivered',
-  read: 'Read',
-  failed: 'Not sent',
+  pending: t('Sending'),
+  sent: t('Sent'),
+  delivered: t('Delivered'),
+  read: t('Read'),
+  failed: t('Not sent'),
 };
 
 // Who a message of ours reached and who read it, per person (groups and 1:1 alike), kept fresh

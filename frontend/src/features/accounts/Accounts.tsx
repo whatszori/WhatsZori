@@ -21,7 +21,7 @@ import { t } from '../../i18n';
 // Several numbers in one app: a switcher (the sidebar), and their list in Settings → Accounts.
 
 function subtitle(a: Account): string {
-  if (a.state !== 'logged-in') return 'Not linked: scan the QR code';
+  if (a.state !== 'logged-in') return t('Not linked: scan the QR code');
   if (a.conn !== 'connected')
     return `${a.phone || ''} · ${a.conn === 'connecting' ? 'connecting' : 'offline'}`;
   return a.label && a.name ? `${a.name} · ${a.phone}` : a.phone || '';
@@ -37,7 +37,7 @@ export function AccountSwitcher({ rail = false }: { rail?: boolean }) {
       <span className={`wz-acc-switch${rail ? ' wz-acc-switch--rail' : ''}`}>
         <IconButton
           label={
-            list.length > 1 ? `Accounts · ${current ? accountTitle(current) : ''}` : 'Accounts'
+            list.length > 1 ? `Accounts · ${current ? accountTitle(current) : ''}` : t('Accounts')
           }
           icon={<Users size={rail ? 20 : 18} />}
           aria-haspopup="menu"
@@ -236,7 +236,7 @@ function RenameDialog({
         autoFocus
         value={label}
         maxLength={40}
-        placeholder={account.name || account.phone || 'Shop, Personal, Work…'}
+        placeholder={account.name || account.phone || t('Shop, Personal, Work…')}
         onChange={(e) => setLabel(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && void save()}
       />

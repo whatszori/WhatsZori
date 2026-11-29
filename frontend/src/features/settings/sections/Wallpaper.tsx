@@ -30,8 +30,8 @@ export function WallpaperRows() {
         label={t('Chat wallpaper')}
         description={
           desktop
-            ? 'An image behind your messages. It replaces a theme’s own background.'
-            : 'Your own wallpaper works in the desktop app.'
+            ? t('An image behind your messages. It replaces a theme’s own background.')
+            : t('Your own wallpaper works in the desktop app.')
         }
       >
         <div className="wz-wallpaper-pick">
@@ -48,7 +48,7 @@ export function WallpaperRows() {
             disabled={!desktop}
             onClick={() => void choose()}
           >
-            {a.wallpaper ? 'Change…' : 'Choose…'}
+            {a.wallpaper ? t('Change…') : t('Choose…')}
           </Button>
           {a.wallpaper && (
             <Button size="sm" icon={<X size={16} />} onClick={() => set({ wallpaper: '' })}>

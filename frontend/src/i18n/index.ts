@@ -94,7 +94,7 @@ export function plural(n: number, one: string, many: string): string {
   if (!v) return (n === 1 ? one : many).replace('{n}', String(n));
   const forms = v.split('|');
   const order = PLURAL_FORMS[lang] ?? ['one', 'other'];
-  let cat = 'other';
+  let cat: string;
   try {
     cat = new Intl.PluralRules(lang).select(n);
   } catch {

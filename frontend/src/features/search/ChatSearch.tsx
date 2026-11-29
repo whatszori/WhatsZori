@@ -72,7 +72,7 @@ export function ChatSearch({ jid, onClose }: { jid: JID; onClose: () => void }) 
         onKeyDown={onKey}
       />
       <span className="wz-chat-search__count" aria-live="polite">
-        {ready ? (hits.length ? `${index + 1} of ${hits.length}` : 'No results') : ''}
+        {ready ? (hits.length ? `${index + 1} of ${hits.length}` : t('No results')) : ''}
       </span>
       <IconButton
         label={t('Older')}

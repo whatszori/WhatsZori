@@ -101,8 +101,10 @@ function UserThemes() {
       ) : (
         <p className="wz-setting-row wz-setting-row__desc">
           {desktop
-            ? 'Drop a .css file into the themes folder and it shows up here. Edits apply as soon as you save.'
-            : 'Themes from disk work in the desktop app.'}
+            ? t(
+                'Drop a .css file into the themes folder and it shows up here. Edits apply as soon as you save.',
+              )
+            : t('Themes from disk work in the desktop app.')}
         </p>
       )}
     </Group>
@@ -157,7 +159,7 @@ export function ThemesSection() {
         <Button
           icon={<FolderOpen size={16} />}
           disabled={!desktop}
-          title={desktop ? undefined : 'Available in the desktop app'}
+          title={desktop ? undefined : t('Available in the desktop app')}
           onClick={() => void backend.system.openConfigFolder('themes')}
         >
           {t('Open themes folder')}

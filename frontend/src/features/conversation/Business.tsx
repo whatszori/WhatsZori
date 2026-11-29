@@ -109,11 +109,11 @@ function Buttons({ m, buttons, onList }: { m: Message; buttons: BizButton[]; onL
             disabled={other || (b.kind === 'reply' && (busy || !b.id))}
             title={
               other
-                ? 'Open this on your phone'
+                ? t('Open this on your phone')
                 : b.kind === 'call'
                   ? t('Copy {0}', { 0: b.phone })
                   : b.kind === 'copy'
-                    ? 'Copy the code'
+                    ? t('Copy the code')
                     : undefined
             }
             onClick={() => void tap(b)}

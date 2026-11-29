@@ -39,7 +39,7 @@ function EditableField({
       setDraft(null);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save');
+      setError(err instanceof Error ? err.message : t('Could not save'));
     }
   };
 
@@ -99,7 +99,8 @@ export function ProfileSection() {
             aria-label={t('Show your profile picture')}
             disabled={!myJid}
             onClick={() =>
-              myJid && useUI.getState().setAvatarViewer({ jid: myJid, name: profile.name || 'You' })
+              myJid &&
+              useUI.getState().setAvatarViewer({ jid: myJid, name: profile.name || t('You') })
             }
           >
             <Avatar name={profile.name || profile.phone} jid={myJid} size={128} />

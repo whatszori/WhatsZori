@@ -9,9 +9,9 @@ import { LockSettings } from '../../lock/LockSettings';
 
 import { t } from '../../../i18n';
 const RECEIPT_HELP: Record<ReadReceiptMode, string> = {
-  always: 'Blue ticks are sent as soon as you open a chat.',
-  never: 'Nobody sees when you read their messages. You still see theirs.',
-  'on-reply': 'Messages are marked read only when you reply to that chat.',
+  always: t('Blue ticks are sent as soon as you open a chat.'),
+  never: t('Nobody sees when you read their messages. You still see theirs.'),
+  'on-reply': t('Messages are marked read only when you reply to that chat.'),
 };
 
 export function PrivacySection() {
@@ -32,7 +32,7 @@ export function PrivacySection() {
               'Ghost mode controls what others can see about your activity. These settings are for {0} only; every number has its own.',
               { 0: accountTitle(account) },
             )
-          : 'Ghost mode controls what others can see about your activity.'
+          : t('Ghost mode controls what others can see about your activity.')
       }
     >
       <Group title={t('Ghost mode')}>

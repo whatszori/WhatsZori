@@ -329,7 +329,7 @@ export function Composer({ chat }: { chat: Chat }) {
               { kind: 'separator' as const, id: 'qs' },
               {
                 id: 'quick',
-                label: quick.has ? 'Quick reply' : 'Set up quick replies…',
+                label: quick.has ? t('Quick reply') : t('Set up quick replies…'),
                 icon: <MessageSquareText size={16} />,
                 shortcut: quick.has ? '/' : undefined,
                 onSelect: () => {
@@ -382,7 +382,7 @@ export function Composer({ chat }: { chat: Chat }) {
               ref={ref}
               className="wz-composer__input"
               rows={1}
-              placeholder={chat.isGroup ? t('Message {0}', { 0: chat.name }) : 'Write a message'}
+              placeholder={chat.isGroup ? t('Message {0}', { 0: chat.name }) : t('Write a message')}
               aria-label={t('Message')}
               value={text}
               onChange={(e) => {
@@ -431,8 +431,8 @@ export function Composer({ chat }: { chat: Chat }) {
             />
           ) : (
             <IconButton
-              label={editMsg ? 'Save edit' : 'Send'}
-              hint={editMsg ? 'Enter' : 'Enter · right-click to schedule'}
+              label={editMsg ? t('Save edit') : t('Send')}
+              hint={editMsg ? 'Enter' : t('Enter · right-click to schedule')}
               onContextMenu={(e) => {
                 if (editMsg || !canSend) return;
                 e.preventDefault();

@@ -2,6 +2,7 @@ import type { Message } from '../../api';
 import { useUI } from '../../stores/ui';
 import './ViewOnce.css';
 
+import { t } from '../../i18n';
 function OnceIcon() {
   // WhatsApp's mark: a dashed circle with a 1
   return (
@@ -41,7 +42,7 @@ export function ViewOnce({ m }: { m: Message }) {
       <span className="wz-view-once__text">
         <span className="wz-view-once__title">{what}</span>
         <span className="wz-view-once__sub">
-          {missing ? 'View once · open it on your phone' : 'View once · kept by WhatsZori'}
+          {missing ? t('View once · open it on your phone') : t('View once · kept by WhatsZori')}
         </span>
       </span>
     </button>

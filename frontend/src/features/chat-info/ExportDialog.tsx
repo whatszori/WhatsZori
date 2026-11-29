@@ -32,16 +32,22 @@ const LIMITS: { value: string; label: string }[] = [
 ];
 
 const FORMATS: { value: ExportFormat; label: string; note: string }[] = [
-  { value: 'html', label: 'HTML', note: 'A page that looks like WhatsZori. Opens in any browser.' },
+  {
+    value: 'html',
+    label: 'HTML',
+    note: t('A page that looks like WhatsZori. Opens in any browser.'),
+  },
   {
     value: 'json',
     label: 'JSON',
-    note: 'Everything, for scripts and other apps: edits, deletes, reactions.',
+    note: t('Everything, for scripts and other apps: edits, deletes, reactions.'),
   },
   {
     value: 'txt',
     label: t('Text'),
-    note: 'The same plain format as WhatsApp’s own export, so tools that read those read this too.',
+    note: t(
+      'The same plain format as WhatsApp’s own export, so tools that read those read this too.',
+    ),
   },
 ];
 
@@ -219,7 +225,7 @@ export function ExportDialog({
               </label>
             </div>
             <p className="wz-export__hint">
-              {badRange ? '“From” is after “To”.' : 'Leave empty for the whole chat.'}
+              {badRange ? t('“From” is after “To”.') : t('Leave empty for the whole chat.')}
             </p>
           </div>
 

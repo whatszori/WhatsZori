@@ -90,7 +90,7 @@ const APP: Command[] = [
   },
   ...(['light', 'dark', 'system'] as const).map((theme) => ({
     id: `theme-${theme}`,
-    title: theme === 'system' ? 'Theme: follow the system' : `Theme: ${theme}`,
+    title: theme === 'system' ? t('Theme: follow the system') : `Theme: ${theme}`,
     keywords: ['appearance', 'mode'],
     run: () =>
       useSettings.getState().update((s) => ({ ...s, appearance: { ...s.appearance, theme } })),
