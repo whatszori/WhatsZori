@@ -854,3 +854,10 @@ type LockState struct {
 type LockChangedEvent struct {
 	Locked bool `json:"locked"`
 }
+
+// BackupProgress is how far a backup got (bytes), or why a restore's restart failed.
+type BackupProgress struct {
+	Done  int64  `json:"done"`
+	Total int64  `json:"total"`
+	Error string `json:"error,omitempty"`
+}

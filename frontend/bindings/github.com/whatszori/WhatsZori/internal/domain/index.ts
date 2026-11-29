@@ -16,6 +16,7 @@ export type {
     AuthErrorEvent,
     AuthStatus,
     AvatarChangedEvent,
+    BackupProgress,
     BizButton,
     BizCard,
     BizList,

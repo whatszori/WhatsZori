@@ -318,6 +318,13 @@ export interface AccountService {
   takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
 }
 
+export interface BackupService {
+  // asks where to save; the path, or '' if cancelled
+  create(password: string): Promise<string>;
+  // asks for the file; true once unpacked (WhatsZori restarts to put it in place)
+  restore(password: string): Promise<boolean>;
+}
+
 export interface LockService {
   state(): Promise<LockState>;
   unlock(password: string): Promise<void>;
@@ -368,6 +375,7 @@ export interface Backend {
   updates: UpdateService;
   accounts: AccountService;
   lock: LockService;
+  backup: BackupService;
   news: NewsService;
   on<E extends BackendEventName>(
     event: E,

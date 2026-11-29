@@ -105,3 +105,17 @@
 .wz-lock-set__form .wz-lock__hint {
   margin-bottom: 4px;
 }
+
+.wz-backup__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-xs);
+}
+
+.wz-backup__progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--wz-accent);
+}

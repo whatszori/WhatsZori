@@ -11,6 +11,7 @@ import {
   Store,
   Users,
   MessageSquareText,
+  ArchiveRestore,
 } from 'lucide-react';
 import type { SettingsSection } from '../../../stores/ui';
 import { AboutSection } from './AboutSection';
@@ -23,6 +24,7 @@ import { ProfileSection } from './ProfileSection';
 import { ThemesSection } from './ThemesSection';
 import { Page } from './common';
 import { QuickRepliesSection } from './QuickRepliesSection';
+import { BackupSection } from './BackupSection';
 import { AccountsSection } from '../../accounts/Accounts';
 
 export interface SectionInfo {
@@ -75,6 +77,12 @@ export const SECTIONS: SectionInfo[] = [
     hint: 'Deleted messages, edit history',
     icon: <History size={18} />,
   },
+  {
+    id: 'backup',
+    label: 'Backup',
+    hint: 'Every account in one encrypted file',
+    icon: <ArchiveRestore size={18} />,
+  },
   { id: 'plugins', label: 'Plugins', hint: 'Installed plugins', icon: <Puzzle size={18} /> },
   {
     id: 'themes',
@@ -101,6 +109,8 @@ export function SectionBody({ section }: { section: SettingsSection }) {
           <AccountsSection />
         </Page>
       );
+    case 'backup':
+      return <BackupSection />;
     case 'quick-replies':
       return <QuickRepliesSection />;
     case 'notifications':

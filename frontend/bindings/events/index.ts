@@ -39,6 +39,11 @@ export const AuthState = "auth:state";
 export const AvatarChanged = "avatar:changed";
 
 /**
+ * Name of the custom event "backup:progress".
+ */
+export const BackupProgress = "backup:progress";
+
+/**
  * Name of the custom event "chat:cleared".
  */
 export const ChatCleared = "chat:cleared";

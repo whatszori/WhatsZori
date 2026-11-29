@@ -11,6 +11,7 @@ export type SettingsSection =
   | 'profile'
   | 'accounts'
   | 'quick-replies'
+  | 'backup'
   | 'appearance'
   | 'notifications'
   | 'privacy'

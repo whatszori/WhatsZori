@@ -21,6 +21,7 @@ import (
 
 	"github.com/whatszori/WhatsZori/internal/accounts"
 	"github.com/whatszori/WhatsZori/internal/assets"
+	"github.com/whatszori/WhatsZori/internal/backup"
 	"github.com/whatszori/WhatsZori/internal/boot"
 	"github.com/whatszori/WhatsZori/internal/config"
 	"github.com/whatszori/WhatsZori/internal/core"
@@ -32,6 +33,7 @@ import (
 	"github.com/whatszori/WhatsZori/internal/services"
 	"github.com/whatszori/WhatsZori/internal/settings"
 	"github.com/whatszori/WhatsZori/internal/systheme"
+	"github.com/whatszori/WhatsZori/internal/update"
 	"github.com/whatszori/WhatsZori/internal/uploads"
 )
 
@@ -83,6 +85,15 @@ type windowState struct {
 }
 
 func New(cfg config.Config, frontend fs.FS) (*App, error) {
+	// a backup restored before the restart goes in place before anything is opened
+	if aside, err := backup.ApplyPending(cfg.Paths.Root); err != nil {
+		slog.Error("restore backup", "error", err)
+	} else if aside != "" {
+		slog.Info("restored a backup; the previous data is kept", "folder", filepath.Base(aside))
+	}
+	if err := cfg.Paths.Ensure(); err != nil {
+		return nil, err
+	}
 	store, err := settings.Open(cfg.Paths.SettingsFile())
 	if err != nil {
 		return nil, err
@@ -186,6 +197,7 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Services: append(toastService,
 			application.NewService(systemSvc),
 			application.NewService(lockSvc),
+			application.NewService(services.NewBackup(acc, cfg.Paths.Root, Version, backupDesk{a}, events.Wails{}, a.restart)),
 			application.NewService(services.NewUpdates(Version, events.Wails{}, a.quit)),
 			application.NewService(services.NewNews(Version)),
 			application.NewService(settingsSvc),
@@ -581,4 +593,25 @@ func pageCSP() string {
 		return ""
 	}
 	return assets.PageCSP
+}
+
+type backupDesk struct{ a *App }
+
+func (b backupDesk) PickSavePath(title, name string) (string, error) {
+	return desktop(b).PickSavePath(title, name)
+}
+
+func (b backupDesk) PickFile(title string) (string, error) { return filePicker(b).PickFile(title) }
+
+// restart starts WhatsZori again (the new process waits for this one) and quits.
+func (a *App) restart() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if err := update.Start(exe); err != nil {
+		return err
+	}
+	application.InvokeAsync(a.quit)
+	return nil
 }

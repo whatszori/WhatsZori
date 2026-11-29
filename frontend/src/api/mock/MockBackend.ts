@@ -1303,6 +1303,15 @@ export class MockBackend implements Backend {
     },
   };
 
+  backup = {
+    create: async (): Promise<string> => {
+      throw new Error('Backups work in the desktop app');
+    },
+    restore: async (): Promise<boolean> => {
+      throw new Error('Backups work in the desktop app');
+    },
+  };
+
   // no lock in the browser preview
   lock = {
     state: async (): Promise<LockState> => ({ enabled: false, locked: false, encrypted: false, autoLock: 0, opened: true }),

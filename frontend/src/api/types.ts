@@ -740,6 +740,13 @@ export interface AppSettings {
   };
 }
 
+// a backup being written (bytes), or why a restore couldn't restart WhatsZori
+export interface BackupProgress {
+  done: number;
+  total: number;
+  error?: string;
+}
+
 // the app lock (Settings → Privacy → App lock)
 export interface LockState {
   // a password is set
@@ -833,6 +840,7 @@ export interface BackendEvents extends WzEvents {
   'account:switched': { id: string };
   // locked or unlocked: the page reloads onto the lock screen or back
   'lock:changed': { locked: boolean };
+  'backup:progress': BackupProgress;
 }
 
 export type BackendEventName = keyof BackendEvents;

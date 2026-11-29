@@ -4,6 +4,7 @@ import {
   Accounts,
   Lock,
   Auth,
+  Backup,
   Chats,
   Contacts,
   Export,
@@ -389,6 +390,11 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  backup = {
+    create: (password: string) => Backup.Create(password),
+    restore: (password: string) => Backup.Restore(password),
   };
 
   lock = {

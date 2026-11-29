@@ -61,6 +61,15 @@ export interface AvatarChangedEvent {
     "jid": string;
 }
 
+/**
+ * BackupProgress is how far a backup got (bytes), or why a restore's restart failed.
+ */
+export interface BackupProgress {
+    "done": number;
+    "total": number;
+    "error"?: string;
+}
+
 export interface BizButton {
     /**
      * reply, url, call, copy, list or other (a flow the app can't run: payments, forms, ...)
