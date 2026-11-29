@@ -4,14 +4,15 @@ import { backend, type Chat } from '../../api';
 import { toastError } from '../../stores/toasts';
 import { Segmented } from '../../ui';
 
+import { t } from '../../i18n';
 // The chat's disappearing messages timer. It's WhatsApp's setting for everyone in the chat;
 // WhatsZori itself keeps every message.
 
 export const TIMERS = [
-  { value: '0', label: 'Off' },
-  { value: '86400', label: '24 hours' },
-  { value: '604800', label: '7 days' },
-  { value: '7776000', label: '90 days' },
+  { value: '0', label: t('Off') },
+  { value: '86400', label: t('24 hours') },
+  { value: '604800', label: t('7 days') },
+  { value: '7776000', label: t('90 days') },
 ] as const;
 
 export function timerLabel(seconds?: number): string {
@@ -30,7 +31,7 @@ export function DisappearingSection({ chat }: { chat: Chat }) {
     try {
       await backend.chats.setDisappearing(chat.jid, Number(v));
     } catch (err) {
-      toastError(err, 'Couldn’t change disappearing messages');
+      toastError(err, t('Couldn’t change disappearing messages'));
     } finally {
       setBusy(false);
     }
@@ -38,10 +39,10 @@ export function DisappearingSection({ chat }: { chat: Chat }) {
   return (
     <section className="wz-info__section wz-disappearing">
       <h3 className="wz-info__section-title">
-        <Timer size={14} aria-hidden="true" /> Disappearing messages
+        <Timer size={14} aria-hidden="true" /> {t('Disappearing messages')}
       </h3>
       <Segmented
-        label="Disappearing messages"
+        label={t('Disappearing messages')}
         size="sm"
         value={value}
         options={TIMERS.map((t) => ({ value: t.value, label: t.label }))}
@@ -49,7 +50,10 @@ export function DisappearingSection({ chat }: { chat: Chat }) {
       />
       <p className="wz-disappearing__note">
         {chat.disappearing
-          ? `New messages disappear from everyone’s phones after ${timerLabel(chat.disappearing).toLowerCase()}. WhatsZori keeps its own copy here.`
+          ? t(
+              'New messages disappear from everyone’s phones after {0}. WhatsZori keeps its own copy here.',
+              { 0: timerLabel(chat.disappearing).toLowerCase() },
+            )
           : 'When on, new messages disappear from everyone’s phones after the time you pick. WhatsZori still keeps its own copy here.'}
       </p>
     </section>

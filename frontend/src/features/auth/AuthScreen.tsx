@@ -8,6 +8,7 @@ import { Button, Input, Logo, Spinner } from '../../ui';
 import { QRCode } from './QRCode';
 import './AuthScreen.css';
 
+import { t } from '../../i18n';
 type Mode = 'qr' | 'phone';
 
 function useCountdown(receivedAt: number | undefined, ttl: number | undefined): number {
@@ -42,17 +43,17 @@ function QRPanel({ onPhone }: { onPhone: () => void }) {
 
   return (
     <>
-      <h1 className="wz-auth__title">Link this device</h1>
+      <h1 className="wz-auth__title">{t('Link this device')}</h1>
       <ol className="wz-auth__steps">
-        <li>Open WhatsApp on your phone</li>
-        <li>Go to Settings, then Linked devices</li>
-        <li>Tap Link a device and point the camera here</li>
+        <li>{t('Open WhatsApp on your phone')}</li>
+        <li>{t('Go to Settings, then Linked devices')}</li>
+        <li>{t('Tap Link a device and point the camera here')}</li>
       </ol>
       <div className="wz-auth__qr-wrap">
         {authError ? (
           <div className="wz-auth__qr wz-auth__qr--loading">
             <Button variant="secondary" icon={<RefreshCw size={16} />} onClick={start}>
-              Get a new code
+              {t('Get a new code')}
             </Button>
           </div>
         ) : qr && devControls ? (
@@ -60,13 +61,13 @@ function QRPanel({ onPhone }: { onPhone: () => void }) {
             type="button"
             className="wz-auth__qr"
             onClick={() => devControls?.simulateScan()}
-            aria-label="QR code. In the mock build, click to simulate a scan."
-            title="Mock: click to simulate a scan"
+            aria-label={t('QR code. In the mock build, click to simulate a scan.')}
+            title={t('Mock: click to simulate a scan')}
           >
             <QRCode code={qr.code} />
           </button>
         ) : qr ? (
-          <div className="wz-auth__qr" role="img" aria-label="QR code to scan with your phone">
+          <div className="wz-auth__qr" role="img" aria-label={t('QR code to scan with your phone')}>
             <QRCode code={qr.code} />
           </div>
         ) : (
@@ -79,11 +80,11 @@ function QRPanel({ onPhone }: { onPhone: () => void }) {
           role={authError ? 'alert' : undefined}
           aria-live="polite"
         >
-          {authError ?? (qr ? `Code refreshes in ${secs}s` : 'Generating code…')}
+          {authError ?? (qr ? t('Code refreshes in {0}s', { 0: secs }) : 'Generating code…')}
         </p>
       </div>
       <Button variant="ghost" icon={<Smartphone size={16} />} onClick={onPhone}>
-        Link with phone number instead
+        {t('Link with phone number instead')}
       </Button>
     </>
   );
@@ -100,7 +101,7 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!isValidPhone(phone)) {
-      setError('Enter the full number including the country code.');
+      setError(t('Enter the full number including the country code.'));
       return;
     }
     setBusy(true);
@@ -125,11 +126,11 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
       {code ? (
         <>
           <p className="wz-auth__hint">
-            On your phone open Linked devices, tap Link with phone number instead, and type:
+            {t('On your phone open Linked devices, tap Link with phone number instead, and type:')}
           </p>
           <div
             className="wz-auth__code wz-mono wz-selectable"
-            aria-label={`Pairing code ${code.split('').join(' ')}`}
+            aria-label={t('Pairing code {0}', { 0: code.split('').join(' ') })}
           >
             {grouped.map((g, i) => (
               <span key={i} className="wz-auth__code-group">
@@ -150,19 +151,19 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
                   setCode(null);
                 }}
               >
-                Try again
+                {t('Try again')}
               </Button>
             </>
           ) : (
             <p className="wz-auth__waiting">
-              <Spinner size={14} /> Waiting for your phone…
+              <Spinner size={14} /> {t('Waiting for your phone…')}
             </p>
           )}
         </>
       ) : (
         <form className="wz-auth__form" onSubmit={submit} noValidate>
           <label htmlFor="wz-phone" className="wz-auth__label">
-            Phone number
+            {t('Phone number')}
           </label>
           <Input
             id="wz-phone"
@@ -187,7 +188,7 @@ function PhonePanel({ onBack }: { onBack: () => void }) {
         </form>
       )}
       <Button variant="ghost" icon={<ArrowLeft size={16} />} onClick={onBack}>
-        Use QR code instead
+        {t('Use QR code instead')}
       </Button>
     </>
   );
@@ -198,7 +199,7 @@ function Disclaimer() {
   return (
     <div className="wz-auth__disclaimer">
       <p>
-        WhatsZori is an unofficial client that uses an unofficial protocol.{' '}
+        {t('WhatsZori is an unofficial client that uses an unofficial protocol.')}{' '}
         <button
           type="button"
           className="wz-link-button"
@@ -211,12 +212,9 @@ function Disclaimer() {
       </p>
       {open && (
         <p id="wz-disclaimer-full" className="wz-auth__disclaimer-full">
-          WhatsZori is not made, endorsed or supported by WhatsApp or Meta. It talks to WhatsApp
-          servers the same way a linked device does, through a reverse-engineered protocol. WhatsApp
-          may change that protocol at any time, which can break features, and using third-party
-          clients may be against their terms of service and can, in rare cases, lead to your account
-          being restricted. Your messages stay end-to-end encrypted and are stored only on this
-          computer.
+          {t(
+            'WhatsZori is not made, endorsed or supported by WhatsApp or Meta. It talks to WhatsApp servers the same way a linked device does, through a reverse-engineered protocol. WhatsApp may change that protocol at any time, which can break features, and using third-party clients may be against their terms of service and can, in rare cases, lead to your account being restricted. Your messages stay end-to-end encrypted and are stored only on this computer.',
+          )}
         </p>
       )}
     </div>
@@ -236,7 +234,7 @@ export function AuthScreen() {
         {busy ? (
           <div className="wz-auth__busy" role="status">
             <Spinner size={20} />
-            <p>Linking and syncing your chats…</p>
+            <p>{t('Linking and syncing your chats…')}</p>
           </div>
         ) : mode === 'qr' ? (
           <QRPanel onPhone={() => setMode('phone')} />

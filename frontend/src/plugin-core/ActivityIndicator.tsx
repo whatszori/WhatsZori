@@ -6,6 +6,7 @@ import { Button, IconButton, Popover, Tooltip, type PopoverAnchor } from '../ui'
 import { ACCESS_TEXT, SENSITIVE, useActivity, type Access } from './activity';
 import './activity.css';
 
+import { t } from '../i18n';
 // Like a camera light: shows up once a plugin has used a permission, and glows for a few
 // seconds after one reads messages, contacts or presence, or goes online. Click for the list.
 
@@ -86,8 +87,8 @@ function ActivityList({ onClose }: { onClose: () => void }) {
   return (
     <div className="wz-activity-list">
       <header className="wz-activity-list__head">
-        <strong>What plugins did</strong>
-        <span>Since WhatsZori started. Only what happened, not what was in it.</span>
+        <strong>{t('What plugins did')}</strong>
+        <span>{t('Since WhatsZori started. Only what happened, not what was in it.')}</span>
       </header>
       <ul>
         {items.slice(0, 60).map((a) => (
@@ -107,7 +108,7 @@ function ActivityList({ onClose }: { onClose: () => void }) {
       </ul>
       <footer className="wz-activity-list__foot">
         <Button size="sm" variant="ghost" onClick={() => useActivity.getState().clear()}>
-          Clear
+          {t('Clear')}
         </Button>
         <Button
           size="sm"
@@ -116,7 +117,7 @@ function ActivityList({ onClose }: { onClose: () => void }) {
             useUI.getState().openSettings('plugins');
           }}
         >
-          Plugin settings
+          {t('Plugin settings')}
         </Button>
       </footer>
     </div>

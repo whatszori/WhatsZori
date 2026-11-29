@@ -1,3 +1,4 @@
+import { lang, plural, t } from '../i18n';
 const AVATAR_HUES = [210, 190, 160, 130, 40, 20, 340, 280, 250];
 
 export function hashString(s: string): number {
@@ -51,8 +52,34 @@ export function formatTime(ts: number): string {
 }
 
 const DAY = 86_400_000;
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const WEEKDAYS_LONG = [
+
+// day and month names in the interface language (the English lists below are the default)
+const names = (
+  opts: Intl.DateTimeFormatOptions,
+  at: (i: number) => Date,
+  n: number,
+): string[] | null => {
+  if (lang === 'en') return null;
+  try {
+    const f = new Intl.DateTimeFormat(lang, opts);
+    return Array.from({ length: n }, (_, i) => f.format(at(i)));
+  } catch {
+    return null;
+  }
+};
+// 2023-01-01 was a Sunday
+const dayAt = (i: number) => new Date(2023, 0, 1 + i);
+const monthAt = (i: number) => new Date(2023, i, 15);
+const WEEKDAYS = names({ weekday: 'short' }, dayAt, 7) ?? [
+  'Sun',
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+];
+const WEEKDAYS_LONG = names({ weekday: 'long' }, dayAt, 7) ?? [
   'Sunday',
   'Monday',
   'Tuesday',
@@ -61,8 +88,21 @@ const WEEKDAYS_LONG = [
   'Friday',
   'Saturday',
 ];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTHS_LONG = [
+const MONTHS = names({ month: 'short' }, monthAt, 12) ?? [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+const MONTHS_LONG = names({ month: 'long' }, monthAt, 12) ?? [
   'January',
   'February',
   'March',
@@ -85,7 +125,7 @@ function daysAgo(ts: number, now: number): number {
 export function formatChatTime(ts: number, now = Date.now()): string {
   const ago = daysAgo(ts, now);
   if (ago <= 0) return formatTime(ts);
-  if (ago === 1) return 'Yesterday';
+  if (ago === 1) return t('Yesterday');
   if (ago < 7) return WEEKDAYS[new Date(ts).getDay()];
   const d = new Date(ts);
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`;
@@ -94,11 +134,15 @@ export function formatChatTime(ts: number, now = Date.now()): string {
 // day separators: Today / Yesterday / Monday / 3 March / 3 March 2023
 export function formatDay(ts: number, now = Date.now()): string {
   const ago = daysAgo(ts, now);
-  if (ago <= 0) return 'Today';
-  if (ago === 1) return 'Yesterday';
+  if (ago <= 0) return t('Today');
+  if (ago === 1) return t('Yesterday');
   const d = new Date(ts);
   if (ago < 7) return WEEKDAYS_LONG[d.getDay()];
-  const base = `${d.getDate()} ${MONTHS_LONG[d.getMonth()]}`;
+  // '3 марта', not '3 март': the language's own day-month form
+  const base =
+    lang === 'en'
+      ? `${d.getDate()} ${MONTHS_LONG[d.getMonth()]}`
+      : d.toLocaleDateString(lang, { day: 'numeric', month: 'long' });
   return d.getFullYear() === new Date(now).getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
@@ -106,27 +150,27 @@ export function formatDateTime(ts: number, now = Date.now()): string {
   const d = new Date(ts);
   const ago = daysAgo(ts, now);
   const time = formatTime(ts);
-  if (ago === 0) return `Today, ${time}`;
-  if (ago === 1) return `Yesterday, ${time}`;
+  if (ago === 0) return t('Today, {0}', { 0: time });
+  if (ago === 1) return t('Yesterday, {0}', { 0: time });
   // the future (scheduled messages, events)
-  if (ago === -1) return `Tomorrow, ${time}`;
+  if (ago === -1) return t('Tomorrow, {0}', { 0: time });
   if (ago < -1 && ago > -7) return `${WEEKDAYS_LONG[d.getDay()]}, ${time}`;
   const sameYear = d.getFullYear() === new Date(now).getFullYear();
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${sameYear ? '' : ` ${d.getFullYear()}`}, ${time}`;
 }
 
 export function formatLastSeen(ts: number | null, now = Date.now()): string {
-  if (ts === null) return 'last seen recently';
+  if (ts === null) return t('last seen recently');
   const diff = now - ts;
-  if (diff < 60_000) return 'last seen just now';
+  if (diff < 60_000) return t('last seen just now');
   if (diff < 3_600_000) {
     const m = Math.floor(diff / 60_000);
-    return `last seen ${m} minute${m === 1 ? '' : 's'} ago`;
+    return plural(m, 'last seen {n} minute ago', 'last seen {n} minutes ago');
   }
   const ago = daysAgo(ts, now);
-  if (ago === 0) return `last seen today at ${formatTime(ts)}`;
-  if (ago === 1) return `last seen yesterday at ${formatTime(ts)}`;
-  return `last seen ${formatDateTime(ts, now)}`;
+  if (ago === 0) return t('last seen today at {0}', { 0: formatTime(ts) });
+  if (ago === 1) return t('last seen yesterday at {0}', { 0: formatTime(ts) });
+  return t('last seen {0}', { 0: formatDateTime(ts, now) });
 }
 
 export function formatFileSize(bytes: number): string {
@@ -179,5 +223,5 @@ export function formatPairingCode(code: string): string {
 }
 
 export function pluralize(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
+  return plural(n, `{n} ${one}`, `{n} ${many}`);
 }

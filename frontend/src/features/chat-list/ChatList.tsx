@@ -27,6 +27,7 @@ import { NewsSettingsDialog, hideNewsContact } from '../news/NewsView';
 import { ListsDialog } from './ListsDialog';
 import './ChatList.css';
 
+import { t } from '../../i18n';
 type Row =
   | { type: 'header'; key: string; label: string }
   | { type: 'community'; key: string; chat: Chat }
@@ -45,15 +46,15 @@ function buildRows(view: ChatListView, showArchived: boolean, query: string): Ro
   if (showArchived) return view.archived.map((c) => ({ type: 'chat', key: c.jid, chat: c }));
   const rows: Row[] = [];
   if (view.pinned.length) {
-    rows.push({ type: 'header', key: 'h-pinned', label: 'Pinned' });
+    rows.push({ type: 'header', key: 'h-pinned', label: t('Pinned') });
     for (const c of view.pinned) rows.push({ type: 'chat', key: c.jid, chat: c });
-    if (view.others.length) rows.push({ type: 'header', key: 'h-all', label: 'Chats' });
+    if (view.others.length) rows.push({ type: 'header', key: 'h-all', label: t('Chats') });
   }
   for (const c of view.others) rows.push({ type: 'chat', key: c.jid, chat: c });
   // while searching, archived hits are shown inline instead of hidden behind the entry
   if (query.trim()) {
     if (view.archived.length) {
-      rows.push({ type: 'header', key: 'h-arch', label: 'Archived' });
+      rows.push({ type: 'header', key: 'h-arch', label: t('Archived') });
       for (const c of view.archived) rows.push({ type: 'chat', key: c.jid, chat: c });
     }
   } else if (view.archived.length) {
@@ -162,13 +163,13 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
       ? [
           {
             id: 'news-settings',
-            label: 'Notification settings…',
+            label: t('Notification settings…'),
             icon: <BellRing />,
             onSelect: () => setNewsSettings(true),
           },
           {
             id: 'news-hide',
-            label: 'Hide this contact',
+            label: t('Hide this contact'),
             icon: <EyeOff />,
             onSelect: hideNewsContact,
           },
@@ -203,14 +204,14 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
             },
             {
               id: 'lists',
-              label: 'Add to list…',
+              label: t('Add to list…'),
               icon: <ListPlus />,
               onSelect: () => setListsFor(menuChat.jid),
             },
             { kind: 'separator', id: 's1' },
             {
               id: 'read',
-              label: 'Mark as read',
+              label: t('Mark as read'),
               icon: <CheckCheck />,
               disabled: menuChat.unread === 0,
               onSelect: () => void useChats.getState().markRead(menuChat.jid),
@@ -225,7 +226,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
       <div className="wz-chat-list wz-chat-list--empty">
         <p className="wz-empty-text">
           {query.trim()
-            ? `No chats match “${query.trim()}”`
+            ? t('No chats match “{0}”', { 0: query.trim() })
             : showArchived
               ? 'No archived chats'
               : filter === 'unread'
@@ -289,7 +290,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
                   <span className="wz-chat-list__archived-icon">
                     <Archive size={18} strokeWidth={1.75} />
                   </span>
-                  <span className="wz-chat-list__archived-label">Archived</span>
+                  <span className="wz-chat-list__archived-label">{t('Archived')}</span>
                   <span className="wz-chat-list__archived-count">
                     {row.unread > 0 ? `${row.unread} unread` : row.count}
                   </span>
@@ -317,7 +318,7 @@ export function ChatList({ view, showArchived, query, filter }: ChatListProps) {
         anchor={menu?.anchor ?? null}
         onClose={closeMenu}
         items={menuItems}
-        label="Chat actions"
+        label={t('Chat actions')}
       />
       {listsFor && <ListsDialog jid={listsFor} onClose={() => setListsFor(null)} />}
     </div>

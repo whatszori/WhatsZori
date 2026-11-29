@@ -10,14 +10,15 @@ import { ImageEditor } from './ImageEditor';
 import { PluginSlot } from '../../plugin-core/slots';
 import './Attach.css';
 
+import { t } from '../../i18n';
 // pictures the editor can open; GIFs would lose their animation
 const EDITABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/bmp'];
 
 function titleFor(items: DraftItem[], asFiles: boolean): string {
   const n = items.length;
   const photos = !asFiles && items.every((it) => it.kind === 'image');
-  if (photos) return n === 1 ? 'Send photo' : `Send ${n} photos`;
-  return n === 1 ? 'Send file' : `Send ${pluralize(n, 'file')}`;
+  if (photos) return n === 1 ? 'Send photo' : t('Send {0} photos', { 0: n });
+  return n === 1 ? 'Send file' : t('Send {0}', { 0: pluralize(n, 'file') });
 }
 
 export function AttachPreview({ jid }: { jid: JID }) {
@@ -51,7 +52,7 @@ export function AttachPreview({ jid }: { jid: JID }) {
             try {
               await st.replace(editItem.token, blob, name);
             } catch (err) {
-              toastError(err, "Couldn't save the edit");
+              toastError(err, t("Couldn't save the edit"));
             }
           }}
         />
@@ -110,7 +111,7 @@ function Body() {
           )}
           {editable && (
             <IconButton
-              label="Edit"
+              label={t('Edit')}
               size="sm"
               className="wz-attach__action"
               icon={<Pencil size={16} />}
@@ -119,7 +120,7 @@ function Body() {
             />
           )}
           <IconButton
-            label="Remove"
+            label={t('Remove')}
             size="sm"
             className="wz-attach__action"
             icon={<Trash2 size={16} />}
@@ -132,7 +133,7 @@ function Body() {
       <div
         className="wz-attach__strip"
         role="listbox"
-        aria-label="Files"
+        aria-label={t('Files')}
         aria-orientation="horizontal"
       >
         {items.map((it, i) => (
@@ -161,7 +162,7 @@ function Body() {
               <button
                 type="button"
                 className="wz-attach__thumb-x"
-                aria-label={`Remove ${it.name}`}
+                aria-label={t('Remove {0}', { 0: it.name })}
                 onClick={(e) => {
                   e.stopPropagation();
                   st.remove(it.token);
@@ -176,8 +177,8 @@ function Body() {
           <button
             type="button"
             className="wz-attach__thumb wz-attach__add"
-            aria-label="Add more"
-            title="Add more (or paste with Ctrl+V)"
+            aria-label={t('Add more')}
+            title={t('Add more (or paste with Ctrl+V)')}
             onClick={() => void st.pick(jid)}
           >
             <Plus size={20} />
@@ -189,7 +190,7 @@ function Body() {
         ref={caption}
         className="wz-attach__caption"
         placeholder={items.length > 1 ? 'Caption for this one' : 'Add a caption'}
-        aria-label="Caption"
+        aria-label={t('Caption')}
         value={item.caption}
         maxLength={1024}
         disabled={busy}
@@ -234,7 +235,7 @@ function Footer({ chatName }: { chatName: string }) {
   return (
     <div className="wz-attach__footer">
       {hasPhotos ? (
-        <label className="wz-attach__asfile" title="Full quality, with the file name">
+        <label className="wz-attach__asfile" title={t('Full quality, with the file name')}>
           <input
             type="checkbox"
             checked={asFiles}
@@ -253,13 +254,15 @@ function Footer({ chatName }: { chatName: string }) {
         <Button
           variant="primary"
           disabled={!!progress}
-          title={chatName ? `Send to ${chatName}` : undefined}
+          title={chatName ? t('Send to {0}', { 0: chatName }) : undefined}
           onClick={() => void st.send()}
         >
           {progress ? (
             <>
-              <Spinner size={14} label="Sending" />
-              {progress.total > 1 ? `Sending ${progress.done + 1} of ${progress.total}` : 'Sending'}
+              <Spinner size={14} label={t('Sending')} />
+              {progress.total > 1
+                ? t('Sending {0} of {1}', { 0: progress.done + 1, 1: progress.total })
+                : 'Sending'}
             </>
           ) : (
             'Send'

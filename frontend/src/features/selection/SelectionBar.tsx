@@ -8,6 +8,7 @@ import { useUI } from '../../stores/ui';
 import { Button, Dialog, IconButton, useLayer } from '../../ui';
 import './Selection.css';
 
+import { t } from '../../i18n';
 // Takes the composer's place while messages are selected.
 export function SelectionBar({ chat }: { chat: Chat }) {
   const pks = useUI((s) => (s.selection?.jid === chat.jid ? s.selection.pks : []));
@@ -26,31 +27,31 @@ export function SelectionBar({ chat }: { chat: Chat }) {
     void navigator.clipboard?.writeText(copyText(picked)).then(() => {
       useToasts
         .getState()
-        .push({ kind: 'info', text: n === 1 ? 'Copied' : `Copied ${n} messages` });
+        .push({ kind: 'info', text: n === 1 ? 'Copied' : t('Copied {0} messages', { 0: n }) });
       clear();
     });
   };
 
   return (
-    <div className="wz-selection-bar" role="toolbar" aria-label="Selected messages">
-      <IconButton label="Cancel selection" hint="Esc" icon={<X size={18} />} onClick={clear} />
+    <div className="wz-selection-bar" role="toolbar" aria-label={t('Selected messages')}>
+      <IconButton label={t('Cancel selection')} hint="Esc" icon={<X size={18} />} onClick={clear} />
       <span className="wz-selection-bar__count" aria-live="polite">
         {n} selected
       </span>
       <IconButton
-        label="Copy"
+        label={t('Copy')}
         icon={<Copy size={18} />}
         disabled={!picked.some((m) => m.text || m.media)}
         onClick={copy}
       />
       <IconButton
-        label="Forward"
+        label={t('Forward')}
         icon={<Forward size={18} />}
         disabled={!forwardable}
         onClick={() => useUI.getState().setForwarding(picked.map((m) => m.pk))}
       />
       <IconButton
-        label="Delete"
+        label={t('Delete')}
         icon={<Trash2 size={18} />}
         disabled={n === 0}
         onClick={() => setConfirm(true)}
@@ -58,11 +59,11 @@ export function SelectionBar({ chat }: { chat: Chat }) {
 
       <Dialog
         open={confirm}
-        title={n === 1 ? 'Delete message?' : `Delete ${n} messages?`}
+        title={n === 1 ? 'Delete message?' : t('Delete {0} messages?', { 0: n })}
         onClose={() => setConfirm(false)}
         footer={
           <>
-            <Button onClick={() => setConfirm(false)}>Cancel</Button>
+            <Button onClick={() => setConfirm(false)}>{t('Cancel')}</Button>
             <Button
               variant={revocable ? 'secondary' : 'danger'}
               onClick={() => {
@@ -74,7 +75,7 @@ export function SelectionBar({ chat }: { chat: Chat }) {
                 );
               }}
             >
-              Delete for me
+              {t('Delete for me')}
             </Button>
             {revocable && (
               <Button
@@ -85,17 +86,23 @@ export function SelectionBar({ chat }: { chat: Chat }) {
                   for (const m of picked) void useMessages.getState().revoke(chat.jid, m.pk);
                 }}
               >
-                Delete for everyone
+                {t('Delete for everyone')}
               </Button>
             )}
           </>
         }
       >
         <p className="wz-dialog-text">
-          “Delete for me” removes {n === 1 ? 'it' : 'them'} from this computer only; your phone and
-          the other people keep {n === 1 ? 'it' : 'them'}.
+          {t('“Delete for me” removes')} {n === 1 ? 'it' : 'them'}{' '}
+          {t('from this computer only; your phone and the other people keep')}{' '}
+          {n === 1 ? 'it' : 'them'}.
           {!revocable && picked.some((m) => m.fromMe) && (
-            <> Only your own messages can be deleted for everyone, so select just those for that.</>
+            <>
+              {' '}
+              {t(
+                'Only your own messages can be deleted for everyone, so select just those for that.',
+              )}
+            </>
           )}
         </p>
       </Dialog>

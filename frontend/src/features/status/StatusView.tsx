@@ -9,6 +9,7 @@ import { Avatar, Button, Dialog, IconButton, Toggle, useLayer } from '../../ui';
 import { StatusComposer } from './StatusComposer';
 import './Status.css';
 
+import { t } from '../../i18n';
 // The Status screen: people with updates on the left, the one being watched on the right.
 export function StatusView() {
   const [groups, setGroups] = useState<StatusGroup[] | null>(null);
@@ -49,32 +50,39 @@ export function StatusView() {
   const group = open ? groups?.find((g) => g.jid === open.jid) : undefined;
   return (
     <div className="wz-status">
-      <aside className="wz-status__list" aria-label="Status updates">
+      <aside className="wz-status__list" aria-label={t('Status updates')}>
         <header className="wz-status__header">
           <IconButton
-            label="Back to chats"
+            label={t('Back to chats')}
             hint="Esc"
             icon={<ArrowLeft size={18} />}
             onClick={close}
           />
-          <h1 className="wz-status__title">Status</h1>
-          <IconButton label="New status" icon={<Plus size={18} />} onClick={() => setComposing(true)} />
+          <h1 className="wz-status__title">{t('Status')}</h1>
+          <IconButton
+            label={t('New status')}
+            icon={<Plus size={18} />}
+            onClick={() => setComposing(true)}
+          />
           {statusGhost && (
-            <span className="wz-status__ghost" title="Ghost mode for statuses is on">
+            <span className="wz-status__ghost" title={t('Ghost mode for statuses is on')}>
               <Ghost size={16} />
             </span>
           )}
         </header>
         <div className="wz-status__toggle">
           <Toggle
-            label="Show older"
-            description="Statuses WhatsZori kept after their 24 hours"
+            label={t('Show older')}
+            description={t('Statuses WhatsZori kept after their 24 hours')}
             checked={all}
             onChange={setAll}
           />
         </div>
         {groups && groups.length === 0 && (
-          <p className="wz-status__empty">No status updates{all ? '' : ' in the last 24 hours'}.</p>
+          <p className="wz-status__empty">
+            {t('No status updates')}
+            {all ? '' : ' in the last 24 hours'}.
+          </p>
         )}
         <ul className="wz-status__people">
           {(groups ?? []).map((g) => (
@@ -99,7 +107,7 @@ export function StatusView() {
           ))}
         </ul>
       </aside>
-      <section className="wz-status__stage" aria-label="Status">
+      <section className="wz-status__stage" aria-label={t('Status')}>
         {group && open ? (
           <Viewer
             key={group.jid}
@@ -112,8 +120,9 @@ export function StatusView() {
           />
         ) : (
           <p className="wz-status__hint">
-            Pick someone on the left. Deleted statuses stay here, and photos and videos can be
-            saved.
+            {t(
+              'Pick someone on the left. Deleted statuses stay here, and photos and videos can be saved.',
+            )}
           </p>
         )}
       </section>
@@ -121,7 +130,7 @@ export function StatusView() {
       {composing && <StatusComposer onClose={() => setComposing(false)} onPosted={load} />}
       <Dialog
         open={!!asking}
-        title="View in ghost mode?"
+        title={t('View in ghost mode?')}
         onClose={() => setAsking(null)}
         footer={
           <>
@@ -131,7 +140,7 @@ export function StatusView() {
                 setAsking(null);
               }}
             >
-              No, let them know
+              {t('No, let them know')}
             </Button>
             <Button
               variant="primary"
@@ -140,15 +149,16 @@ export function StatusView() {
                 setAsking(null);
               }}
             >
-              Ghost mode
+              {t('Ghost mode')}
             </Button>
           </>
         }
       >
         <p className="wz-dialog-text">
-          In ghost mode {groups?.find((g) => g.jid === asking)?.name ?? 'they'} won’t see that you
-          viewed the status. To stop being asked, turn on ghost mode for statuses in Settings →
-          Privacy.
+          {t('In ghost mode')} {groups?.find((g) => g.jid === asking)?.name ?? 'they'}{' '}
+          {t(
+            'won’t see that you viewed the status. To stop being asked, turn on ghost mode for statuses in Settings → Privacy.',
+          )}
         </p>
       </Dialog>
     </div>
@@ -204,7 +214,7 @@ function Viewer({
         if (path)
           useToasts
             .getState()
-            .push({ kind: 'info', text: `Saved as ${path.split(/[\\/]/).pop()}` });
+            .push({ kind: 'info', text: t('Saved as {0}', { 0: path.split(/[\\/]/).pop() }) });
       })
       .catch((err) => toastError(err));
 
@@ -225,11 +235,11 @@ function Viewer({
           </span>
         </span>
         {m.media && backend.media.canAttach && (
-          <IconButton label="Save as…" icon={<Download size={18} />} onClick={save} />
+          <IconButton label={t('Save as…')} icon={<Download size={18} />} onClick={save} />
         )}
         {group.mine && !m.deleted && (
           <IconButton
-            label="Delete for everyone"
+            label={t('Delete for everyone')}
             icon={<Trash2 size={18} />}
             onClick={() =>
               void backend.status
@@ -239,7 +249,12 @@ function Viewer({
             }
           />
         )}
-        <IconButton label="Close" hint="Esc" icon={<ArrowLeft size={18} />} onClick={onClose} />
+        <IconButton
+          label={t('Close')}
+          hint="Esc"
+          icon={<ArrowLeft size={18} />}
+          onClick={onClose}
+        />
       </header>
 
       <div
@@ -252,7 +267,7 @@ function Viewer({
             <img src={url} alt={m.text || 'Status photo'} />
           ) : (
             <div className="wz-status-viewer__placeholder">
-              Photo · {formatFileSize(m.media.size ?? 0)}
+              {t('Photo ·')} {formatFileSize(m.media.size ?? 0)}
             </div>
           ))}
         {m.media &&
@@ -260,7 +275,7 @@ function Viewer({
           (url ? (
             <video key={m.pk} src={url} controls autoPlay />
           ) : (
-            <div className="wz-status-viewer__placeholder">Video</div>
+            <div className="wz-status-viewer__placeholder">{t('Video')}</div>
           ))}
         {m.media && m.kind !== 'image' && m.kind !== 'video' && (
           <div className="wz-status-viewer__placeholder">{m.kind}</div>
@@ -274,7 +289,7 @@ function Viewer({
           <button
             type="button"
             className="wz-status-viewer__nav wz-status-viewer__nav--prev"
-            aria-label="Previous"
+            aria-label={t('Previous')}
             onClick={() => onIndex(index - 1)}
           >
             <ChevronLeft size={28} />
@@ -284,7 +299,7 @@ function Viewer({
           <button
             type="button"
             className="wz-status-viewer__nav wz-status-viewer__nav--next"
-            aria-label="Next"
+            aria-label={t('Next')}
             onClick={() => onIndex(index + 1)}
           >
             <ChevronRight size={28} />
@@ -299,8 +314,8 @@ function Viewer({
       )}
       {m.deleted && (
         <p className="wz-status-viewer__deleted">
-          <Trash2 size={14} /> Deleted by {m.deleted.byName} · {formatDateTime(m.deleted.at)} · kept
-          by WhatsZori
+          <Trash2 size={14} /> {t('Deleted by')} {m.deleted.byName} · {formatDateTime(m.deleted.at)}{' '}
+          {t('· kept by WhatsZori')}
         </p>
       )}
     </div>

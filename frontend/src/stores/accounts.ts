@@ -3,6 +3,7 @@ import { backend, type Account } from '../api';
 import { toastError } from './toasts';
 import { useUI } from './ui';
 
+import { t } from '../i18n';
 // Several WhatsApp numbers in one WhatsZori. All stay connected in Go; the window shows one, and
 // switching reloads the page onto the other (every store starts clean that way).
 
@@ -27,7 +28,7 @@ export const useAccounts = create<AccountsState>((set) => ({
       await backend.accounts.switch(id);
       window.location.reload();
     } catch (err) {
-      toastError(err, 'Couldn’t switch');
+      toastError(err, t('Couldn’t switch'));
     }
   },
   async add() {
@@ -35,7 +36,7 @@ export const useAccounts = create<AccountsState>((set) => ({
       await backend.accounts.add();
       window.location.reload();
     } catch (err) {
-      toastError(err, 'Couldn’t add an account');
+      toastError(err, t('Couldn’t add an account'));
     }
   },
 }));

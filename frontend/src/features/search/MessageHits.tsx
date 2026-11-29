@@ -8,6 +8,7 @@ import { useUI } from '../../stores/ui';
 import { Avatar, Spinner } from '../../ui';
 import './Search.css';
 
+import { t } from '../../i18n';
 const MIN_CHARS = 2;
 
 export function Marked({ text, query }: { text: string; query: string }) {
@@ -66,9 +67,9 @@ export function MessageHits({ query }: { query: string }) {
   if (q.length < MIN_CHARS) return null;
   const loading = forQuery !== q;
   return (
-    <section className="wz-hits" aria-label="Messages">
+    <section className="wz-hits" aria-label={t('Messages')}>
       <h2 className="wz-hits__title">
-        Messages
+        {t('Messages')}
         {loading ? (
           <Spinner size={12} />
         ) : (
@@ -77,11 +78,11 @@ export function MessageHits({ query }: { query: string }) {
       </h2>
       {!loading && layoutQuery && (
         <p className="wz-hits__layout">
-          Showing results for <strong>{layoutQuery}</strong>
+          {t('Showing results for')} <strong>{layoutQuery}</strong>
         </p>
       )}
       {!loading && hits?.length === 0 && (
-        <p className="wz-empty-text wz-hits__empty">No messages found</p>
+        <p className="wz-empty-text wz-hits__empty">{t('No messages found')}</p>
       )}
       <ul className="wz-hits__list">
         {(hits ?? []).map((h) => {

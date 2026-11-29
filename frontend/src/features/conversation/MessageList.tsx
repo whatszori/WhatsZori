@@ -12,6 +12,7 @@ import { EmptyChat } from './EmptyStates';
 import { buildRows } from './rows';
 import './MessageList.css';
 
+import { t } from '../../i18n';
 const NEAR_BOTTOM = 120;
 const LOAD_OLDER_AT = 600;
 
@@ -208,7 +209,7 @@ export function MessageList({ chat }: { chat: Chat }) {
         onKeyDown={markUserScroll}
         onTouchMove={markUserScroll}
         role="log"
-        aria-label={`Messages with ${chat.name}`}
+        aria-label={t('Messages with {0}', { 0: chat.name })}
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -219,7 +220,7 @@ export function MessageList({ chat }: { chat: Chat }) {
         )}
         {state?.loading && state.loaded && (
           <div className="wz-message-list__loading-older">
-            <Spinner size={14} label="Loading older messages" />
+            <Spinner size={14} label={t('Loading older messages')} />
           </div>
         )}
         <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
@@ -268,7 +269,7 @@ export function MessageList({ chat }: { chat: Chat }) {
         <button
           type="button"
           className="wz-jump-bottom"
-          aria-label={newCount ? `Jump to latest, ${newCount} new` : 'Jump to latest'}
+          aria-label={newCount ? t('Jump to latest, {0} new', { 0: newCount }) : 'Jump to latest'}
           onClick={() => {
             setNewCount(0);
             scrollToBottom(true);

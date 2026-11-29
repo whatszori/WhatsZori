@@ -3,6 +3,7 @@ import { backend, type Attachment, type JID } from '../api';
 import { useMessages } from './messages';
 import { toastError } from './toasts';
 
+import { t } from '../i18n';
 // The attachment preview: files picked, pasted or dropped wait here until they're sent. One chat
 // at a time; adding files for another chat starts over.
 
@@ -53,7 +54,15 @@ function nameFor(f: File): string {
   const ext = f.type === 'image/jpeg' ? 'jpg' : (f.type.split('/')[1] ?? 'png');
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
-  return `Pasted ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}.${ext}`;
+  return t('Pasted {0}-{1}-{2} {3}.{4}.{5}.{6}', {
+    0: d.getFullYear(),
+    1: p(d.getMonth() + 1),
+    2: p(d.getDate()),
+    3: p(d.getHours()),
+    4: p(d.getMinutes()),
+    5: p(d.getSeconds()),
+    6: ext,
+  });
 }
 
 // webp, bmp and the like aren't photos to WhatsApp; draw them and send a JPEG
@@ -88,7 +97,7 @@ export const useAttach = create<AttachState>((set, get) => {
     const s = get();
     if (s.progress && s.jid !== jid) {
       dropAll(added.map(toItem));
-      toastError('Wait until the files for the other chat are sent');
+      toastError(t('Wait until the files for the other chat are sent'));
       return;
     }
     const keep = s.jid === jid && (s.open || !!s.progress);
@@ -97,7 +106,7 @@ export const useAttach = create<AttachState>((set, get) => {
     const room = MAX_ITEMS - before.length;
     if (added.length > room) {
       dropAll(added.slice(room).map(toItem));
-      toastError(`At most ${MAX_ITEMS} files at once`);
+      toastError(t('At most {0} files at once', { 0: MAX_ITEMS }));
     }
     const fresh = added.slice(0, Math.max(0, room)).map(toItem);
     set({
@@ -123,7 +132,7 @@ export const useAttach = create<AttachState>((set, get) => {
       try {
         add(jid, await backend.messages.pickAttachments());
       } catch (err) {
-        toastError(err, "Couldn't add the file");
+        toastError(err, t("Couldn't add the file"));
       }
     },
 
@@ -133,7 +142,7 @@ export const useAttach = create<AttachState>((set, get) => {
         try {
           done.push(await backend.messages.uploadAttachment(f, nameFor(f)));
         } catch (err) {
-          toastError(err, `Couldn't add ${f.name || 'the file'}`);
+          toastError(err, t("Couldn't add {0}", { 0: f.name || 'the file' }));
         }
       }
       add(jid, done);

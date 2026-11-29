@@ -23,6 +23,7 @@ import { toPluginMessage } from '../conversation/plugin-adapters';
 import { MessageInfoDialog } from './MessageInfoDialog';
 import './MessageMenu.css';
 
+import { t } from '../../i18n';
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
 interface Props {
@@ -50,7 +51,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
   if (m && !m.contentUnknown) {
     items.push({
       id: 'reply',
-      label: 'Reply',
+      label: t('Reply'),
       icon: <Reply />,
       onSelect: () => {
         useUI.getState().startReply(chat.jid, m.pk);
@@ -77,22 +78,23 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
             void backend.media
               .copy(m.pk)
               .then(() =>
-                useToasts.getState().push({ kind: 'info', text: 'Copied to the clipboard' }),
+                useToasts.getState().push({ kind: 'info', text: t('Copied to the clipboard') }),
               )
               .catch((err) => toastError(err)),
         },
         {
           id: 'save',
-          label: 'Save as…',
+          label: t('Save as…'),
           icon: <Download />,
           onSelect: () =>
             void backend.media
               .saveAs(m.pk)
               .then((path) => {
                 if (path)
-                  useToasts
-                    .getState()
-                    .push({ kind: 'info', text: `Saved as ${path.split(/[\\/]/).pop()}` });
+                  useToasts.getState().push({
+                    kind: 'info',
+                    text: t('Saved as {0}', { 0: path.split(/[\\/]/).pop() }),
+                  });
               })
               .catch((err) => toastError(err)),
         },
@@ -101,21 +103,21 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
     if (canForward(m))
       items.push({
         id: 'forward',
-        label: 'Forward',
+        label: t('Forward'),
         icon: <Forward />,
         onSelect: () => useUI.getState().setForwarding([m.pk]),
       });
     if (m.text)
       items.push({
         id: 'copy',
-        label: 'Copy text',
+        label: t('Copy text'),
         icon: <Copy />,
         onSelect: () => void navigator.clipboard?.writeText(m.text),
       });
     if (canEdit(m))
       items.push({
         id: 'edit',
-        label: 'Edit',
+        label: t('Edit'),
         icon: <Pencil />,
         onSelect: () => {
           useUI.getState().startEdit(chat.jid, m.pk, m.text);
@@ -125,7 +127,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
     if (m.editedAt)
       items.push({
         id: 'history',
-        label: 'Show edit history',
+        label: t('Show edit history'),
         icon: <History />,
         onSelect: () => {
           const r = bubbleRect(m.pk);
@@ -135,17 +137,17 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
   }
   if (m) {
     items.push(
-      { id: 'info', label: 'Info', icon: <Info />, onSelect: () => setInfo(m) },
+      { id: 'info', label: t('Info'), icon: <Info />, onSelect: () => setInfo(m) },
       {
         id: 'select',
-        label: 'Select',
+        label: t('Select'),
         icon: <CheckSquare />,
         onSelect: () => useUI.getState().toggleSelected(chat.jid, m.pk),
       },
       { kind: 'separator', id: 's-del' },
       {
         id: 'delete-local',
-        label: 'Delete for me',
+        label: t('Delete for me'),
         icon: <Eraser />,
         danger: true,
         onSelect: () => void useMessages.getState().deleteLocal(chat.jid, [m.pk]),
@@ -154,7 +156,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
     if (m.fromMe && !m.deleted)
       items.push({
         id: 'delete',
-        label: 'Delete for everyone',
+        label: t('Delete for everyone'),
         icon: <Trash2 />,
         danger: true,
         onSelect: () => setConfirmDelete(m),
@@ -163,7 +165,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
 
   const reactionRow =
     m && !m.contentUnknown && !m.deleted ? (
-      <div className="wz-quick-reactions" role="group" aria-label="React">
+      <div className="wz-quick-reactions" role="group" aria-label={t('React')}>
         {QUICK_REACTIONS.map((emoji) => {
           const mine = m.reactions.some((r) => r.mine && r.emoji === emoji);
           return (
@@ -172,7 +174,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
               type="button"
               role="menuitem"
               tabIndex={-1}
-              aria-label={`React with ${emoji}`}
+              aria-label={t('React with {0}', { 0: emoji })}
               aria-pressed={mine}
               className={`wz-quick-reactions__item${mine ? ' wz-quick-reactions__item--mine' : ''}`}
               onClick={() => {
@@ -194,7 +196,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
         anchor={target?.anchor ?? null}
         onClose={onClose}
         items={items}
-        label="Message actions"
+        label={t('Message actions')}
         header={reactionRow}
       >
         {m && (
@@ -207,11 +209,11 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
 
       <Dialog
         open={!!confirmDelete}
-        title="Delete for everyone?"
+        title={t('Delete for everyone?')}
         onClose={() => setConfirmDelete(null)}
         footer={
           <>
-            <Button onClick={() => setConfirmDelete(null)}>Cancel</Button>
+            <Button onClick={() => setConfirmDelete(null)}>{t('Cancel')}</Button>
             <Button
               variant="danger"
               onClick={() => {
@@ -220,14 +222,15 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
                 if (d) void useMessages.getState().revoke(chat.jid, d.pk);
               }}
             >
-              Delete
+              {t('Delete')}
             </Button>
           </>
         }
       >
         <p className="wz-dialog-text">
-          The message will be removed for everyone in this chat. People using clients that keep
-          deleted messages may still see it.
+          {t(
+            'The message will be removed for everyone in this chat. People using clients that keep deleted messages may still see it.',
+          )}
         </p>
       </Dialog>
 

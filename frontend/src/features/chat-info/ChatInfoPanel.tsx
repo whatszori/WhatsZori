@@ -62,6 +62,7 @@ import { toPluginChat } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
 import './ChatInfoPanel.css';
 
+import { t } from '../../i18n';
 function QuickAction({
   icon,
   label,
@@ -134,7 +135,7 @@ function ConfirmDialog({ c, onClose }: { c: Confirm; onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button
             variant="danger"
             disabled={busy}
@@ -210,7 +211,7 @@ function MediaSection({
         onClick={() => onOpenShared('media')}
       >
         <ImageIcon size={18} aria-hidden="true" />
-        <span className="wz-info__row-label">Media, links and docs</span>
+        <span className="wz-info__row-label">{t('Media, links and docs')}</span>
         <span className="wz-info__row-value">{total}</span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
@@ -261,7 +262,7 @@ function Members({
         <span className="wz-info__section-title-row">
           {pluralize(members.length, 'member')}
           <IconButton
-            label="Search members"
+            label={t('Search members')}
             size="sm"
             icon={<Search size={15} />}
             active={searching}
@@ -277,8 +278,8 @@ function Members({
         <div className="wz-info__member-search">
           <Input
             type="search"
-            aria-label={`Search members of ${group?.name ?? 'the group'}`}
-            placeholder="Search members"
+            aria-label={t('Search members of {0}', { 0: group?.name ?? 'the group' })}
+            placeholder={t('Search members')}
             value={query}
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
@@ -294,7 +295,7 @@ function Members({
                 <span className="wz-info__member-name">{m.isMe ? 'You' : m.name}</span>
                 {!m.isMe && <span className="wz-info__member-phone">{m.phone}</span>}
               </span>
-              {m.isAdmin && <span className="wz-info__admin">Group admin</span>}
+              {m.isAdmin && <span className="wz-info__admin">{t('Group admin')}</span>}
             </>
           );
           return (
@@ -305,7 +306,7 @@ function Members({
                 <button
                   type="button"
                   className="wz-info__member"
-                  title={`About ${m.name}`}
+                  title={t('About {0}', { 0: m.name })}
                   onClick={() => useUI.getState().openInfo(m.jid)}
                 >
                   {body}
@@ -313,7 +314,7 @@ function Members({
               )}
               {meAdmin && !m.isMe && (
                 <IconButton
-                  label={`Remove ${m.name} from the group`}
+                  label={t('Remove {0} from the group', { 0: m.name })}
                   size="sm"
                   className="wz-info__member-remove"
                   icon={<UserMinus size={15} />}
@@ -323,7 +324,12 @@ function Members({
             </li>
           );
         })}
-        {shown.length === 0 && <li className="wz-empty-text">No members match “{query}”</li>}
+        {shown.length === 0 && (
+          <li className="wz-empty-text">
+            {t('No members match “')}
+            {query}”
+          </li>
+        )}
       </ul>
     </Section>
   );
@@ -395,7 +401,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="lists"
         icon={<ListPlus size={18} />}
-        label="Add to list…"
+        label={t('Add to list…')}
         onClick={() => setDialog({ kind: 'lists' })}
       />,
     );
@@ -404,7 +410,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
         <ActionRow
           key="log"
           icon={<Users size={18} />}
-          label="Membership changes"
+          label={t('Membership changes')}
           onClick={() => setDialog({ kind: 'members' })}
         />,
       );
@@ -413,7 +419,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
         <ActionRow
           key="export"
           icon={<Download size={18} />}
-          label="Export chat…"
+          label={t('Export chat…')}
           onClick={() => setDialog({ kind: 'export' })}
         />,
       );
@@ -421,13 +427,15 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="clear"
         icon={<Eraser size={18} />}
-        label="Clear chat"
-        hint="On this computer only"
+        label={t('Clear chat')}
+        hint={t('On this computer only')}
         danger
         onClick={() =>
           confirm({
-            title: `Clear chat with ${name}?`,
-            text: 'Every message in this chat is removed from WhatsZori on this computer, including kept deleted messages and edit history. Your phone and the other people keep theirs.',
+            title: t('Clear chat with {0}?', { 0: name }),
+            text: t(
+              'Every message in this chat is removed from WhatsZori on this computer, including kept deleted messages and edit history. Your phone and the other people keep theirs.',
+            ),
             action: 'Clear chat',
             run: async () => {
               await backend.chats.clear(jid);
@@ -443,7 +451,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="block"
         icon={<Ban size={18} />}
-        label={ready.blocked ? `Unblock ${name}` : `Block ${name}`}
+        label={ready.blocked ? t('Unblock {0}', { 0: name }) : t('Block {0}', { 0: name })}
         danger={!ready.blocked}
         onClick={() =>
           ready.blocked
@@ -455,8 +463,10 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                 })
                 .catch(toastError)
             : confirm({
-                title: `Block ${name}?`,
-                text: 'Blocked contacts can’t call you or send you messages, and won’t see your last seen, online status or profile photo changes. This applies to your whole account.',
+                title: t('Block {0}?', { 0: name }),
+                text: t(
+                  'Blocked contacts can’t call you or send you messages, and won’t see your last seen, online status or profile photo changes. This applies to your whole account.',
+                ),
                 action: 'Block',
                 run: async () => {
                   await backend.chats.setBlocked(jid, true);
@@ -472,16 +482,18 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="leave"
         icon={<LogOut size={18} />}
-        label="Leave group"
+        label={t('Leave group')}
         danger
         onClick={() =>
           confirm({
             title: `Leave “${name}”?`,
-            text: 'You won’t get new messages from this group. The chat and its history stay here, like on the phone.',
+            text: t(
+              'You won’t get new messages from this group. The chat and its history stay here, like on the phone.',
+            ),
             action: 'Leave group',
             run: async () => {
               await backend.chats.leave(jid);
-              done(`You left ${name}`);
+              done(t('You left {0}', { 0: name }));
               setReload((n) => n + 1);
             },
           })
@@ -493,13 +505,15 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       <ActionRow
         key="delete"
         icon={<Trash2 size={18} />}
-        label="Delete chat"
-        hint="On all your devices"
+        label={t('Delete chat')}
+        hint={t('On all your devices')}
         danger
         onClick={() =>
           confirm({
-            title: `Delete chat with ${name}?`,
-            text: 'The chat is deleted on your phone and every linked device, and removed from WhatsZori with all kept messages. This can’t be undone.',
+            title: t('Delete chat with {0}?', { 0: name }),
+            text: t(
+              'The chat is deleted on your phone and every linked device, and removed from WhatsZori with all kept messages. This can’t be undone.',
+            ),
             action: 'Delete chat',
             run: async () => {
               await backend.chats.delete(jid);
@@ -515,9 +529,9 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
     <aside className="wz-info" aria-label={isGroup ? 'Group info' : 'Contact info'}>
       <header className="wz-info__header">
         {shared || nested ? (
-          <IconButton label="Back" hint="Esc" icon={<ArrowLeft size={18} />} onClick={back} />
+          <IconButton label={t('Back')} hint="Esc" icon={<ArrowLeft size={18} />} onClick={back} />
         ) : (
-          <IconButton label="Close" hint="Esc" icon={<X size={18} />} onClick={back} />
+          <IconButton label={t('Close')} hint="Esc" icon={<X size={18} />} onClick={back} />
         )}
         <h2 className="wz-info__title">
           {shared
@@ -530,7 +544,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
         </h2>
         {nested && !shared && (
           <IconButton
-            label="Close"
+            label={t('Close')}
             icon={<X size={18} />}
             className="wz-info__header-close"
             onClick={() => useUI.getState().setChatInfoOpen(false)}
@@ -547,7 +561,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
               <button
                 type="button"
                 className="wz-avatar-open"
-                aria-label="Show the profile picture"
+                aria-label={t('Show the profile picture')}
                 onClick={() => useUI.getState().setAvatarViewer({ jid, name: name || jid })}
               >
                 <Avatar name={name || ' '} jid={jid} size={112} group={isGroup} />
@@ -562,14 +576,16 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                   : target?.official
                     ? 'Official WhatsApp account'
                     : target?.channel
-                      ? `Channel · ${target.channel.followers.toLocaleString('en')} followers`
+                      ? t('Channel · {0} followers', {
+                          0: target.channel.followers.toLocaleString('en'),
+                        })
                       : (ready?.phone ?? ' ')}
               </p>
               <div className="wz-info__actions">
                 {nested && !isGroup && (
                   <QuickAction
                     icon={<MessageSquareText size={20} />}
-                    label="Message"
+                    label={t('Message')}
                     onClick={() => void chats.openWith(jid)}
                   />
                 )}
@@ -618,22 +634,25 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                 />
 
                 {!ready.noChat && (
-                  <Section title="Kept by WhatsZori">
+                  <Section title={t('Kept by WhatsZori')}>
                     <div className="wz-info__row wz-info__row--static">
                       <Trash2 size={18} aria-hidden="true" />
-                      <span className="wz-info__row-label">Deleted messages kept</span>
+                      <span className="wz-info__row-label">{t('Deleted messages kept')}</span>
                       <span className="wz-info__row-value">{ready.deletedKept}</span>
                     </div>
                     <div className="wz-info__row wz-info__row--static">
                       <History size={18} aria-hidden="true" />
-                      <span className="wz-info__row-label">Edited messages with history</span>
+                      <span className="wz-info__row-label">
+                        {t('Edited messages with history')}
+                      </span>
                       <span className="wz-info__row-value">{ready.edited}</span>
                     </div>
                     <div className="wz-info__row wz-info__row--static wz-info__row--note">
                       <Lock size={18} aria-hidden="true" />
                       <span className="wz-info__row-label">
-                        Messages are end-to-end encrypted. This copy, including deleted and edited
-                        messages, is stored only on this computer.
+                        {t(
+                          'Messages are end-to-end encrypted. This copy, including deleted and edited messages, is stored only on this computer.',
+                        )}
                       </span>
                     </div>
                   </Section>
@@ -647,7 +666,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                   <Section>
                     <div className="wz-info__toggle">
                       <Toggle
-                        label="Mute notifications"
+                        label={t('Mute notifications')}
                         checked={target.muted}
                         onChange={(on) => void chats.setMuted(jid, on)}
                       />
@@ -661,7 +680,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                     members={ready.members}
                     onRemove={(m) =>
                       confirm({
-                        title: `Remove ${m.name}?`,
+                        title: t('Remove {0}?', { 0: m.name }),
                         text: `${m.name} will be removed from “${name}”. They can only come back if an admin adds them or they use an invite link.`,
                         action: 'Remove',
                         run: async () => {
@@ -678,7 +697,8 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
 
                 {isGroup && ready.createdAt && (
                   <p className="wz-info__footer">
-                    Created{ready.createdBy ? ` by ${ready.createdBy}` : ''},{' '}
+                    {t('Created')}
+                    {ready.createdBy ? ` by ${ready.createdBy}` : ''},{' '}
                     {formatDateTime(ready.createdAt)}
                   </p>
                 )}

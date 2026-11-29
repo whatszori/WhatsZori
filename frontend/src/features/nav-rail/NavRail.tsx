@@ -10,6 +10,7 @@ import { ActivityIndicator } from '../../plugin-core/ActivityIndicator';
 import { AccountSwitcher } from '../accounts/Accounts';
 import './NavRail.css';
 
+import { t } from '../../i18n';
 type RailItem = 'chats' | 'archived' | 'calls' | 'status' | 'changes' | 'settings' | 'plugin';
 
 function useActiveItem(): RailItem {
@@ -88,37 +89,37 @@ export function NavRail() {
   );
 
   return (
-    <nav className="wz-rail" aria-label="Sections">
+    <nav className="wz-rail" aria-label={t('Sections')}>
       <div className="wz-rail__group">
         <RailButton
           item="chats"
-          label="Chats"
+          label={t('Chats')}
           icon={<MessageSquareText size={20} />}
           badge={unreadChats}
           active={active === 'chats'}
         />
         <RailButton
           item="calls"
-          label="Calls"
+          label={t('Calls')}
           icon={<Phone size={20} />}
           active={active === 'calls'}
         />
         <RailButton
           item="status"
-          label="Status"
+          label={t('Status')}
           icon={<CircleDashed size={20} />}
           active={active === 'status'}
         />
         <span className="wz-rail__separator" role="separator" />
         <RailButton
           item="archived"
-          label="Archived"
+          label={t('Archived')}
           icon={<Archive size={20} />}
           active={active === 'archived'}
         />
         <RailButton
           item="changes"
-          label="Deleted & edited"
+          label={t('Deleted & edited')}
           icon={<History size={20} />}
           active={active === 'changes'}
         />
@@ -129,16 +130,16 @@ export function NavRail() {
         <AccountSwitcher rail />
         <RailButton
           item="settings"
-          label="Settings"
+          label={t('Settings')}
           hint="Ctrl ,"
           icon={<Settings size={20} />}
           active={active === 'settings'}
         />
-        <Tooltip label="Profile">
+        <Tooltip label={t('Profile')}>
           <button
             type="button"
             className="wz-rail__profile"
-            aria-label="Your profile"
+            aria-label={t('Your profile')}
             onClick={() => {
               const ui = useUI.getState();
               ui.openSettings('profile', true);

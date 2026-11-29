@@ -9,6 +9,7 @@ import { Group, Page, Row } from './common';
 import { WallpaperRows } from './Wallpaper';
 import { setTabHidden, useHiddenTabs } from '../../chat-list/SectionTabs';
 
+import { LANGUAGES, chosenLanguage, rememberLanguage, t } from '../../../i18n';
 type Appearance = AppSettings['appearance'];
 
 const noop = () => undefined;
@@ -23,7 +24,7 @@ const PREVIEW: Message[] = [
     fromMe: false,
     timestamp: now - 120_000,
     kind: 'text',
-    text: 'Does the new accent work for you?',
+    text: t('Does the new accent work for you?'),
     reactions: [],
   },
   {
@@ -35,7 +36,7 @@ const PREVIEW: Message[] = [
     fromMe: true,
     timestamp: now - 60_000,
     kind: 'text',
-    text: 'Calm enough. Keeping it.',
+    text: t('Calm enough. Keeping it.'),
     status: 'read',
     reactions: [],
   },
@@ -52,7 +53,9 @@ export function AppearanceSection() {
   const systemAccentNote =
     backend.kind === 'wails'
       ? system?.accent
-        ? `Takes the accent from your OS (${system.accent}) and follows it when it changes.`
+        ? t('Takes the accent from your OS ({0}) and follows it when it changes.', {
+            0: system.accent,
+          })
         : 'Your OS doesn’t report an accent color, so your pick below is used.'
       : 'Takes the accent from your OS. Browsers can’t read it, so a fixed color stands in.';
   const isCustom = !!a.accent && a.accent.startsWith('#');
@@ -60,22 +63,23 @@ export function AppearanceSection() {
   const themed = useSettings((s) => Object.values(s.settings.themes).some(Boolean));
 
   return (
-    <Page title="Appearance" lead="Changes apply right away.">
+    <Page title={t('Appearance')} lead={t('Changes apply right away.')}>
       <Group>
-        <Row label="Theme" description="System follows your OS light or dark setting.">
+        <LanguageRow />
+        <Row label={t('Theme')} description={t('System follows your OS light or dark setting.')}>
           <Segmented
-            label="Theme"
+            label={t('Theme')}
             value={a.theme}
             onChange={(theme) => set({ theme })}
             options={[
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-              { value: 'system', label: 'System' },
+              { value: 'light', label: t('Light') },
+              { value: 'dark', label: t('Dark') },
+              { value: 'system', label: t('System') },
             ]}
           />
         </Row>
         <Row
-          label="Accent color"
+          label={t('Accent color')}
           description={
             themed && !a.accent && !a.useSystemAccent
               ? 'Using the active theme’s accent. Pick one to override it.'
@@ -104,7 +108,7 @@ export function AppearanceSection() {
             ))}
             <label
               className="wz-swatch wz-swatch--custom"
-              title="Custom color"
+              title={t('Custom color')}
               style={
                 isCustom
                   ? { ['--wz-swatch' as string]: a.accent!, background: a.accent! }
@@ -114,7 +118,7 @@ export function AppearanceSection() {
               {!isCustom && <Pipette size={14} strokeWidth={1.75} />}
               <input
                 type="color"
-                aria-label="Custom accent color"
+                aria-label={t('Custom accent color')}
                 disabled={a.useSystemAccent}
                 value={isCustom ? a.accent! : '#3d6fb4'}
                 onChange={(e) => set({ accent: e.target.value })}
@@ -122,7 +126,7 @@ export function AppearanceSection() {
             </label>
           </div>
           <Toggle
-            label="Use system accent color"
+            label={t('Use system accent color')}
             description={systemAccentNote}
             checked={a.useSystemAccent}
             onChange={(useSystemAccent) => set({ useSystemAccent })}
@@ -130,9 +134,9 @@ export function AppearanceSection() {
         </Row>
       </Group>
 
-      <Group title="Layout">
+      <Group title={t('Layout')}>
         <Row
-          label="Window layout"
+          label={t('Window layout')}
           description={
             (a.layout ?? 'panels') === 'rail'
               ? 'Icon rail on the left, settings open inside the sidebar.'
@@ -140,30 +144,32 @@ export function AppearanceSection() {
           }
         >
           <Segmented
-            label="Window layout"
+            label={t('Window layout')}
             value={a.layout ?? 'panels'}
             onChange={(layout) => set({ layout })}
             options={[
-              { value: 'panels', label: 'Panels' },
-              { value: 'rail', label: 'Rail' },
+              { value: 'panels', label: t('Panels') },
+              { value: 'rail', label: t('Rail') },
             ]}
           />
         </Row>
       </Group>
 
-      <Group title="Chat list">
+      <Group title={t('Chat list')}>
         <Row
-          label="Tabs"
-          description="Shown above the chat list when you have channels or communities. Right-click a tab to hide it."
+          label={t('Tabs')}
+          description={t(
+            'Shown above the chat list when you have channels or communities. Right-click a tab to hide it.',
+          )}
         >
           <div className="wz-settings-stack">
             <Toggle
-              label="Channels"
+              label={t('Channels')}
               checked={!hidden.includes('channels')}
               onChange={(on) => setTabHidden('channels', !on)}
             />
             <Toggle
-              label="Communities"
+              label={t('Communities')}
               checked={!hidden.includes('communities')}
               onChange={(on) => setTabHidden('communities', !on)}
             />
@@ -171,19 +177,22 @@ export function AppearanceSection() {
         </Row>
       </Group>
 
-      <Group title="Messages">
-        <Row label="Density" description="Compact fits more chats and messages on screen.">
+      <Group title={t('Messages')}>
+        <Row
+          label={t('Density')}
+          description={t('Compact fits more chats and messages on screen.')}
+        >
           <Segmented
-            label="Density"
+            label={t('Density')}
             value={a.density}
             onChange={(density) => set({ density })}
             options={[
-              { value: 'comfortable', label: 'Comfortable' },
-              { value: 'compact', label: 'Compact' },
+              { value: 'comfortable', label: t('Comfortable') },
+              { value: 'compact', label: t('Compact') },
             ]}
           />
         </Row>
-        <Row label="Text size">
+        <Row label={t('Text size')}>
           <div className="wz-range">
             <input
               type="range"
@@ -191,7 +200,7 @@ export function AppearanceSection() {
               max={1.25}
               step={0.05}
               value={a.fontScale}
-              aria-label="Text size"
+              aria-label={t('Text size')}
               aria-valuetext={`${Math.round(a.fontScale * 100)}%`}
               onChange={(e) => set({ fontScale: Number(e.target.value) })}
             />
@@ -217,5 +226,32 @@ export function AppearanceSection() {
         </div>
       </Group>
     </Page>
+  );
+}
+
+// the interface language; changing it reloads the window
+function LanguageRow() {
+  const update = useSettings((st) => st.update);
+  return (
+    <Row label={t('Language')} description={t('System uses the language of your computer.')}>
+      <select
+        className="wz-lang-select"
+        aria-label={t('Language')}
+        defaultValue={chosenLanguage()}
+        onChange={(e) => {
+          const code = e.target.value;
+          // Go reads it too (the tray menu, notifications)
+          update((cur) => ({ ...cur, appearance: { ...cur.appearance, language: code } }));
+          if (rememberLanguage(code)) window.setTimeout(() => window.location.reload(), 300);
+        }}
+      >
+        <option value="auto">{t('System')}</option>
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </Row>
   );
 }

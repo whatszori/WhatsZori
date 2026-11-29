@@ -1,0 +1,104 @@
+// Package locale translates the few things Go itself shows: the tray menu and the generic parts
+// of notifications. The window has its own, bigger dictionaries (frontend/src/i18n). The language
+// is the one chosen in Settings → Appearance ("auto": the system's).
+package locale
+
+import (
+	"os"
+	"strings"
+	"sync"
+)
+
+var (
+	mu   sync.RWMutex
+	pick func() string
+)
+
+// Use sets where the chosen language comes from (a code, "auto" or "").
+func Use(fn func() string) {
+	mu.Lock()
+	pick = fn
+	mu.Unlock()
+}
+
+func lang() string {
+	mu.RLock()
+	fn := pick
+	mu.RUnlock()
+	code := ""
+	if fn != nil {
+		code = fn()
+	}
+	if code == "" || code == "auto" {
+		code = system()
+	}
+	return strings.ToLower(strings.SplitN(strings.SplitN(code, "-", 2)[0], "_", 2)[0])
+}
+
+// system is the OS language: LANG and friends, or Windows' own (see locale_windows.go).
+func system() string {
+	if s := osLanguage(); s != "" {
+		return s
+	}
+	for _, k := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if v := os.Getenv(k); v != "" && v != "C" && v != "POSIX" {
+			return v
+		}
+	}
+	return "en"
+}
+
+// T is s in the chosen language, or s itself.
+func T(s string) string {
+	if d, ok := dicts[lang()]; ok {
+		if v, ok := d[s]; ok {
+			return v
+		}
+	}
+	return s
+}
+
+var dicts = map[string]map[string]string{
+	"ru": {
+		"Open WhatsZori": "Открыть WhatsZori", "Quit WhatsZori": "Выйти из WhatsZori",
+		"New message": "Новое сообщение", "%d new messages": "Новых сообщений: %d", "%s (%d new)": "%s (новых: %d)",
+		"Reply": "Ответить", "Mark as read": "Прочитано",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori продолжает работать в трее и получать сообщения. Выйти можно через значок в трее.",
+	},
+	"uk": {
+		"Open WhatsZori": "Відкрити WhatsZori", "Quit WhatsZori": "Вийти з WhatsZori",
+		"New message": "Нове повідомлення", "%d new messages": "Нових повідомлень: %d", "%s (%d new)": "%s (нових: %d)",
+		"Reply": "Відповісти", "Mark as read": "Прочитано",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori і далі працює в треї та отримує повідомлення. Вийти можна через значок у треї.",
+	},
+	"kk": {
+		"Open WhatsZori": "WhatsZori ашу", "Quit WhatsZori": "WhatsZori-ден шығу",
+		"New message": "Жаңа хабар", "%d new messages": "Жаңа хабарлар: %d", "%s (%d new)": "%s (жаңа: %d)",
+		"Reply": "Жауап беру", "Mark as read": "Оқылды",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori жүйелік тақтада жұмысын жалғастырып, хабарлар қабылдайды. Шығу үшін тақтадағы белгішені пайдаланыңыз.",
+	},
+	"uz": {
+		"Open WhatsZori": "WhatsZori’ni ochish", "Quit WhatsZori": "WhatsZori’dan chiqish",
+		"New message": "Yangi xabar", "%d new messages": "Yangi xabarlar: %d", "%s (%d new)": "%s (yangi: %d)",
+		"Reply": "Javob berish", "Mark as read": "Oʻqildi",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori tizim panelida ishlashda va xabarlarni qabul qilishda davom etadi. Chiqish uchun paneldagi belgidan foydalaning.",
+	},
+	"tr": {
+		"Open WhatsZori": "WhatsZori’yi aç", "Quit WhatsZori": "WhatsZori’den çık",
+		"New message": "Yeni mesaj", "%d new messages": "%d yeni mesaj", "%s (%d new)": "%s (%d yeni)",
+		"Reply": "Yanıtla", "Mark as read": "Okundu",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori sistem tepsisinde çalışmaya ve mesaj almaya devam ediyor. Tepsi simgesinden çıkabilirsiniz.",
+	},
+	"de": {
+		"Open WhatsZori": "WhatsZori öffnen", "Quit WhatsZori": "WhatsZori beenden",
+		"New message": "Neue Nachricht", "%d new messages": "%d neue Nachrichten", "%s (%d new)": "%s (%d neu)",
+		"Reply": "Antworten", "Mark as read": "Als gelesen markieren",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori läuft im Infobereich weiter und empfängt Nachrichten. Beenden kannst du es über das Symbol dort.",
+	},
+	"es": {
+		"Open WhatsZori": "Abrir WhatsZori", "Quit WhatsZori": "Salir de WhatsZori",
+		"New message": "Mensaje nuevo", "%d new messages": "%d mensajes nuevos", "%s (%d new)": "%s (%d nuevos)",
+		"Reply": "Responder", "Mark as read": "Marcar como leído",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori sigue en la bandeja del sistema y recibe mensajes. Puedes salir desde su icono.",
+	},
+}

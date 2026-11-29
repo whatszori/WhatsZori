@@ -15,6 +15,7 @@ import { startAccounts, useOtherUnread } from '../stores/accounts';
 import { loadPlugins } from '../plugin-core/loader';
 import { useUserThemes } from '../themes/user-themes';
 import { useAppearance } from './useAppearance';
+import { chosenLanguage, rememberLanguage } from '../i18n';
 
 // long enough that a plugin or theme that breaks the UI on load has had its chance to
 const BOOT_OK_AFTER = 4000;
@@ -42,6 +43,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       .load()
       .then(() => {
         const s = useSettings.getState().settings;
+        // the language chosen in settings (a restored backup, another profile) wins over the cached one
+        const want = s.appearance.language;
+        if (want && want !== chosenLanguage() && rememberLanguage(want)) window.location.reload();
         useUI.setState({
           sidebarWidth: clampSidebar(s.ui.sidebarWidth),
           sidebarCompact: !!s.ui.sidebarCompact,

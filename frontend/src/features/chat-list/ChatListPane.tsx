@@ -33,6 +33,7 @@ import { ChatList } from './ChatList';
 import { FilterChips } from './FilterChips';
 import './ChatListPane.css';
 
+import { t } from '../../i18n';
 function markAllRead(): void {
   const { chats, markRead } = useChats.getState();
   for (const c of Object.values(chats)) if (c.unread > 0) void markRead(c.jid);
@@ -58,20 +59,20 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
   const menuItems: MenuEntry[] = [
     {
       id: 'archived',
-      label: 'Archived chats',
+      label: t('Archived chats'),
       icon: <Archive />,
       onSelect: () => setShowArchived(true),
     },
-    { id: 'read', label: 'Mark all as read', icon: <CheckCheck />, onSelect: markAllRead },
+    { id: 'read', label: t('Mark all as read'), icon: <CheckCheck />, onSelect: markAllRead },
     {
       id: 'changes',
-      label: 'Deleted & edited',
+      label: t('Deleted & edited'),
       icon: <History />,
       onSelect: () => useUI.getState().openChanges(),
     },
     {
       id: 'settings',
-      label: 'Settings',
+      label: t('Settings'),
       icon: <Settings />,
       shortcut: 'Ctrl ,',
       onSelect: () => useUI.getState().openSettings(),
@@ -79,7 +80,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
     { kind: 'separator', id: 's1' },
     {
       id: 'logout',
-      label: 'Log out',
+      label: t('Log out'),
       icon: <LogOut />,
       onSelect: () => void backend.auth.logout(),
     },
@@ -117,7 +118,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
     <div className={`wz-chat-pane${searching ? ' wz-chat-pane--searching' : ''}`}>
       <header className="wz-chat-pane__header">
         <IconButton
-          label="Show the full chat list"
+          label={t('Show the full chat list')}
           className="wz-chat-pane__expand"
           icon={<PanelLeftOpen size={20} />}
           onClick={() => useUI.getState().setSidebarCompact(false)}
@@ -125,11 +126,11 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
         {showArchived ? (
           <>
             <IconButton
-              label="Back to chats"
+              label={t('Back to chats')}
               icon={<ArrowLeft size={18} />}
               onClick={() => setShowArchived(false)}
             />
-            <h1 className="wz-chat-pane__title">Archived</h1>
+            <h1 className="wz-chat-pane__title">{t('Archived')}</h1>
           </>
         ) : rail ? (
           <h1 className="wz-chat-pane__title wz-chat-pane__title--large">
@@ -147,14 +148,14 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
           {rail ? (
             <>
               <IconButton
-                label="Menu"
+                label={t('Menu')}
                 icon={<MoreVertical size={18} />}
                 aria-haspopup="menu"
                 aria-expanded={!!menu}
                 onClick={(e) => setMenu(e.currentTarget.getBoundingClientRect())}
               />
               <IconButton
-                label="New chat"
+                label={t('New chat')}
                 hint="Ctrl N"
                 className="wz-chat-pane__new"
                 icon={<Plus size={20} />}
@@ -165,7 +166,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
             <>
               <AccountSwitcher />
               <IconButton
-                label="Status"
+                label={t('Status')}
                 icon={<CircleDashed size={18} />}
                 active={view === 'status'}
                 onClick={() => {
@@ -177,7 +178,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
               <ActivityIndicator />
               <ViewButtons />
               <IconButton
-                label="Deleted & edited"
+                label={t('Deleted & edited')}
                 icon={<History size={18} />}
                 active={view === 'changes'}
                 onClick={() => {
@@ -187,13 +188,13 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
                 }}
               />
               <IconButton
-                label="New chat"
+                label={t('New chat')}
                 hint="Ctrl N"
                 icon={<SquarePen size={18} />}
                 onClick={() => useUI.getState().setNewChatOpen(true)}
               />
               <IconButton
-                label="Settings"
+                label={t('Settings')}
                 hint="Ctrl ,"
                 icon={<Settings size={18} />}
                 active={view === 'settings'}
@@ -211,7 +212,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
           anchor={menu}
           onClose={closeMenu}
           items={menuItems}
-          label="Chat list menu"
+          label={t('Chat list menu')}
           placement="bottom-end"
         />
       </header>
@@ -221,7 +222,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
         <Input
           ref={searchRef}
           type="search"
-          aria-label="Search chats"
+          aria-label={t('Search chats')}
           placeholder={rail ? 'Search or start a new chat' : 'Search'}
           icon={<Search size={16} strokeWidth={1.75} />}
           value={query}
@@ -239,7 +240,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
           trailing={
             query ? (
               <IconButton
-                label="Clear search"
+                label={t('Clear search')}
                 size="sm"
                 icon={<X size={14} />}
                 tooltip={false}

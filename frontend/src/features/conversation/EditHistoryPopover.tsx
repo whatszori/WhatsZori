@@ -4,6 +4,7 @@ import { formatDateTime } from '../../lib/format';
 import { Popover, Spinner, type PopoverAnchor } from '../../ui';
 import './EditHistoryPopover.css';
 
+import { t } from '../../i18n';
 interface Props {
   target: { m: Message; anchor: PopoverAnchor } | null;
   onClose: () => void;
@@ -35,13 +36,13 @@ export function EditHistoryPopover({ target, onClose }: Props) {
       ariaLabel="Edit history"
       className="wz-history"
     >
-      <div className="wz-history__header">Edit history</div>
+      <div className="wz-history__header">{t('Edit history')}</div>
       {versions === null ? (
         <div className="wz-history__loading">
           <Spinner size={14} />
         </div>
       ) : versions.length === 0 ? (
-        <p className="wz-history__empty">No earlier versions were saved for this message.</p>
+        <p className="wz-history__empty">{t('No earlier versions were saved for this message.')}</p>
       ) : (
         <ol className="wz-history__list">
           {versions.map((v, i) => {
@@ -52,7 +53,9 @@ export function EditHistoryPopover({ target, onClose }: Props) {
                 className={`wz-history__item${current ? ' wz-history__item--current' : ''}`}
               >
                 <div className="wz-history__meta">
-                  <span>{i === 0 ? 'Original' : current ? 'Current' : `Edit ${i}`}</span>
+                  <span>
+                    {i === 0 ? 'Original' : current ? 'Current' : t('Edit {0}', { 0: i })}
+                  </span>
                   <time dateTime={new Date(v.at).toISOString()}>{formatDateTime(v.at)}</time>
                 </div>
                 <p className="wz-history__text wz-selectable">{v.text}</p>

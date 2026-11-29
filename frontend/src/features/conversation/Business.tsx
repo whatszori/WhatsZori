@@ -14,6 +14,7 @@ import { useToasts } from '../../stores/toasts';
 import { Dialog } from '../../ui';
 import './Business.css';
 
+import { t } from '../../i18n';
 // Messages from business accounts: a header above the text, a footer below it, and buttons.
 // Reply buttons and list rows send the answer the business expects (with the button's id); links
 // open in the browser; flows the app can't run (payments, forms) say to use the phone.
@@ -110,7 +111,7 @@ function Buttons({ m, buttons, onList }: { m: Message; buttons: BizButton[]; onL
               other
                 ? 'Open this on your phone'
                 : b.kind === 'call'
-                  ? `Copy ${b.phone}`
+                  ? t('Copy {0}', { 0: b.phone })
                   : b.kind === 'copy'
                     ? 'Copy the code'
                     : undefined

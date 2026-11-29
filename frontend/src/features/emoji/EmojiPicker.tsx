@@ -18,6 +18,7 @@ import {
 import { makeSticker } from './make-sticker';
 import './EmojiPicker.css';
 
+import { t } from '../../i18n';
 const TONES = ['✋', '✋🏻', '✋🏼', '✋🏽', '✋🏾', '✋🏿'];
 
 type Tab = 'emoji' | 'stickers';
@@ -37,13 +38,13 @@ export function EmojiPicker({
     <div className="wz-picker">
       <div className="wz-picker__tabs">
         <Segmented<Tab>
-          label="Picker"
+          label={t('Picker')}
           size="sm"
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'emoji', label: 'Emoji' },
-            { value: 'stickers', label: 'Stickers' },
+            { value: 'emoji', label: t('Emoji') },
+            { value: 'stickers', label: t('Stickers') },
           ]}
         />
       </div>
@@ -105,16 +106,16 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
         <Input
           ref={input}
           icon={<Search size={14} />}
-          placeholder="Search emoji"
-          aria-label="Search emoji"
+          placeholder={t('Search emoji')}
+          aria-label={t('Search emoji')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button
           type="button"
           className="wz-picker__tone"
-          title="Skin tone"
-          aria-label="Skin tone"
+          title={t('Skin tone')}
+          aria-label={t('Skin tone')}
           onClick={() => {
             const next = (tone + 1) % TONES.length;
             setTone(next);
@@ -125,12 +126,12 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
         </button>
       </div>
       {!results && groups && (
-        <nav className="wz-picker__groups" aria-label="Emoji categories">
+        <nav className="wz-picker__groups" aria-label={t('Emoji categories')}>
           {recent.length > 0 && (
             <button
               type="button"
-              title="Recent"
-              aria-label="Recent"
+              title={t('Recent')}
+              aria-label={t('Recent')}
               onClick={() => body.current?.scrollTo({ top: 0 })}
             >
               <Clock size={16} />
@@ -163,13 +164,13 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
           (results.length ? (
             <div className="wz-picker__grid">{results.map(cell)}</div>
           ) : (
-            <p className="wz-picker__empty">No emoji found</p>
+            <p className="wz-picker__empty">{t('No emoji found')}</p>
           ))}
         {!results && groups && (
           <>
             {recent.length > 0 && (
               <section>
-                <h3 className="wz-picker__heading">Recent</h3>
+                <h3 className="wz-picker__heading">{t('Recent')}</h3>
                 <div className="wz-picker__grid">
                   {recent.map((e) => (
                     <button
@@ -222,7 +223,7 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
       useMessages.getState().receive([m]);
       onSent();
     } catch (err) {
-      toastError(err, 'Sticker not sent');
+      toastError(err, t('Sticker not sent'));
     }
   };
 
@@ -235,7 +236,7 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
       await backend.stickers.add(await makeSticker(f));
       load();
     } catch (err) {
-      toastError(err, 'Could not make a sticker');
+      toastError(err, t('Could not make a sticker'));
     } finally {
       setBusy(false);
     }
@@ -247,7 +248,7 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
         <div key={s.id} className="wz-picker__sticker">
           <button
             type="button"
-            aria-label="Send sticker"
+            aria-label={t('Send sticker')}
             onClick={() => void send(s)}
             style={{ backgroundImage: `url("${s.url}")` }}
           />
@@ -255,8 +256,8 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
             <button
               type="button"
               className="wz-picker__sticker-remove"
-              aria-label="Remove sticker"
-              title="Remove"
+              aria-label={t('Remove sticker')}
+              title={t('Remove')}
               onClick={() =>
                 void backend.stickers
                   .remove(s.id)
@@ -276,14 +277,14 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
     <div className="wz-picker__body">
       <section>
         <h3 className="wz-picker__heading">
-          My stickers
+          {t('My stickers')}
           <button
             type="button"
             className="wz-picker__add"
             disabled={busy}
             onClick={() => file.current?.click()}
           >
-            {busy ? <Spinner size={12} /> : <ImagePlus size={14} />} Add from a picture
+            {busy ? <Spinner size={12} /> : <ImagePlus size={14} />} {t('Add from a picture')}
           </button>
         </h3>
         <input
@@ -295,7 +296,9 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
         />
         {mine && mine.length === 0 ? (
           <p className="wz-picker__empty">
-            Make one from any picture. It becomes a 512×512 sticker with a transparent border.
+            {t(
+              'Make one from any picture. It becomes a 512×512 sticker with a transparent border.',
+            )}
           </p>
         ) : (
           grid(mine ?? [], true)
@@ -303,7 +306,7 @@ function StickerTab({ jid, onSent }: { jid: JID; onSent: () => void }) {
       </section>
       {recent.length > 0 && (
         <section>
-          <h3 className="wz-picker__heading">From your chats</h3>
+          <h3 className="wz-picker__heading">{t('From your chats')}</h3>
           {grid(recent, false)}
         </section>
       )}

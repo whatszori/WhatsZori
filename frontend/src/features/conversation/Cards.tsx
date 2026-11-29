@@ -6,6 +6,7 @@ import { useChats } from '../../stores/chats';
 import { useToasts } from '../../stores/toasts';
 import './Cards.css';
 
+import { t } from '../../i18n';
 // Shared contacts (vCards) and events, as cards in the bubble.
 
 async function copy(text: string, what: string) {
@@ -43,7 +44,7 @@ function OneContact({ c }: { c: Card }) {
                 type="button"
                 className="wz-vcard__line"
                 onClick={() => void copy(p.number, 'Number')}
-                title="Copy the number"
+                title={t('Copy the number')}
               >
                 <span className="wz-selectable">{p.number}</span>
                 {p.label && <span className="wz-vcard__label">{p.label}</span>}
@@ -67,10 +68,10 @@ function OneContact({ c }: { c: Card }) {
             className="wz-loc__action"
             onClick={() => void useChats.getState().openWith(wa.jid!)}
           >
-            <MessageCircle size={13} /> Message
+            <MessageCircle size={13} /> {t('Message')}
           </button>
         ) : (
-          <span className="wz-vcard__note">Not on WhatsApp</span>
+          <span className="wz-vcard__note">{t('Not on WhatsApp')}</span>
         )}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { useAppearance } from '../../app/useAppearance';
 import { Button, Logo, Spinner } from '../../ui';
 import './Lock.css';
 
+import { t } from '../../i18n';
 // The app lock. Go decides whether WhatsZori is locked and refuses everything else meanwhile; the
 // page only asks and shows the password field. Locking and unlocking reload the page, so every
 // store starts clean on the other side.
@@ -102,7 +103,7 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
       <form className="wz-lock__card" onSubmit={(e) => void submit(e)}>
         <Logo variant="mark" height={48} />
         <h1 className="wz-lock__title">
-          <LockIcon size={16} /> WhatsZori is locked
+          <LockIcon size={16} /> {t('WhatsZori is locked')}
         </h1>
         <p className="wz-lock__hint">
           {encrypted
@@ -114,8 +115,8 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
           type="password"
           autoFocus
           autoComplete="current-password"
-          aria-label="Password"
-          placeholder="Password"
+          aria-label={t('Password')}
+          placeholder={t('Password')}
           value={password}
           aria-invalid={!!error}
           onChange={(e) => {
@@ -129,7 +130,7 @@ function LockScreen({ encrypted }: { encrypted: boolean }) {
         <Button type="submit" variant="primary" disabled={!password || busy}>
           {busy ? <Spinner size={14} /> : 'Unlock'}
         </Button>
-        {busy && encrypted && <p className="wz-lock__hint">Opening the databases…</p>}
+        {busy && encrypted && <p className="wz-lock__hint">{t('Opening the databases…')}</p>}
       </form>
     </div>
   );

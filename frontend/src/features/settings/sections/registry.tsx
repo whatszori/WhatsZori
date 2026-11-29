@@ -29,6 +29,7 @@ import { BackupSection } from './BackupSection';
 import { VoiceSection } from '../../voice/VoiceSetup';
 import { AccountsSection } from '../../accounts/Accounts';
 
+import { t } from '../../../i18n';
 export interface SectionInfo {
   id: SettingsSection;
   label: string;
@@ -39,70 +40,70 @@ export interface SectionInfo {
 export const SECTIONS: SectionInfo[] = [
   {
     id: 'profile',
-    label: 'Profile',
-    hint: 'Name, about, phone number',
+    label: t('Profile'),
+    hint: t('Name, about, phone number'),
     icon: <CircleUser size={18} />,
   },
   {
     id: 'accounts',
-    label: 'Accounts',
-    hint: 'Several numbers in one WhatsZori',
+    label: t('Accounts'),
+    hint: t('Several numbers in one WhatsZori'),
     icon: <Users size={18} />,
   },
   {
     id: 'appearance',
-    label: 'Appearance',
-    hint: 'Theme, accent, layout, text size',
+    label: t('Appearance'),
+    hint: t('Theme, accent, layout, text size'),
     icon: <Palette size={18} />,
   },
   {
     id: 'quick-replies',
-    label: 'Quick replies',
-    hint: 'Saved answers, typed as /shortcut',
+    label: t('Quick replies'),
+    hint: t('Saved answers, typed as /shortcut'),
     icon: <MessageSquareText size={18} />,
   },
   {
     id: 'notifications',
-    label: 'Notifications',
-    hint: 'Desktop notifications, preview, sound',
+    label: t('Notifications'),
+    hint: t('Desktop notifications, preview, sound'),
     icon: <Bell size={18} />,
   },
   {
     id: 'privacy',
-    label: 'Privacy',
-    hint: 'Ghost mode, read receipts',
+    label: t('Privacy'),
+    hint: t('Ghost mode, read receipts'),
     icon: <ShieldCheck size={18} />,
   },
   {
     id: 'history',
-    label: 'Anti-delete & history',
-    hint: 'Deleted messages, edit history',
+    label: t('Anti-delete & history'),
+    hint: t('Deleted messages, edit history'),
     icon: <History size={18} />,
   },
   {
     id: 'voice',
-    label: 'Voice to text',
-    hint: 'Voice notes as text, on this computer',
+    label: t('Voice to text'),
+    hint: t('Voice notes as text, on this computer'),
     icon: <Captions size={18} />,
   },
   {
     id: 'backup',
-    label: 'Backup',
-    hint: 'Every account in one encrypted file',
+    label: t('Backup'),
+    hint: t('Every account in one encrypted file'),
     icon: <ArchiveRestore size={18} />,
   },
-  { id: 'plugins', label: 'Plugins', hint: 'Installed plugins', icon: <Puzzle size={18} /> },
+  { id: 'plugins', label: t('Plugins'), hint: t('Installed plugins'), icon: <Puzzle size={18} /> },
   {
     id: 'themes',
-    label: 'Themes',
-    hint: 'Installed themes and their modules',
+    label: t('Themes'),
+    hint: t('Installed themes and their modules'),
     icon: <Brush size={18} />,
   },
-  { id: 'marketplace', label: 'Marketplace', hint: 'Coming soon', icon: <Store size={18} /> },
+  { id: 'marketplace', label: t('Marketplace'), hint: t('Coming soon'), icon: <Store size={18} /> },
   {
     id: 'about',
-    label: 'About',
-    hint: 'Version, disclaimer, links, log out',
+    label: t('About'),
+    hint: t('Version, disclaimer, links, log out'),
     icon: <Info size={18} />,
   },
 ];
@@ -113,7 +114,7 @@ export function SectionBody({ section }: { section: SettingsSection }) {
       return <ProfileSection />;
     case 'accounts':
       return (
-        <Page title="Accounts" lead="Add your other numbers: a shop, work, personal.">
+        <Page title={t('Accounts')} lead={t('Add your other numbers: a shop, work, personal.')}>
           <AccountsSection />
         </Page>
       );

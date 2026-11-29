@@ -5,6 +5,7 @@ import { useLayer } from './layers';
 import { IconButton } from './IconButton';
 import './Dialog.css';
 
+import { t } from '../i18n';
 interface DialogProps {
   open: boolean;
   title: string;
@@ -45,7 +46,7 @@ export function Dialog({ open, title, onClose, children, footer, width = 420 }: 
           <h2 id={titleId} className="wz-dialog__title">
             {title}
           </h2>
-          <IconButton label="Close" icon={<X size={18} />} size="sm" onClick={onClose} />
+          <IconButton label={t('Close')} icon={<X size={18} />} size="sm" onClick={onClose} />
         </header>
         <div className="wz-dialog__body">{children}</div>
         {footer && <footer className="wz-dialog__footer">{footer}</footer>}

@@ -17,6 +17,7 @@ import '../voice/Voice.css';
 import { formatDuration, formatFileSize } from '../../lib/format';
 import { useUI } from '../../stores/ui';
 
+import { t } from '../../i18n';
 const MAX_W = 300;
 const MAX_H = 340;
 
@@ -92,7 +93,7 @@ function Visual({
           className="wz-media__el"
           src={still ? thumb : url}
           draggable={false}
-          alt="Sticker"
+          alt={t('Sticker')}
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
@@ -109,7 +110,7 @@ function Visual({
         className="wz-media wz-media--video wz-media--loaded wz-media--open wz-media--gif"
         style={style}
         onClick={() => useUI.getState().openViewer(chatJid, pk)}
-        aria-label="Open GIF"
+        aria-label={t('Open GIF')}
       >
         <video
           className="wz-media__el"
@@ -134,7 +135,9 @@ function Visual({
       style={style}
       onClick={() => useUI.getState().openViewer(chatJid, pk)}
       aria-label={
-        kind === 'video' ? `Play video, ${formatDuration(media.duration ?? 0)}` : 'Open photo'
+        kind === 'video'
+          ? t('Play video, {0}', { 0: formatDuration(media.duration ?? 0) })
+          : 'Open photo'
       }
     >
       {kind === 'video' ? (
@@ -211,7 +214,7 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
       setTranscribing(true);
       setText(await backend.voice.transcribe(pk, await voiceToWav(url), 'auto'));
     } catch (e) {
-      toastError(e, 'Couldn’t transcribe');
+      toastError(e, t('Couldn’t transcribe'));
     } finally {
       setTranscribing(false);
     }
@@ -243,8 +246,8 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
           <button
             type="button"
             className="wz-voice__transcribe"
-            title="Transcribe"
-            aria-label="Transcribe voice message"
+            title={t('Transcribe')}
+            aria-label={t('Transcribe voice message')}
             disabled={transcribing}
             onClick={() => void transcribe()}
           >
@@ -307,7 +310,7 @@ function Document({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
       className="wz-media wz-media--document wz-media--link"
       href={url}
       download={media.fileName ?? true}
-      title="Save file"
+      title={t('Save file')}
     >
       {body}
     </a>
@@ -350,7 +353,7 @@ export function Album({
     <div
       className={`wz-album wz-album--${shown.length}`}
       role="group"
-      aria-label={`Album, ${items.length} items`}
+      aria-label={t('Album, {0} items', { 0: items.length })}
     >
       {shown.map((m, i) => {
         const full = backend.media.url(m.pk);

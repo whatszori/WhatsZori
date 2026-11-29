@@ -8,6 +8,7 @@ import { useUI } from '../../stores/ui';
 import { Avatar, Button, Dialog, Input } from '../../ui';
 import './Selection.css';
 
+import { t } from '../../i18n';
 const MAX = 5;
 
 interface Target {
@@ -25,7 +26,9 @@ export function ForwardDialog() {
   return (
     <Dialog
       open={!!pks}
-      title={pks && pks.length > 1 ? `Forward ${pks.length} messages` : 'Forward message'}
+      title={
+        pks && pks.length > 1 ? t('Forward {0} messages', { 0: pks.length }) : 'Forward message'
+      }
       onClose={close}
       width={420}
     >
@@ -86,13 +89,13 @@ function Picker({ pks, onDone }: { pks: string[]; onDone: () => void }) {
       const n = await backend.messages.forward(pks, picked);
       useToasts.getState().push({
         kind: 'info',
-        text: picked.length === 1 ? 'Forwarded' : `Forwarded to ${picked.length} chats`,
+        text: picked.length === 1 ? 'Forwarded' : t('Forwarded to {0} chats', { 0: picked.length }),
       });
       useUI.getState().clearSelection();
       onDone();
       if (picked.length === 1 && n > 0) void useChats.getState().openWith(picked[0]);
     } catch (err) {
-      toastError(err, 'Not forwarded');
+      toastError(err, t('Not forwarded'));
     } finally {
       setBusy(false);
     }
@@ -104,36 +107,36 @@ function Picker({ pks, onDone }: { pks: string[]; onDone: () => void }) {
       <Input
         ref={input}
         icon={<Search size={16} />}
-        placeholder="Search chats and contacts"
-        aria-label="Search chats and contacts"
+        placeholder={t('Search chats and contacts')}
+        aria-label={t('Search chats and contacts')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
       <ul
         className="wz-forward__list"
-        aria-label="Chats"
+        aria-label={t('Chats')}
         aria-multiselectable="true"
         role="listbox"
       >
-        {targets.map((t) => {
-          const on = picked.includes(t.jid);
+        {targets.map((tg) => {
+          const on = picked.includes(tg.jid);
           const full = !on && picked.length >= MAX;
           return (
-            <li key={t.jid} role="option" aria-selected={on}>
+            <li key={tg.jid} role="option" aria-selected={on}>
               <button
                 type="button"
                 className={`wz-forward__row${on ? ' wz-forward__row--on' : ''}`}
                 disabled={full}
-                title={full ? `At most ${MAX} chats at once` : undefined}
-                onClick={() => toggle(t.jid)}
+                title={full ? t('At most {0} chats at once', { 0: MAX }) : undefined}
+                onClick={() => toggle(tg.jid)}
               >
                 <span className="wz-check" aria-hidden="true">
                   {on && <Check size={14} strokeWidth={3} />}
                 </span>
-                <Avatar name={t.name} jid={t.jid} size={36} group={t.group} />
+                <Avatar name={tg.name} jid={tg.jid} size={36} group={tg.group} />
                 <span className="wz-forward__text">
-                  <span className="wz-forward__name">{t.name}</span>
-                  {t.sub && <span className="wz-forward__sub">{t.sub}</span>}
+                  <span className="wz-forward__name">{tg.name}</span>
+                  {tg.sub && <span className="wz-forward__sub">{tg.sub}</span>}
                 </span>
               </button>
             </li>
@@ -141,9 +144,11 @@ function Picker({ pks, onDone }: { pks: string[]; onDone: () => void }) {
         })}
       </ul>
       <footer className="wz-forward__footer">
-        <span className="wz-forward__names">{names.join(', ') || `Up to ${MAX} chats`}</span>
+        <span className="wz-forward__names">
+          {names.join(', ') || t('Up to {0} chats', { 0: MAX })}
+        </span>
         <Button variant="primary" disabled={!picked.length || busy} onClick={() => void send()}>
-          Forward
+          {t('Forward')}
         </Button>
       </footer>
     </div>

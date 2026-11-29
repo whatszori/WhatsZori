@@ -8,6 +8,7 @@ import { SECTIONS, SectionBody } from './sections/registry';
 import './SettingsView.css';
 import './SettingsPanel.css';
 
+import { t } from '../../i18n';
 // Settings inside the sidebar (rail layout): a list of sections, then one section with a back
 // arrow. Esc goes back a level.
 export function SettingsPanel() {
@@ -33,7 +34,7 @@ export function SettingsPanel() {
       <div className="wz-settings-panel">
         <header className="wz-settings-panel__header">
           <IconButton
-            label="Back"
+            label={t('Back')}
             hint="Esc"
             icon={<ArrowLeft size={18} />}
             onClick={() => setPage(null)}
@@ -50,13 +51,15 @@ export function SettingsPanel() {
   return (
     <div className="wz-settings-panel">
       <header className="wz-settings-panel__header">
-        <h1 className="wz-settings-panel__title wz-settings-panel__title--large">Settings</h1>
+        <h1 className="wz-settings-panel__title wz-settings-panel__title--large">
+          {t('Settings')}
+        </h1>
       </header>
       <div className="wz-settings-panel__search">
         <Input
           type="search"
-          aria-label="Search settings"
-          placeholder="Search settings"
+          aria-label={t('Search settings')}
+          placeholder={t('Search settings')}
           icon={<Search size={16} strokeWidth={1.75} />}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -95,7 +98,12 @@ export function SettingsPanel() {
             </li>
           ))}
         </ul>
-        {sections.length === 0 && <p className="wz-empty-text">Nothing matches “{query}”</p>}
+        {sections.length === 0 && (
+          <p className="wz-empty-text">
+            {t('Nothing matches “')}
+            {query}”
+          </p>
+        )}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"fmt"
+	"github.com/whatszori/WhatsZori/internal/locale"
 	"image"
 	"image/color"
 	"image/png"
@@ -52,9 +53,9 @@ func (t *tray) setup(frontend fs.FS) {
 	t.dotted = encodeIcon(base, true)
 
 	menu := application.NewMenu()
-	menu.Add("Open WhatsZori").OnClick(func(*application.Context) { t.a.focus() })
+	menu.Add(locale.T("Open WhatsZori")).OnClick(func(*application.Context) { t.a.focus() })
 	menu.AddSeparator()
-	menu.Add("Quit WhatsZori").OnClick(func(*application.Context) { t.a.quit() })
+	menu.Add(locale.T("Quit WhatsZori")).OnClick(func(*application.Context) { t.a.quit() })
 
 	t.t = t.a.wails.SystemTray.New()
 	t.t.SetIcon(t.plain)

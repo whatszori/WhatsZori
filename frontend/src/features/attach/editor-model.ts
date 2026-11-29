@@ -2,6 +2,7 @@
 // of the rotated, uncropped picture. Nothing is baked until "Done", so undo is a list of states.
 import { editorTools } from '../../plugin-core/registry';
 
+import { t } from '../../i18n';
 export type Tool = 'crop' | 'pen' | 'shape' | 'text' | 'blur';
 export type ShapeKind = 'rect' | 'ellipse' | 'arrow' | 'line';
 export type Rotation = 0 | 90 | 180 | 270;
@@ -55,9 +56,9 @@ export const COLORS = [
 ];
 
 export const ASPECTS: { label: string; value: number | null | 'original' }[] = [
-  { label: 'Free', value: null },
-  { label: 'Original', value: 'original' },
-  { label: 'Square', value: 1 },
+  { label: t('Free'), value: null },
+  { label: t('Original'), value: 'original' },
+  { label: t('Square'), value: 1 },
   { label: '4:3', value: 4 / 3 },
   { label: '3:4', value: 3 / 4 },
   { label: '16:9', value: 16 / 9 },

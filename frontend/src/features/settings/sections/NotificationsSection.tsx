@@ -7,6 +7,7 @@ import { toastError } from '../../../stores/toasts';
 import { Button, Segmented, Toggle } from '../../../ui';
 import { Group, Page } from './common';
 
+import { t } from '../../../i18n';
 type Notifications = AppSettings['notifications'];
 
 export function NotificationsSection() {
@@ -40,23 +41,27 @@ export function NotificationsSection() {
   }, []);
 
   return (
-    <Page title="Notifications" lead="Desktop notifications for new messages.">
+    <Page title={t('Notifications')} lead={t('Desktop notifications for new messages.')}>
       <Group>
         <Toggle
-          label="Show notifications"
-          description="For new messages while WhatsZori is in the background, or in a chat you don’t have open. Muted chats stay quiet."
+          label={t('Show notifications')}
+          description={t(
+            'For new messages while WhatsZori is in the background, or in a chat you don’t have open. Muted chats stay quiet.',
+          )}
           checked={n.enabled}
           onChange={(enabled) => set({ enabled })}
         />
         <Toggle
-          label="Show sender and text"
-          description="Off: the notification only says there’s a new message, so nobody looking at your screen can read it."
+          label={t('Show sender and text')}
+          description={t(
+            'Off: the notification only says there’s a new message, so nobody looking at your screen can read it.',
+          )}
           checked={n.preview}
           disabled={!n.enabled}
           onChange={(preview) => set({ preview })}
         />
         <Toggle
-          label="Sound"
+          label={t('Sound')}
           checked={n.sound}
           disabled={!n.enabled}
           onChange={(sound) => set({ sound })}
@@ -64,19 +69,20 @@ export function NotificationsSection() {
         {canStyle && (
           <div className="wz-setting-row">
             <div>
-              <div className="wz-setting-row__label">Look</div>
+              <div className="wz-setting-row__label">{t('Look')}</div>
               <p className="wz-setting-row__desc">
-                WhatsZori’s own notifications follow your theme and plugins. Windows’ notifications
-                go to the Action Center.
+                {t(
+                  'WhatsZori’s own notifications follow your theme and plugins. Windows’ notifications go to the Action Center.',
+                )}
               </p>
             </div>
             <Segmented
-              label="Notification look"
+              label={t('Notification look')}
               size="sm"
               value={style}
               options={[
                 { value: 'whatszori', label: 'WhatsZori' },
-                { value: 'system', label: 'Windows' },
+                { value: 'system', label: t('Windows') },
               ]}
               onChange={(v) => set({ style: v })}
             />
@@ -86,7 +92,7 @@ export function NotificationsSection() {
       <Group>
         <div className="wz-setting-row">
           <div>
-            <div className="wz-setting-row__label">Test</div>
+            <div className="wz-setting-row__label">{t('Test')}</div>
             <p className="wz-setting-row__desc">
               {available === false
                 ? backend.kind === 'wails'
@@ -100,15 +106,17 @@ export function NotificationsSection() {
             disabled={!available}
             onClick={() => void backend.notifications.test().catch(toastError)}
           >
-            Send test
+            {t('Send test')}
           </Button>
         </div>
       </Group>
       {backend.kind === 'wails' && (
-        <Group title="Window">
+        <Group title={t('Window')}>
           <Toggle
-            label="Keep running in the tray"
-            description="Closing the window hides it; WhatsZori keeps receiving messages and notifying. Quit from the tray icon."
+            label={t('Keep running in the tray')}
+            description={t(
+              'Closing the window hides it; WhatsZori keeps receiving messages and notifying. Quit from the tray icon.',
+            )}
             checked={settings.tray.closeToTray}
             onChange={(closeToTray) => update((s) => ({ ...s, tray: { ...s.tray, closeToTray } }))}
           />
@@ -117,15 +125,17 @@ export function NotificationsSection() {
       <p className="wz-note">
         <Info size={16} strokeWidth={1.75} aria-hidden="true" />
         <span>
-          Reply right from the notification on Windows and KDE Plasma. On GNOME, Reply opens the
-          chat ready to type. Messages that arrived while WhatsZori was offline are summed up in one
-          notification instead of one each.
+          {t(
+            'Reply right from the notification on Windows and KDE Plasma. On GNOME, Reply opens the chat ready to type. Messages that arrived while WhatsZori was offline are summed up in one notification instead of one each.',
+          )}
         </span>
       </p>
-      <Group title="WhatsZori contact">
+      <Group title={t('WhatsZori contact')}>
         <Toggle
-          label="Show the WhatsZori contact"
-          description="News from the app in your chat list: what's new, security notices, tips. You pick which in its Notification settings."
+          label={t('Show the WhatsZori contact')}
+          description={t(
+            "News from the app in your chat list: what's new, security notices, tips. You pick which in its Notification settings.",
+          )}
           checked={!newsHidden}
           onChange={(on) => updateNews(() => ({ hidden: !on }))}
         />

@@ -10,6 +10,7 @@ import {
 } from '../api';
 import { toastError } from './toasts';
 
+import { t } from '../i18n';
 export const PAGE_SIZE = 50;
 
 export interface ChatMessages {
@@ -140,7 +141,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         updateChat(jid, (c) => ({ ...c, items: mergeByPk(c.items, [m]) }));
         return true;
       } catch (err) {
-        toastError(err, 'Not sent');
+        toastError(err, t('Not sent'));
         return false;
       }
     },
@@ -151,7 +152,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         updateChat(jid, (c) => ({ ...c, items: mergeByPk(c.items, [m]) }));
         return true;
       } catch (err) {
-        toastError(err, 'Not sent');
+        toastError(err, t('Not sent'));
         return false;
       }
     },
@@ -161,7 +162,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         const m = await backend.messages.answer(pk, id);
         updateChat(jid, (c) => ({ ...c, items: mergeByPk(c.items, [m]) }));
       } catch (err) {
-        toastError(err, 'Not sent');
+        toastError(err, t('Not sent'));
       }
     },
 
@@ -170,7 +171,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         const m = await backend.messages.sendVoice(jid, recording, waveform);
         updateChat(jid, (c) => ({ ...c, items: mergeByPk(c.items, [m]) }));
       } catch (err) {
-        toastError(err, 'Voice message not sent');
+        toastError(err, t('Voice message not sent'));
       }
     },
 
@@ -181,7 +182,7 @@ export const useMessages = create<MessagesState>((set, get) => {
     async edit(jid, pk, text) {
       const prev = get().byChat[jid]?.items.find((m) => m.pk === pk);
       if (!prev || prev.text === text) return;
-      await backend.messages.edit(pk, text).catch((err) => toastError(err, 'Not edited'));
+      await backend.messages.edit(pk, text).catch((err) => toastError(err, t('Not edited')));
     },
 
     async deleteLocal(jid, pks) {
@@ -189,7 +190,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         await backend.messages.deleteLocal(jid, pks);
         get().remove(jid, pks);
       } catch (err) {
-        toastError(err, 'Not deleted');
+        toastError(err, t('Not deleted'));
       }
     },
 
@@ -199,7 +200,7 @@ export const useMessages = create<MessagesState>((set, get) => {
     },
 
     async revoke(_jid, pk) {
-      await backend.messages.revoke(pk).catch((err) => toastError(err, 'Not deleted'));
+      await backend.messages.revoke(pk).catch((err) => toastError(err, t('Not deleted')));
     },
 
     async react(jid, pk, emoji) {
@@ -207,7 +208,7 @@ export const useMessages = create<MessagesState>((set, get) => {
         const reactions = await backend.messages.react(pk, emoji);
         get().setReactions(jid, pk, reactions);
       } catch (err) {
-        toastError(err, 'Reaction not sent');
+        toastError(err, t('Reaction not sent'));
       }
     },
   };

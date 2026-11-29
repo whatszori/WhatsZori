@@ -17,6 +17,7 @@ import {
 import { useSettings } from '../../stores/settings';
 import './Accounts.css';
 
+import { t } from '../../i18n';
 // Several numbers in one app: a switcher (the sidebar), and their list in Settings → Accounts.
 
 function subtitle(a: Account): string {
@@ -53,7 +54,7 @@ export function AccountSwitcher({ rail = false }: { rail?: boolean }) {
         open={!!menu}
         anchor={menu}
         onClose={() => setMenu(null)}
-        label="Accounts"
+        label={t('Accounts')}
         placement={rail ? 'top-start' : 'bottom-end'}
         items={[
           ...list.map((a) => ({
@@ -67,13 +68,13 @@ export function AccountSwitcher({ rail = false }: { rail?: boolean }) {
           { kind: 'separator' as const, id: 's1' },
           {
             id: 'add',
-            label: 'Add an account…',
+            label: t('Add an account…'),
             icon: <Plus size={16} />,
             onSelect: () => void useAccounts.getState().add(),
           },
           {
             id: 'manage',
-            label: 'Manage accounts',
+            label: t('Manage accounts'),
             icon: <Settings2 size={16} />,
             onSelect: () => useUI.getState().openSettings('accounts'),
           },
@@ -93,8 +94,9 @@ export function AccountsSection() {
   return (
     <div className="wz-accounts">
       <p className="wz-accounts__lead">
-        Every account stays connected and notifies you; the window shows one at a time. Each keeps
-        its own chats and media on this computer. Themes, plugins and settings are shared.
+        {t(
+          'Every account stays connected and notifies you; the window shows one at a time. Each keeps its own chats and media on this computer. Themes, plugins and settings are shared.',
+        )}
       </p>
       <ul className="wz-accounts__list">
         {list.map((a) => (
@@ -110,13 +112,17 @@ export function AccountsSection() {
             {a.unread > 0 && !a.active && <span className="wz-accounts__unread">{a.unread}</span>}
             {!a.active && (
               <Button size="sm" onClick={() => void useAccounts.getState().switchTo(a.id)}>
-                Switch
+                {t('Switch')}
               </Button>
             )}
-            <IconButton label="Rename" icon={<Pencil size={16} />} onClick={() => setRenaming(a)} />
+            <IconButton
+              label={t('Rename')}
+              icon={<Pencil size={16} />}
+              onClick={() => setRenaming(a)}
+            />
             {a.id !== 'main' && (
               <IconButton
-                label="Remove from WhatsZori"
+                label={t('Remove from WhatsZori')}
                 icon={<Trash2 size={16} />}
                 onClick={() => setRemoving(a)}
               />
@@ -125,12 +131,14 @@ export function AccountsSection() {
         ))}
       </ul>
       <Button icon={<Plus size={16} />} onClick={() => void useAccounts.getState().add()}>
-        Add an account
+        {t('Add an account')}
       </Button>
       {list.length > 1 && (
         <Toggle
-          label="All numbers in one list"
-          description="Adds an “All numbers” tab above the chat list: every account’s chats together, each marked with its account. Another account’s chat opens right there to read and answer; switch for photos and the rest."
+          label={t('All numbers in one list')}
+          description={t(
+            'Adds an “All numbers” tab above the chat list: every account’s chats together, each marked with its account. Another account’s chat opens right there to read and answer; switch for photos and the rest.',
+          )}
           checked={unified}
           onChange={(on) =>
             useSettings
@@ -152,12 +160,12 @@ export function AccountsSection() {
       {removing && (
         <Dialog
           open
-          title={`Remove ${accountTitle(removing)}?`}
+          title={t('Remove {0}?', { 0: accountTitle(removing) })}
           onClose={() => setRemoving(null)}
           footer={
             <>
               <Button variant="ghost" onClick={() => setRemoving(null)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button
                 variant="danger"
@@ -173,14 +181,15 @@ export function AccountsSection() {
                   }
                 }}
               >
-                Remove
+                {t('Remove')}
               </Button>
             </>
           }
         >
           <p className="wz-accounts__lead">
-            This computer is unlinked from that number, and its chats, kept deleted messages and
-            media are deleted from WhatsZori. The phone keeps everything it has.
+            {t(
+              'This computer is unlinked from that number, and its chats, kept deleted messages and media are deleted from WhatsZori. The phone keeps everything it has.',
+            )}
           </p>
         </Dialog>
       )}
@@ -209,16 +218,16 @@ function RenameDialog({
   return (
     <Dialog
       open
-      title="Name this account"
+      title={t('Name this account')}
       onClose={onClose}
       width={380}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" onClick={() => void save()}>
-            Save
+            {t('Save')}
           </Button>
         </>
       }
@@ -232,7 +241,9 @@ function RenameDialog({
         onKeyDown={(e) => e.key === 'Enter' && void save()}
       />
       <p className="wz-accounts__lead" style={{ marginTop: 10 }}>
-        Only in WhatsZori: notifications from this account end with it. Empty: its name or number.
+        {t(
+          'Only in WhatsZori: notifications from this account end with it. Empty: its name or number.',
+        )}
       </p>
     </Dialog>
   );
@@ -245,7 +256,7 @@ export function AuthAccounts() {
   if (others.length === 0) return null;
   return (
     <div className="wz-auth-accounts">
-      <span>Linking another number. Back to:</span>
+      <span>{t('Linking another number. Back to:')}</span>
       {others.map((a) => (
         <button key={a.id} type="button" onClick={() => void useAccounts.getState().switchTo(a.id)}>
           {accountTitle(a)}

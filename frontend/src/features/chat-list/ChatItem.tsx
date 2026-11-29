@@ -9,6 +9,7 @@ import { toPluginChat } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
 import { useUI } from '../../stores/ui';
 
+import { t } from '../../i18n';
 interface ChatItemProps {
   chat: Chat;
   index: number;
@@ -101,7 +102,7 @@ export const ChatItem = memo(function ChatItem({
               className="wz-chat-item__muted"
               size={13}
               strokeWidth={1.75}
-              aria-label="Muted"
+              aria-label={t('Muted')}
             />
           )}
           {last && <span className="wz-chat-item__time">{formatChatTime(chat.lastActivity)}</span>}
@@ -119,7 +120,7 @@ export const ChatItem = memo(function ChatItem({
                   className="wz-chat-item__deleted"
                   size={13}
                   strokeWidth={1.75}
-                  aria-label="Deleted"
+                  aria-label={t('Deleted')}
                 />
               )}
               {prefix && <span className="wz-chat-item__sender">{prefix}: </span>}
@@ -130,7 +131,12 @@ export const ChatItem = memo(function ChatItem({
             <Badge count={chat.unread} muted={chat.muted} />
           ) : (
             chat.pinned && (
-              <Pin className="wz-chat-item__pin" size={13} strokeWidth={1.75} aria-label="Pinned" />
+              <Pin
+                className="wz-chat-item__pin"
+                size={13}
+                strokeWidth={1.75}
+                aria-label={t('Pinned')}
+              />
             )
           )}
         </span>

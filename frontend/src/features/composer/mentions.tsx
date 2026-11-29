@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'r
 import { backend, type Chat, type GroupMember, type JID } from '../../api';
 import { Avatar } from '../../ui';
 
+import { t } from '../../i18n';
 // "@" in a group's message box: a list of members to mention. The box shows "@Name"; on send
 // the composer swaps each one for "@<number>" and passes the JIDs along, which is how WhatsApp
 // marks mentions.
@@ -105,7 +106,7 @@ export function useMentionPicker(chat: Chat, onPick: (p: MentionPick) => void) {
   };
 
   const view = open ? (
-    <div className="wz-mentions" role="listbox" aria-label="Mention someone">
+    <div className="wz-mentions" role="listbox" aria-label={t('Mention someone')}>
       {list.map((m, i) => (
         <button
           key={m.jid}

@@ -6,6 +6,7 @@ import { toastError } from '../../stores/toasts';
 import { Avatar, Button, Dialog, Input, Spinner } from '../../ui';
 import './CommunityChannel.css';
 
+import { t } from '../../i18n';
 // The communities view's headings and the channels view's "follow" row, with their dialogs.
 
 export function CommunityHeading({ chat }: { chat: Chat }) {
@@ -15,7 +16,7 @@ export function CommunityHeading({ chat }: { chat: Chat }) {
       <Avatar name={chat.name} jid={chat.jid} size={28} group />
       <span className="wz-community__name">{chat.name}</span>
       <button type="button" className="wz-community__all" onClick={() => setOpen(true)}>
-        All groups
+        {t('All groups')}
       </button>
       {open && <CommunityGroupsDialog community={chat} onClose={() => setOpen(false)} />}
     </div>
@@ -57,9 +58,9 @@ function CommunityGroupsDialog({ community, onClose }: { community: Chat; onClos
                 </span>
                 <span className="wz-community__group-name">{g.name}</span>
                 {g.joined ? (
-                  <Check size={14} className="wz-community__joined" aria-label="Joined" />
+                  <Check size={14} className="wz-community__joined" aria-label={t('Joined')} />
                 ) : (
-                  <span className="wz-community__hint">Not joined</span>
+                  <span className="wz-community__hint">{t('Not joined')}</span>
                 )}
               </button>
             </li>
@@ -68,7 +69,7 @@ function CommunityGroupsDialog({ community, onClose }: { community: Chat; onClos
       )}
       {groups?.some((g) => !g.joined) && (
         <p className="wz-community__note">
-          To join one of the other groups, ask in the community or join it on your phone.
+          {t('To join one of the other groups, ask in the community or join it on your phone.')}
         </p>
       )}
     </Dialog>
@@ -83,7 +84,7 @@ export function FollowChannelRow() {
         <span className="wz-follow-row__icon">
           <Plus size={18} />
         </span>
-        Follow a channel by link
+        {t('Follow a channel by link')}
       </button>
       {open && <FollowChannelDialog onClose={() => setOpen(false)} />}
     </>
@@ -100,7 +101,7 @@ function FollowChannelDialog({ onClose }: { onClose: () => void }) {
       useUI.getState().openChat(chat.jid);
       onClose();
     } catch (err) {
-      toastError(err, 'Couldn’t follow');
+      toastError(err, t('Couldn’t follow'));
     } finally {
       setBusy(false);
     }
@@ -108,16 +109,16 @@ function FollowChannelDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Follow a channel"
+      title={t('Follow a channel')}
       onClose={onClose}
       width={420}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" disabled={!link.trim() || busy} onClick={() => void follow()}>
-            Follow
+            {t('Follow')}
           </Button>
         </>
       }
@@ -126,14 +127,15 @@ function FollowChannelDialog({ onClose }: { onClose: () => void }) {
         autoFocus
         icon={<Link2 size={16} />}
         placeholder="https://whatsapp.com/channel/…"
-        aria-label="Channel link"
+        aria-label={t('Channel link')}
         value={link}
         onChange={(e) => setLink(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && link.trim() && void follow()}
       />
       <p className="wz-community__note">
-        Channels share their link in their info. Following one shows its posts here; your name and
-        number aren’t shown to the channel.
+        {t(
+          'Channels share their link in their info. Following one shows its posts here; your name and number aren’t shown to the channel.',
+        )}
       </p>
     </Dialog>
   );

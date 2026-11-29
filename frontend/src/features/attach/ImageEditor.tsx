@@ -55,6 +55,7 @@ import {
   type Tool,
 } from './editor-model';
 
+import { t } from '../../i18n';
 // canvases above this get slow and some GPUs refuse them; bigger photos are scaled down
 const MAX_SIDE = 8192;
 
@@ -103,16 +104,16 @@ export function ImageEditor({ url, name, mime, onCancel, onDone }: Props) {
   useLayer(true, onCancel);
 
   return createPortal(
-    <div className="wz-editor" role="dialog" aria-modal="true" aria-label="Edit photo">
+    <div className="wz-editor" role="dialog" aria-modal="true" aria-label={t('Edit photo')}>
       {bitmap ? (
         <Editor bitmap={bitmap} name={name} mime={mime} onCancel={onCancel} onDone={onDone} />
       ) : (
         <div className="wz-editor__loading">
           {failed ? (
             <>
-              <p>This picture can’t be edited.</p>
+              <p>{t('This picture can’t be edited.')}</p>
               <button type="button" className="wz-editor__btn" onClick={onCancel}>
-                Close
+                {t('Close')}
               </button>
             </>
           ) : (
@@ -437,13 +438,13 @@ function Editor({
     <>
       <header className="wz-editor__bar">
         <button type="button" className="wz-editor__btn" onClick={onCancel} disabled={saving}>
-          <X size={18} /> Cancel
+          <X size={18} /> {t('Cancel')}
         </button>
         <div className="wz-editor__history">
-          <ToolButton label="Undo" hint="Ctrl+Z" onClick={undo} disabled={!past.length}>
+          <ToolButton label={t('Undo')} hint="Ctrl+Z" onClick={undo} disabled={!past.length}>
             <Undo2 size={18} />
           </ToolButton>
-          <ToolButton label="Redo" hint="Ctrl+Y" onClick={redo} disabled={!future.length}>
+          <ToolButton label={t('Redo')} hint="Ctrl+Y" onClick={redo} disabled={!future.length}>
             <Redo2 size={18} />
           </ToolButton>
         </div>
@@ -453,7 +454,7 @@ function Editor({
           onClick={() => void done()}
           disabled={saving}
         >
-          {saving ? <Spinner size={16} /> : <Check size={18} />} Done
+          {saving ? <Spinner size={16} /> : <Check size={18} />} {t('Done')}
         </button>
       </header>
 
@@ -512,7 +513,7 @@ function Editor({
                   push({ ...doc, crop: null });
                 }}
               >
-                Reset
+                {t('Reset')}
               </Chip>
             </>
           )}
@@ -520,22 +521,22 @@ function Editor({
             <>
               {tool === 'shape' && (
                 <>
-                  <ShapeButton kind="arrow" on={shape} set={setShape} label="Arrow">
+                  <ShapeButton kind="arrow" on={shape} set={setShape} label={t('Arrow')}>
                     <MoveUpRight size={17} />
                   </ShapeButton>
-                  <ShapeButton kind="rect" on={shape} set={setShape} label="Rectangle">
+                  <ShapeButton kind="rect" on={shape} set={setShape} label={t('Rectangle')}>
                     <Square size={16} />
                   </ShapeButton>
-                  <ShapeButton kind="ellipse" on={shape} set={setShape} label="Ellipse">
+                  <ShapeButton kind="ellipse" on={shape} set={setShape} label={t('Ellipse')}>
                     <Circle size={16} />
                   </ShapeButton>
-                  <ShapeButton kind="line" on={shape} set={setShape} label="Line">
+                  <ShapeButton kind="line" on={shape} set={setShape} label={t('Line')}>
                     <Minus size={17} />
                   </ShapeButton>
                   <span className="wz-editor__sep" />
                 </>
               )}
-              <div className="wz-editor__colors" role="radiogroup" aria-label="Colour">
+              <div className="wz-editor__colors" role="radiogroup" aria-label={t('Colour')}>
                 {COLORS.map((c) => (
                   <button
                     key={c}
@@ -550,7 +551,7 @@ function Editor({
                 ))}
               </div>
               <span className="wz-editor__sep" />
-              <div className="wz-editor__sizes" role="radiogroup" aria-label="Size">
+              <div className="wz-editor__sizes" role="radiogroup" aria-label={t('Size')}>
                 {([0, 1, 2] as Level[]).map((l) => (
                   <button
                     key={l}
@@ -569,7 +570,7 @@ function Editor({
                 <>
                   <span className="wz-editor__sep" />
                   <Chip on={textBg} onClick={() => setTextBg(!textBg)}>
-                    Background
+                    {t('Background')}
                   </Chip>
                 </>
               )}
@@ -578,14 +579,14 @@ function Editor({
           {tool === 'blur' && (
             <>
               <Chip on={blurMode === 'blur'} onClick={() => setBlurMode('blur')}>
-                Blur
+                {t('Blur')}
               </Chip>
               <Chip on={blurMode === 'pixelate'} onClick={() => setBlurMode('pixelate')}>
-                Pixelate
+                {t('Pixelate')}
               </Chip>
               <span className="wz-editor__sep" />
               <label className="wz-editor__slider">
-                <span>Strength</span>
+                <span>{t('Strength')}</span>
                 <input
                   type="range"
                   min={1}
@@ -598,24 +599,24 @@ function Editor({
           )}
         </div>
 
-        <div className="wz-editor__toolbar" role="toolbar" aria-label="Tools">
-          <ToolButton label="Draw" on={tool === 'pen'} onClick={() => switchTool('pen')}>
+        <div className="wz-editor__toolbar" role="toolbar" aria-label={t('Tools')}>
+          <ToolButton label={t('Draw')} on={tool === 'pen'} onClick={() => switchTool('pen')}>
             <Brush size={19} />
           </ToolButton>
-          <ToolButton label="Shapes" on={tool === 'shape'} onClick={() => switchTool('shape')}>
+          <ToolButton label={t('Shapes')} on={tool === 'shape'} onClick={() => switchTool('shape')}>
             <Shapes size={19} />
           </ToolButton>
-          <ToolButton label="Text" on={tool === 'text'} onClick={() => switchTool('text')}>
+          <ToolButton label={t('Text')} on={tool === 'text'} onClick={() => switchTool('text')}>
             <Type size={19} />
           </ToolButton>
-          <ToolButton label="Blur" on={tool === 'blur'} onClick={() => switchTool('blur')}>
+          <ToolButton label={t('Blur')} on={tool === 'blur'} onClick={() => switchTool('blur')}>
             <Droplets size={19} />
           </ToolButton>
-          <ToolButton label="Crop" on={tool === 'crop'} onClick={() => switchTool('crop')}>
+          <ToolButton label={t('Crop')} on={tool === 'crop'} onClick={() => switchTool('crop')}>
             <Crop size={19} />
           </ToolButton>
           <span className="wz-editor__sep" />
-          <ToolButton label="Rotate" onClick={rotate}>
+          <ToolButton label={t('Rotate')} onClick={rotate}>
             <RotateCw size={19} />
           </ToolButton>
           {tools.length > 0 && <span className="wz-editor__sep" />}
@@ -709,8 +710,8 @@ function TextInput({
       className="wz-editor__text"
       value={draft.value}
       rows={Math.max(1, draft.value.split('\n').length)}
-      placeholder="Text"
-      aria-label="Text on the picture"
+      placeholder={t('Text')}
+      aria-label={t('Text on the picture')}
       spellCheck={false}
       onPointerDown={(e) => e.stopPropagation()}
       onChange={(e) => onChange(e.target.value)}

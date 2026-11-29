@@ -21,6 +21,7 @@ import { useUI } from '../../stores/ui';
 import { StatusTicks } from './StatusTicks';
 import { toPluginMessage } from './plugin-adapters';
 
+import { t } from '../../i18n';
 export interface BubbleHandlers {
   onMenu(m: Message, anchor: PopoverAnchor): void;
   onReact(m: Message, emoji: string): void;
@@ -235,7 +236,10 @@ function Meta({
             type="button"
             className="wz-bubble__edited"
             onClick={onHistory}
-            aria-label={`Edited, show ${m.editCount ?? 1} earlier version${(m.editCount ?? 1) === 1 ? '' : 's'}`}
+            aria-label={t('Edited, show {0} earlier version{1}', {
+              0: m.editCount ?? 1,
+              1: (m.editCount ?? 1) === 1 ? '' : 's',
+            })}
           >
             edited
           </button>
@@ -245,13 +249,18 @@ function Meta({
       {m.disappearing && (
         <span
           className="wz-bubble__timer"
-          title="Disappearing message. It’s gone from their phones after a while; WhatsZori keeps it."
+          title={t(
+            'Disappearing message. It’s gone from their phones after a while; WhatsZori keeps it.',
+          )}
         >
-          <Timer size={11} strokeWidth={2} aria-label="Disappearing message" />
+          <Timer size={11} strokeWidth={2} aria-label={t('Disappearing message')} />
         </span>
       )}
       {!!m.views && (
-        <span className="wz-bubble__views" title={`Seen by ${m.views.toLocaleString()}`}>
+        <span
+          className="wz-bubble__views"
+          title={t('Seen by {0}', { 0: m.views.toLocaleString() })}
+        >
           <Eye size={11} strokeWidth={2} aria-hidden="true" />
           {compact(m.views)}
         </span>
@@ -342,7 +351,7 @@ export const Bubble = memo(function Bubble({
               type="button"
               className="wz-bubble__sender"
               onClick={() => useUI.getState().openInfo(m.senderJid)}
-              title={`About ${m.senderName}`}
+              title={t('About {0}', { 0: m.senderName })}
             >
               {m.senderName}
             </button>
@@ -351,7 +360,7 @@ export const Bubble = memo(function Bubble({
           {m.contentUnknown ? (
             <p className="wz-bubble__unknown">
               <Ban size={14} strokeWidth={1.75} aria-hidden="true" />
-              Message was deleted before it was received
+              {t('Message was deleted before it was received')}
               <span className="wz-bubble__meta-spacer" aria-hidden="true">
                 <Meta m={m} />
               </span>
@@ -369,7 +378,10 @@ export const Bubble = memo(function Bubble({
                   type="button"
                   className="wz-quote"
                   onClick={() => onJump(m.replyTo!.pk)}
-                  aria-label={`Reply to ${m.replyTo.senderName}: ${m.replyTo.text}. Jump to message`}
+                  aria-label={t('Reply to {0}: {1}. Jump to message', {
+                    0: m.replyTo.senderName,
+                    1: m.replyTo.text,
+                  })}
                 >
                   <span className="wz-quote__name">
                     {m.replyTo.fromMe ? 'You' : m.replyTo.senderName}
@@ -430,8 +442,9 @@ export const Bubble = memo(function Bubble({
             <div className="wz-bubble__deleted">
               <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
               <span>
-                Deleted by {m.deleted.byJid === m.senderJid && m.fromMe ? 'you' : m.deleted.byName}{' '}
-                · {formatTime(m.deleted.at)}
+                {t('Deleted by')}{' '}
+                {m.deleted.byJid === m.senderJid && m.fromMe ? 'you' : m.deleted.byName} ·{' '}
+                {formatTime(m.deleted.at)}
               </span>
             </div>
           )}
@@ -440,7 +453,7 @@ export const Bubble = memo(function Bubble({
         <button
           type="button"
           className="wz-message__more"
-          aria-label="Message actions"
+          aria-label={t('Message actions')}
           aria-haspopup="menu"
           onClick={(e) => onMenu(m, e.currentTarget.getBoundingClientRect())}
         >
@@ -449,7 +462,7 @@ export const Bubble = memo(function Bubble({
       </div>
 
       {m.reactions.length > 0 && (
-        <div className="wz-reactions" role="group" aria-label="Reactions">
+        <div className="wz-reactions" role="group" aria-label={t('Reactions')}>
           {m.reactions.map((r) => (
             <button
               key={r.emoji}

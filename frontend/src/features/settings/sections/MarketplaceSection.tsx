@@ -23,6 +23,7 @@ import { accessLevel, LEVEL, RISK } from './access';
 import { Page } from './common';
 import './MarketplaceSection.css';
 
+import { t } from '../../../i18n';
 type Kind = 'plugin' | 'theme';
 
 const formatSize = (bytes: number) =>
@@ -118,28 +119,30 @@ export function MarketplaceSection() {
 
   return (
     <Page
-      title="Marketplace"
-      lead="Plugins and themes from other people, checked before they’re listed. Every file is verified when it’s downloaded, and plugins are signed. The list comes from GitHub (whatszori/marketplace) when you open this page."
+      title={t('Marketplace')}
+      lead={t(
+        'Plugins and themes from other people, checked before they’re listed. Every file is verified when it’s downloaded, and plugins are signed. The list comes from GitHub (whatszori/marketplace) when you open this page.',
+      )}
     >
       <div className="wz-market__bar">
         <Segmented
-          label="What to show"
+          label={t('What to show')}
           value={kind}
           onChange={(v) => setKind(v as Kind)}
           options={[
-            { value: 'plugin', label: 'Plugins' },
-            { value: 'theme', label: 'Themes' },
+            { value: 'plugin', label: t('Plugins') },
+            { value: 'theme', label: t('Themes') },
           ]}
         />
         <Input
           icon={<Search size={16} />}
-          placeholder="Search"
-          aria-label="Search the marketplace"
+          placeholder={t('Search')}
+          aria-label={t('Search the marketplace')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <IconButton
-          label="Load the list again"
+          label={t('Load the list again')}
           icon={loading ? <Spinner size={16} /> : <RefreshCw size={16} />}
           disabled={loading}
           onClick={() => load(true)}
@@ -154,7 +157,7 @@ export function MarketplaceSection() {
       {error ? (
         <div className="wz-market__state">
           <p>{error}</p>
-          <Button onClick={() => load(true)}>Try again</Button>
+          <Button onClick={() => load(true)}>{t('Try again')}</Button>
         </div>
       ) : !entries ? (
         <div className="wz-market__state">
@@ -181,7 +184,7 @@ export function MarketplaceSection() {
       )}
 
       <p className="wz-market__submit">
-        Made something? Send it to the marketplace with a pull request:{' '}
+        {t('Made something? Send it to the marketplace with a pull request:')}{' '}
         <a
           href="https://github.com/whatszori/marketplace"
           target="_blank"
@@ -230,16 +233,19 @@ function Chips({ e }: { e: MarketEntry }) {
       )}
       {e.item.sandbox && (
         <span className="wz-plugin-chip wz-plugin-chip--good">
-          <Box size={12} /> Sandboxed
+          <Box size={12} /> {t('Sandboxed')}
         </span>
       )}
       {e.publisher ? (
-        <span className="wz-plugin-chip wz-plugin-chip--good" title={`Signed by ${e.publisher}`}>
+        <span
+          className="wz-plugin-chip wz-plugin-chip--good"
+          title={t('Signed by {0}', { 0: e.publisher })}
+        >
           <BadgeCheck size={12} /> {e.publisher}
         </span>
       ) : e.item.key ? (
-        <span className="wz-plugin-chip" title={`Signed with key ${e.item.key}`}>
-          <KeyRound size={12} /> Signed
+        <span className="wz-plugin-chip" title={t('Signed with key {0}', { 0: e.item.key })}>
+          <KeyRound size={12} /> {t('Signed')}
         </span>
       ) : null}
     </div>
@@ -260,24 +266,24 @@ function Action({
   if (busy)
     return (
       <Button size="sm" disabled icon={<Spinner size={14} />}>
-        Installing
+        {t('Installing')}
       </Button>
     );
   if (e.update)
     return (
       <Button size="sm" variant="primary" icon={<Download size={14} />} onClick={onInstall}>
-        Update to {e.item.version}
+        {t('Update to')} {e.item.version}
       </Button>
     );
   if (e.installed)
     return (
       <Button size="sm" variant="ghost" icon={<Check size={14} />} onClick={onOpen}>
-        Installed
+        {t('Installed')}
       </Button>
     );
   return (
     <Button size="sm" variant="primary" icon={<Download size={14} />} onClick={onInstall}>
-      Install
+      {t('Install')}
     </Button>
   );
 }
@@ -300,7 +306,8 @@ function Card({
         <span className="wz-market__card-text">
           <span className="wz-market__name">{e.item.name}</span>
           <span className="wz-market__by">
-            {e.item.author || 'Unknown'} · v{e.item.version}
+            {e.item.author || 'Unknown'} {t('· v')}
+            {e.item.version}
           </span>
           <span className="wz-market__desc">{e.item.description}</span>
         </span>
@@ -346,7 +353,7 @@ function Details({
         <div className="wz-market__dfoot">
           {e.installed && !busy ? (
             <Button variant="ghost" onClick={onUninstall}>
-              Uninstall
+              {t('Uninstall')}
             </Button>
           ) : (
             <span />
@@ -359,7 +366,7 @@ function Details({
                   useUI.getState().openSettings('plugins');
                 }}
               >
-                Open in Plugins
+                {t('Open in Plugins')}
               </Button>
             )}
             {e.installed && it.kind === 'theme' && (
@@ -369,7 +376,7 @@ function Details({
                   useUI.getState().openSettings('themes');
                 }}
               >
-                Open in Themes
+                {t('Open in Themes')}
               </Button>
             )}
             {(!e.installed || e.update) && (
@@ -384,7 +391,8 @@ function Details({
           <ItemIcon e={e} size={56} />
           <div>
             <p className="wz-market__by">
-              {it.author || 'Unknown'} · v{it.version}
+              {it.author || 'Unknown'} {t('· v')}
+              {it.version}
               {e.installed && e.installed !== it.version && ` (installed ${e.installed})`}
               {size > 0 && ` · ${formatSize(size)}`}
             </p>
@@ -403,7 +411,7 @@ function Details({
           <section className="wz-market__perms">
             <h3>{LEVEL[level].title}</h3>
             {perms.length === 0 && it.network.length === 0 ? (
-              <p>It doesn’t ask for anything beyond adding buttons and panels.</p>
+              <p>{t('It doesn’t ask for anything beyond adding buttons and panels.')}</p>
             ) : (
               <ul className="wz-approve__list">
                 {perms.map((x) => (
@@ -424,13 +432,15 @@ function Details({
                 ))}
               </ul>
             )}
-            <p className="wz-market__note">You’ll be asked to allow this when you turn it on.</p>
+            <p className="wz-market__note">
+              {t('You’ll be asked to allow this when you turn it on.')}
+            </p>
           </section>
         )}
         <dl className="wz-market__facts">
           {it.key && (
             <>
-              <dt>Signing key</dt>
+              <dt>{t('Signing key')}</dt>
               <dd>
                 <code>{it.key}</code>
                 {e.publisher && ` (${e.publisher})`}
@@ -439,19 +449,21 @@ function Details({
           )}
           {it.minAppVersion && (
             <>
-              <dt>Needs</dt>
-              <dd>WhatsZori {it.minAppVersion} or newer</dd>
+              <dt>{t('Needs')}</dt>
+              <dd>
+                WhatsZori {it.minAppVersion} {t('or newer')}
+              </dd>
             </>
           )}
           {it.updated && (
             <>
-              <dt>Updated</dt>
+              <dt>{t('Updated')}</dt>
               <dd>{new Date(it.updated).toLocaleDateString()}</dd>
             </>
           )}
           {it.tags.length > 0 && (
             <>
-              <dt>Tags</dt>
+              <dt>{t('Tags')}</dt>
               <dd>{it.tags.join(', ')}</dd>
             </>
           )}
@@ -460,12 +472,12 @@ function Details({
           <div className="wz-market__links">
             {it.repo && (
               <a href={it.repo} target="_blank" rel="noreferrer noopener">
-                <ExternalLink size={14} /> Source code
+                <ExternalLink size={14} /> {t('Source code')}
               </a>
             )}
             {it.homepage && (
               <a href={it.homepage} target="_blank" rel="noreferrer noopener">
-                <ExternalLink size={14} /> Homepage
+                <ExternalLink size={14} /> {t('Homepage')}
               </a>
             )}
           </div>

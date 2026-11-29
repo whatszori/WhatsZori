@@ -6,6 +6,7 @@ import { useAccounts } from '../../stores/accounts';
 import { Menu, type PopoverAnchor } from '../../ui';
 import './SectionTabs.css';
 
+import { t } from '../../i18n';
 // Chats / Channels / Communities above the chat list. Channels and communities only show when
 // there are some, and either can be hidden (right-click, or Settings → Appearance).
 
@@ -75,7 +76,7 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
   };
 
   return (
-    <div className="wz-sections" role="tablist" aria-label="Sections">
+    <div className="wz-sections" role="tablist" aria-label={t('Sections')}>
       {tabs.map((t) => {
         const badge =
           t === 'channels' ? unreadChannels : t === 'communities' ? unreadCommunities : 0;
@@ -105,7 +106,7 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
             ? [
                 {
                   id: 'hide',
-                  label: `Hide the ${LABELS[menu.tab]} tab`,
+                  label: t('Hide the {0} tab', { 0: LABELS[menu.tab] }),
                   icon: <EyeOff size={16} />,
                   onSelect: () => setTabHidden(menu.tab, true),
                 },
@@ -113,7 +114,9 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
             : []
         }
         header={
-          <p className="wz-sections__hint">You can show it again in Settings → Appearance.</p>
+          <p className="wz-sections__hint">
+            {t('You can show it again in Settings → Appearance.')}
+          </p>
         }
       />
     </div>

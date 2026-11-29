@@ -1,4 +1,4 @@
-// The emoji set, loaded on first use so it stays out of the main bundle.
+import { t } from '../../i18n'; // The emoji set, loaded on first use so it stays out of the main bundle.
 
 export interface EmojiItem {
   emoji: string;
@@ -20,15 +20,15 @@ export interface EmojiGroup {
 const MAX_VERSION = 15;
 
 const GROUPS: Record<number, { key: string; label: string; icon: string }> = {
-  0: { key: 'smileys', label: 'Smileys & emotion', icon: '😀' },
-  1: { key: 'people', label: 'People & body', icon: '👋' },
-  3: { key: 'nature', label: 'Animals & nature', icon: '🐻' },
-  4: { key: 'food', label: 'Food & drink', icon: '🍔' },
-  5: { key: 'travel', label: 'Travel & places', icon: '✈️' },
-  6: { key: 'activities', label: 'Activities', icon: '⚽' },
-  7: { key: 'objects', label: 'Objects', icon: '💡' },
-  8: { key: 'symbols', label: 'Symbols', icon: '❤️' },
-  9: { key: 'flags', label: 'Flags', icon: '🏳️' },
+  0: { key: 'smileys', label: t('Smileys & emotion'), icon: '😀' },
+  1: { key: 'people', label: t('People & body'), icon: '👋' },
+  3: { key: 'nature', label: t('Animals & nature'), icon: '🐻' },
+  4: { key: 'food', label: t('Food & drink'), icon: '🍔' },
+  5: { key: 'travel', label: t('Travel & places'), icon: '✈️' },
+  6: { key: 'activities', label: t('Activities'), icon: '⚽' },
+  7: { key: 'objects', label: t('Objects'), icon: '💡' },
+  8: { key: 'symbols', label: t('Symbols'), icon: '❤️' },
+  9: { key: 'flags', label: t('Flags'), icon: '🏳️' },
 };
 
 interface Raw {

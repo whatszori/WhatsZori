@@ -3,6 +3,7 @@ import type { Chat, QuickReply } from '../../api';
 import { useSettings } from '../../stores/settings';
 import { fold } from '../../lib/search';
 
+import { t } from '../../i18n';
 // "/" in the message box: saved replies, like WhatsApp Business. "/price" + Enter puts the saved
 // text in place of what was typed; {name} becomes the chat's first name. Nothing is sent by
 // itself: the text lands in the box and the user sends it.
@@ -13,7 +14,9 @@ const NONE: QuickReply[] = [];
 // what {name} turns into: the first word of a person's name, or the group's name
 export function fillReply(text: string, chat: Pick<Chat, 'name' | 'isGroup'>): string {
   const name = chat.isGroup ? chat.name : (chat.name.split(/\s+/)[0] ?? '');
-  return text.replace(/\{name\}/gi, () => (/^[+\d\s()-]+$/.test(name) ? '' : name)).replace(/ {2,}/g, ' ');
+  return text
+    .replace(/\{name\}/gi, () => (/^[+\d\s()-]+$/.test(name) ? '' : name))
+    .replace(/ {2,}/g, ' ');
 }
 
 export function matchReplies(list: QuickReply[], query: string): QuickReply[] {
@@ -35,7 +38,10 @@ export function matchReplies(list: QuickReply[], query: string): QuickReply[] {
     .map((x) => x.r);
 }
 
-export function useQuickReplies(chat: Chat, onPick: (text: string, start: number, end: number) => void) {
+export function useQuickReplies(
+  chat: Chat,
+  onPick: (text: string, start: number, end: number) => void,
+) {
   const replies = useSettings((s) => s.settings.quickReplies ?? NONE);
   const [at, setAt] = useState<{ start: number; end: number; query: string } | null>(null);
   const [active, setActive] = useState(0);
@@ -92,7 +98,7 @@ export function useQuickReplies(chat: Chat, onPick: (text: string, start: number
   };
 
   const view = open ? (
-    <div className="wz-mentions wz-quick" role="listbox" aria-label="Quick replies">
+    <div className="wz-mentions wz-quick" role="listbox" aria-label={t('Quick replies')}>
       {list.map((r, i) => (
         <button
           key={r.shortcut + i}

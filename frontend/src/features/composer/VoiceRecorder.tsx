@@ -3,6 +3,7 @@ import { SendHorizontal, Trash2 } from 'lucide-react';
 import { formatDuration } from '../../lib/format';
 import { IconButton } from '../../ui';
 
+import { t } from '../../i18n';
 const MAX_SECONDS = 15 * 60;
 const SAMPLE_MS = 80;
 const LIVE_BARS = 48;
@@ -149,9 +150,9 @@ export function VoiceRecorder({
 
   const peak = Math.max(...live, 0.02);
   return (
-    <div className="wz-recorder" role="group" aria-label="Recording a voice message">
+    <div className="wz-recorder" role="group" aria-label={t('Recording a voice message')}>
       <IconButton
-        label="Cancel"
+        label={t('Cancel')}
         hint="Esc"
         tooltipPlacement="top"
         icon={<Trash2 size={18} />}
@@ -174,7 +175,7 @@ export function VoiceRecorder({
         })}
       </span>
       <IconButton
-        label="Send voice message"
+        label={t('Send voice message')}
         hint="Enter"
         tooltipPlacement="top"
         className="wz-composer__send wz-composer__send--ready"

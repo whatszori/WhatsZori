@@ -4,6 +4,7 @@ package notify
 
 import (
 	"fmt"
+	"github.com/whatszori/WhatsZori/internal/locale"
 	"strings"
 	"sync"
 	"time"
@@ -280,9 +281,9 @@ func (c *Center) messageToast(b *batch) Toast {
 	if !s.Preview {
 		// nothing about who or what: someone looking at the screen learns only that something came
 		t.Title = "WhatsZori"
-		t.Body = "New message"
+		t.Body = locale.T("New message")
 		if b.count > 1 {
-			t.Body = fmt.Sprintf("%d new messages", b.count)
+			t.Body = fmt.Sprintf(locale.T("%d new messages"), b.count)
 		}
 		return t
 	}
@@ -291,7 +292,7 @@ func (c *Center) messageToast(b *batch) Toast {
 	c.mu.Unlock()
 	t.Title = b.chat.Name
 	if n > 1 {
-		t.Title = fmt.Sprintf("%s (%d new)", b.chat.Name, n)
+		t.Title = fmt.Sprintf(locale.T("%s (%d new)"), b.chat.Name, n)
 	}
 	body := Preview(b.last)
 	if b.chat.IsGroup {

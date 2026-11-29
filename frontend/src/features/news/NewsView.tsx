@@ -17,23 +17,25 @@ import '../conversation/Bubble.css';
 import '../conversation/Conversation.css';
 import './News.css';
 
+import { t } from '../../i18n';
 // The WhatsZori contact: the project's messages, read-only, with what to get under the
 // "Notification settings" button.
 
 const noop = () => {};
 
 const KINDS: { kind: NewsKind; label: string; description: string }[] = [
-  { kind: 'changelog', label: 'What’s new', description: 'The changes in each new version.' },
+  { kind: 'changelog', label: t('What’s new'), description: t('The changes in each new version.') },
   {
     kind: 'security',
-    label: 'Security notices',
-    description:
+    label: t('Security notices'),
+    description: t(
       'When something in WhatsZori (or a client like it) turns out to be unsafe, and what to do. Recommended.',
+    ),
   },
   {
     kind: 'tips',
-    label: 'Tips and news',
-    description: 'Features you may have missed, plugins, the project.',
+    label: t('Tips and news'),
+    description: t('Features you may have missed, plugins, the project.'),
   },
 ];
 
@@ -47,7 +49,7 @@ export function NewsSettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Notification settings"
+      title={t('Notification settings')}
       onClose={onClose}
       width={440}
       footer={
@@ -60,15 +62,15 @@ export function NewsSettingsDialog({ onClose }: { onClose: () => void }) {
               onClose();
             }}
           >
-            Hide this contact
+            {t('Hide this contact')}
           </Button>
           <Button variant="primary" onClick={onClose}>
-            Done
+            {t('Done')}
           </Button>
         </>
       }
     >
-      <p className="wz-news__lead">What WhatsZori sends you here:</p>
+      <p className="wz-news__lead">{t('What WhatsZori sends you here:')}</p>
       <div className="wz-news__kinds">
         {KINDS.map((k) => (
           <Toggle
@@ -81,8 +83,9 @@ export function NewsSettingsDialog({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <p className="wz-news__note">
-        Messages come from whatszori.obzori.dev. A hidden contact can be brought back in Settings →
-        Notifications.
+        {t(
+          'Messages come from whatszori.obzori.dev. A hidden contact can be brought back in Settings → Notifications.',
+        )}
       </p>
     </Dialog>
   );
@@ -147,13 +150,13 @@ export function NewsView() {
               />
             </span>
             <span className="wz-conv-header__status">
-              News from the app · only WhatsZori writes here
+              {t('News from the app · only WhatsZori writes here')}
             </span>
           </span>
         </div>
       </header>
       <div ref={listRef} className="wz-news__list">
-        {loaded && messages.length === 0 && <p className="wz-news__empty">No news yet</p>}
+        {loaded && messages.length === 0 && <p className="wz-news__empty">{t('No news yet')}</p>}
         {messages.map((m, i) => (
           <Bubble
             key={m.pk}
@@ -171,7 +174,7 @@ export function NewsView() {
       </div>
       <div className="wz-news__bottom">
         <Button variant="primary" icon={<BellRing size={16} />} onClick={() => setSettings(true)}>
-          Notification settings
+          {t('Notification settings')}
         </Button>
       </div>
       {settings && <NewsSettingsDialog onClose={() => setSettings(false)} />}

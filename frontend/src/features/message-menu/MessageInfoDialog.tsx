@@ -6,6 +6,7 @@ import { useChats } from '../../stores/chats';
 import { Avatar, Dialog, Spinner } from '../../ui';
 import './MessageInfoDialog.css';
 
+import { t } from '../../i18n';
 const STATUS: Record<string, string> = {
   pending: 'Sending',
   sent: 'Sent',
@@ -24,7 +25,7 @@ export function MessageInfoDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={!!m} title="Message info" onClose={onClose} width={420}>
+    <Dialog open={!!m} title={t('Message info')} onClose={onClose} width={420}>
       {m && <Body m={m} />}
     </Dialog>
   );
@@ -86,31 +87,31 @@ function Body({ m }: { m: Message }) {
               <Spinner size={16} />
             </div>
           )}
-          {failed && <p className="wz-minfo__empty">Couldn’t load who got it.</p>}
+          {failed && <p className="wz-minfo__empty">{t('Couldn’t load who got it.')}</p>}
           {receipts &&
             (isGroup ? (
               <>
                 <Group
-                  title="Read by"
+                  title={t('Read by')}
                   icon={<CheckCheck size={16} />}
                   tone="read"
                   people={read}
                   when="read"
                 />
                 <Group
-                  title="Delivered to"
+                  title={t('Delivered to')}
                   icon={<CheckCheck size={16} />}
                   people={delivered}
                   when="delivered"
                 />
                 <Group
-                  title="Not delivered yet"
+                  title={t('Not delivered yet')}
                   icon={<Clock size={16} />}
                   people={waiting}
                   when="none"
                 />
                 {people.length === 0 && (
-                  <p className="wz-minfo__empty">No members known for this group yet.</p>
+                  <p className="wz-minfo__empty">{t('No members known for this group yet.')}</p>
                 )}
               </>
             ) : (

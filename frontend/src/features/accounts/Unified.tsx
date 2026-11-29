@@ -10,6 +10,7 @@ import { fold } from '../../lib/search';
 import { Avatar, Button, IconButton } from '../../ui';
 import './Unified.css';
 
+import { t } from '../../i18n';
 // "All numbers": every account's chats in one list, newest first, each with its account's tag.
 // The shown account's chats open as usual; another account's open in a light view here (text,
 // answer, mark read) without switching, with a button to switch for everything else.
@@ -116,8 +117,8 @@ export function UnifiedList({ query }: { query: string }) {
   }, [own, feed, current, query]);
 
   return (
-    <ul className="wz-unified" aria-label="Chats of every account">
-      {rows.length === 0 && <li className="wz-unified__empty">No chats</li>}
+    <ul className="wz-unified" aria-label={t('Chats of every account')}>
+      {rows.length === 0 && <li className="wz-unified__empty">{t('No chats')}</li>}
       {rows.map((r) => {
         const selected = r.mine
           ? activeChat === r.chat.jid
@@ -130,14 +131,12 @@ export function UnifiedList({ query }: { query: string }) {
               onClick={() =>
                 r.mine
                   ? useUI.getState().openChat(r.chat.jid)
-                  : useUI
-                      .getState()
-                      .openForeign({
-                        account: r.account,
-                        accountLabel: r.label,
-                        jid: r.chat.jid,
-                        name: r.chat.name,
-                      })
+                  : useUI.getState().openForeign({
+                      account: r.account,
+                      accountLabel: r.label,
+                      jid: r.chat.jid,
+                      name: r.chat.name,
+                    })
               }
             >
               <Avatar name={r.chat.name} jid={r.mine ? r.chat.jid : undefined} size={42} />
@@ -200,15 +199,15 @@ export function ForeignChatView({ chat }: { chat: ForeignChat }) {
   useLayoutEffect(() => end.current?.scrollIntoView({ block: 'end' }), [messages]);
 
   const send = async () => {
-    const t = text.trim();
-    if (!t || sending) return;
+    const body = text.trim();
+    if (!body || sending) return;
     setSending(true);
     try {
-      const m = await backend.accounts.sendText(chat.account, chat.jid, t);
+      const m = await backend.accounts.sendText(chat.account, chat.jid, body);
       setMessages((cur) => [...(cur ?? []), m]);
       setText('');
     } catch (e) {
-      toastError(e, 'Not sent');
+      toastError(e, t('Not sent'));
     } finally {
       setSending(false);
     }
@@ -234,7 +233,7 @@ export function ForeignChatView({ chat }: { chat: ForeignChat }) {
           </span>
         </span>
         <Button size="sm" variant="ghost" icon={<ArrowLeftRight size={14} />} onClick={openThere}>
-          Open in its account
+          {t('Open in its account')}
         </Button>
       </header>
       <div className="wz-foreign__list">
@@ -259,8 +258,8 @@ export function ForeignChatView({ chat }: { chat: ForeignChat }) {
         <textarea
           rows={1}
           value={text}
-          placeholder={`Reply as ${chat.accountLabel || 'this account'}`}
-          aria-label="Message"
+          placeholder={t('Reply as {0}', { 0: chat.accountLabel || 'this account' })}
+          aria-label={t('Message')}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -270,14 +269,14 @@ export function ForeignChatView({ chat }: { chat: ForeignChat }) {
           }}
         />
         <IconButton
-          label="Send"
+          label={t('Send')}
           type="submit"
           icon={<SendHorizontal size={18} />}
           disabled={!text.trim() || sending}
         />
       </form>
       <p className="wz-foreign__note">
-        Photos, reactions and the rest are in the full chat: “Open in its account”.
+        {t('Photos, reactions and the rest are in the full chat: “Open in its account”.')}
       </p>
     </div>
   );

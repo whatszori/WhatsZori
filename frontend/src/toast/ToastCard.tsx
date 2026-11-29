@@ -7,6 +7,7 @@ import { PluginSlot, useSlotEntries } from '../plugin-core/slots';
 import type { NotificationControls, PluginNotification } from '../plugin-core/types';
 import { Avatar, Logo } from '../ui';
 
+import { t } from '../i18n';
 export function toPluginNotification(t: InAppToast): PluginNotification {
   return {
     id: t.id,
@@ -105,7 +106,7 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
       <button
         type="button"
         className="wz-ntf__close"
-        aria-label="Dismiss"
+        aria-label={t('Dismiss')}
         onClick={controls.dismiss}
       >
         <X size={14} />
@@ -121,8 +122,8 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
             <input
               ref={input}
               className="wz-ntf__input"
-              placeholder="Reply…"
-              aria-label="Reply"
+              placeholder={t('Reply…')}
+              aria-label={t('Reply')}
               value={text}
               maxLength={4096}
               onChange={(e) => setText(e.target.value)}
@@ -131,7 +132,7 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
             <button
               type="button"
               className="wz-ntf__send"
-              aria-label="Send"
+              aria-label={t('Send')}
               disabled={!text.trim()}
               onClick={send}
             >
@@ -141,10 +142,10 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
         ) : (
           <div className="wz-ntf__actions">
             <button type="button" className="wz-ntf__action" onClick={controls.markRead}>
-              Mark as read
+              {t('Mark as read')}
             </button>
             <button type="button" className="wz-ntf__action" onClick={startReply}>
-              Reply
+              {t('Reply')}
             </button>
           </div>
         ))}

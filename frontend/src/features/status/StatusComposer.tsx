@@ -4,6 +4,7 @@ import { backend, type Attachment } from '../../api';
 import { toastError, toastInfo } from '../../stores/toasts';
 import { Button, Dialog, Segmented } from '../../ui';
 
+import { t } from '../../i18n';
 // "Add status": text on a coloured background, or a photo with a caption. It goes to whoever the
 // status privacy setting on the phone allows, like a status posted there.
 
@@ -21,11 +22,11 @@ export const STATUS_COLORS = [
 
 // the fonts WhatsApp has for text statuses (ExtendedTextMessage.Font), as close as CSS gets
 export const STATUS_FONTS = [
-  { label: 'Sans', css: 'system-ui, sans-serif' },
-  { label: 'Serif', css: 'Georgia, "Times New Roman", serif' },
-  { label: 'Mono', css: 'ui-monospace, Consolas, monospace' },
-  { label: 'Script', css: '"Segoe Script", "Brush Script MT", cursive' },
-  { label: 'Bold', css: 'Impact, "Arial Black", sans-serif' },
+  { label: t('Sans'), css: 'system-ui, sans-serif' },
+  { label: t('Serif'), css: 'Georgia, "Times New Roman", serif' },
+  { label: t('Mono'), css: 'ui-monospace, Consolas, monospace' },
+  { label: t('Script'), css: '"Segoe Script", "Brush Script MT", cursive' },
+  { label: t('Bold'), css: 'Impact, "Arial Black", sans-serif' },
 ];
 
 const MAX = 700;
@@ -63,7 +64,7 @@ export function StatusComposer({
       if (it) {
         if (it.kind !== 'image') {
           void backend.messages.dropAttachment(it.token);
-          toastError('Pick a photo (JPEG or PNG)');
+          toastError(t('Pick a photo (JPEG or PNG)'));
           return;
         }
         setPhoto(it);
@@ -82,11 +83,11 @@ export function StatusComposer({
         await backend.status.postPhoto(photo.token, text);
         setPhoto(null);
       }
-      toastInfo('Status posted');
+      toastInfo(t('Status posted'));
       onPosted();
       onClose();
     } catch (e) {
-      toastError(e, 'Status not posted');
+      toastError(e, t('Status not posted'));
       setBusy(false);
     }
   };
@@ -96,13 +97,13 @@ export function StatusComposer({
   return (
     <Dialog
       open
-      title="New status"
+      title={t('New status')}
       onClose={busy ? () => {} : onClose}
       width={460}
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" disabled={!ok || busy} onClick={() => void post()}>
             {busy ? 'Posting…' : 'Post'}
@@ -112,12 +113,12 @@ export function StatusComposer({
     >
       <div className="wz-status-new">
         <Segmented
-          label="Kind"
+          label={t('Kind')}
           size="sm"
           value={kind}
           options={[
-            { value: 'text', label: 'Text' },
-            { value: 'photo', label: 'Photo' },
+            { value: 'text', label: t('Text') },
+            { value: 'photo', label: t('Photo') },
           ]}
           onChange={setKind}
         />
@@ -128,14 +129,14 @@ export function StatusComposer({
                 autoFocus
                 className="wz-status-new__text"
                 style={{ fontFamily: STATUS_FONTS[font]?.css }}
-                placeholder="Type a status"
-                aria-label="Status text"
+                placeholder={t('Type a status')}
+                aria-label={t('Status text')}
                 maxLength={MAX}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
             </div>
-            <div className="wz-status-new__row" role="radiogroup" aria-label="Background">
+            <div className="wz-status-new__row" role="radiogroup" aria-label={t('Background')}>
               {STATUS_COLORS.map((c) => (
                 <button
                   key={c}
@@ -151,7 +152,7 @@ export function StatusComposer({
               <button
                 type="button"
                 className="wz-status-new__font"
-                title="Font"
+                title={t('Font')}
                 aria-label={`Font: ${STATUS_FONTS[font].label}`}
                 style={{ fontFamily: STATUS_FONTS[font].css }}
                 onClick={() => setFont((f) => (f + 1) % STATUS_FONTS.length)}
@@ -169,13 +170,13 @@ export function StatusComposer({
             ) : (
               <button type="button" className="wz-status-new__pick" onClick={() => void pick()}>
                 <ImagePlus size={28} />
-                Choose a photo
+                {t('Choose a photo')}
               </button>
             )}
             <textarea
               className="wz-status-new__caption"
-              placeholder="Add a caption"
-              aria-label="Caption"
+              placeholder={t('Add a caption')}
+              aria-label={t('Caption')}
               maxLength={MAX}
               rows={2}
               value={text}
@@ -184,8 +185,9 @@ export function StatusComposer({
           </>
         )}
         <p className="wz-status-new__note">
-          Who sees it follows your status privacy on the phone. It disappears for them after 24
-          hours; WhatsZori keeps your copy.
+          {t(
+            'Who sees it follows your status privacy on the phone. It disappears for them after 24 hours; WhatsZori keeps your copy.',
+          )}
         </p>
       </div>
     </Dialog>

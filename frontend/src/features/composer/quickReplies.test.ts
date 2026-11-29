@@ -19,7 +19,9 @@ describe('quick replies', () => {
   it('fills {name} with the first name, not a number', () => {
     expect(fillReply('Hi {name}!', { name: 'Anna Petrova', isGroup: false })).toBe('Hi Anna!');
     expect(fillReply('Hi {name}!', { name: '+49 170 1234', isGroup: false })).toBe('Hi !');
-    expect(fillReply('Hello {NAME}', { name: 'Design team', isGroup: true })).toBe('Hello Design team');
+    expect(fillReply('Hello {NAME}', { name: 'Design team', isGroup: true })).toBe(
+      'Hello Design team',
+    );
   });
   it('keeps shortcuts to one word', () => {
     expect(cleanShortcut('/Opening hours!')).toBe('Opening-hours');

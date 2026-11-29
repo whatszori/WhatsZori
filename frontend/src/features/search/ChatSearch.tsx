@@ -5,6 +5,7 @@ import { useUI } from '../../stores/ui';
 import { IconButton, Input, useLayer } from '../../ui';
 import './Search.css';
 
+import { t } from '../../i18n';
 // Ctrl+F inside a chat: the bar under the header, stepping through matches newest first.
 export function ChatSearch({ jid, onClose }: { jid: JID; onClose: () => void }) {
   const [query, setQuery] = useState('');
@@ -64,8 +65,8 @@ export function ChatSearch({ jid, onClose }: { jid: JID; onClose: () => void }) 
       <Input
         ref={input}
         icon={<Search size={16} />}
-        placeholder="Search in this chat"
-        aria-label="Search in this chat"
+        placeholder={t('Search in this chat')}
+        aria-label={t('Search in this chat')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={onKey}
@@ -74,7 +75,7 @@ export function ChatSearch({ jid, onClose }: { jid: JID; onClose: () => void }) 
         {ready ? (hits.length ? `${index + 1} of ${hits.length}` : 'No results') : ''}
       </span>
       <IconButton
-        label="Older"
+        label={t('Older')}
         hint="Enter"
         size="sm"
         icon={<ChevronUp size={16} />}
@@ -82,15 +83,15 @@ export function ChatSearch({ jid, onClose }: { jid: JID; onClose: () => void }) 
         onClick={() => go(1)}
       />
       <IconButton
-        label="Newer"
-        hint="Shift+Enter"
+        label={t('Newer')}
+        hint={t('Shift+Enter')}
         size="sm"
         icon={<ChevronDown size={16} />}
         disabled={!ready || !hits.length}
         onClick={() => go(-1)}
       />
       <IconButton
-        label="Close search"
+        label={t('Close search')}
         hint="Esc"
         size="sm"
         icon={<X size={16} />}

@@ -1,0 +1,10 @@
+[
+  "{n} file|{n} files",
+  "{n} photo/video|{n} photos/videos",
+  "{n} doc|{n} docs",
+  "{n} link|{n} links",
+  "{n} member|{n} members",
+  "{n} voter|{n} voters",
+  "{n} vote|{n} votes",
+  "last seen {n} minute ago|last seen {n} minutes ago"
+]

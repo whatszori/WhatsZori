@@ -32,12 +32,13 @@ import {
 } from '../../ui';
 import { toPluginChat } from './plugin-adapters';
 
+import { t } from '../../i18n';
 const COMPACT = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 export const compact = (n: number) => COMPACT.format(n);
 
 function statusLine(chat: Chat, typing: string[]): { text: string; accent: boolean } {
   if (typing.length) {
-    if (!chat.isGroup) return { text: 'typing…', accent: true };
+    if (!chat.isGroup) return { text: t('typing…'), accent: true };
     const first = typing[0].split(' ')[0];
     return {
       text:
@@ -47,9 +48,12 @@ function statusLine(chat: Chat, typing: string[]): { text: string; accent: boole
       accent: true,
     };
   }
-  if (chat.official) return { text: 'Official WhatsApp account', accent: false };
+  if (chat.official) return { text: t('Official WhatsApp account'), accent: false };
   if (chat.channel)
-    return { text: `Channel · ${compact(chat.channel.followers)} followers`, accent: false };
+    return {
+      text: t('Channel · {0} followers', { 0: compact(chat.channel.followers) }),
+      accent: false,
+    };
   if (chat.isGroup && chat.community)
     return {
       text: `${chat.community.name} · ${pluralize(chat.memberCount ?? 0, 'member')}`,
@@ -94,7 +98,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
     },
     {
       id: 'read',
-      label: 'Mark as read',
+      label: t('Mark as read'),
       icon: <CheckCheck />,
       disabled: chat.unread === 0,
       onSelect: () => void chats.markRead(chat.jid),
@@ -130,14 +134,16 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
             {!!chat.disappearing && (
               <span
                 className="wz-conv-header__ghost"
-                title={`Disappearing messages: ${timerLabel(chat.disappearing)}. WhatsZori keeps them.`}
+                title={t('Disappearing messages: {0}. WhatsZori keeps them.', {
+                  0: timerLabel(chat.disappearing),
+                })}
               >
-                <Timer size={14} aria-label="Disappearing messages on" />
+                <Timer size={14} aria-label={t('Disappearing messages on')} />
               </span>
             )}
             {ghosted && (
-              <span className="wz-conv-header__ghost" title="Ghost mode in this chat">
-                <Ghost size={14} aria-label="Ghost mode" />
+              <span className="wz-conv-header__ghost" title={t('Ghost mode in this chat')}>
+                <Ghost size={14} aria-label={t('Ghost mode')} />
               </span>
             )}
           </span>
@@ -153,7 +159,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
         <PluginSlot name="chat.header.actions" props={{ chat: toPluginChat(chat) }} />
         <PanelButtons chat={chat} />
         <IconButton
-          label="Search in chat"
+          label={t('Search in chat')}
           hint="Ctrl F"
           icon={<Search size={18} />}
           active={searchOpen}
@@ -165,7 +171,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
           onClick={() => void chats.setMuted(chat.jid, !chat.muted)}
         />
         <IconButton
-          label="More"
+          label={t('More')}
           icon={<MoreVertical size={18} />}
           aria-haspopup="menu"
           aria-expanded={!!menu}
@@ -177,7 +183,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
         anchor={menu}
         onClose={close}
         items={items}
-        label="Chat actions"
+        label={t('Chat actions')}
         placement="bottom-end"
       />
     </header>

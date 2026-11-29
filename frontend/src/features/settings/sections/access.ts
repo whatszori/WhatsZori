@@ -1,4 +1,4 @@
-// How much a plugin can learn or do, from its permissions and sites. The approval dialog and the
+import { t } from '../../../i18n'; // How much a plugin can learn or do, from its permissions and sites. The approval dialog and the
 // marketplace cards use the same rules, so a plugin looks as risky in both places.
 
 // 2 = sensitive (reads private things or reaches out), 1 = changes things, 0 = harmless
@@ -34,19 +34,21 @@ export type Level = 'high' | 'some' | 'little';
 
 export const LEVEL: Record<Level, { title: string; short: string; text: string }> = {
   high: {
-    title: 'High access',
+    title: t('High access'),
     short: 'High access',
-    text: 'It can read private things and send them out of WhatsZori. Allow it only if you know who made it and why it needs this.',
+    text: t(
+      'It can read private things and send them out of WhatsZori. Allow it only if you know who made it and why it needs this.',
+    ),
   },
   some: {
-    title: 'Some access',
+    title: t('Some access'),
     short: 'Some access',
-    text: 'It can see or change some of your data, as listed below.',
+    text: t('It can see or change some of your data, as listed below.'),
   },
   little: {
-    title: 'Little access',
+    title: t('Little access'),
     short: 'Little access',
-    text: 'It only adds things to the app.',
+    text: t('It only adds things to the app.'),
   },
 };
 

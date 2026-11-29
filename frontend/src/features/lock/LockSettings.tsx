@@ -5,16 +5,17 @@ import { toastError, toastInfo } from '../../stores/toasts';
 import { Button, Dialog, Segmented, Toggle } from '../../ui';
 import { Group, Row } from '../settings/sections/common';
 
+import { t } from '../../i18n';
 // Settings → Privacy → App lock: the password, the auto-lock and database encryption.
 
 type Ask = 'enable' | 'disable' | 'change' | 'encrypt' | 'decrypt' | null;
 
 const AUTO = [
-  { value: '0', label: 'Never' },
-  { value: '1', label: '1 min' },
-  { value: '5', label: '5 min' },
-  { value: '15', label: '15 min' },
-  { value: '60', label: '1 hour' },
+  { value: '0', label: t('Never') },
+  { value: '1', label: t('1 min') },
+  { value: '5', label: t('5 min') },
+  { value: '15', label: t('15 min') },
+  { value: '60', label: t('1 hour') },
 ];
 
 export function LockSettings() {
@@ -29,21 +30,23 @@ export function LockSettings() {
   if (!state) return null;
 
   return (
-    <Group title="App lock">
+    <Group title={t('App lock')}>
       <Toggle
-        label="Lock WhatsZori with a password"
-        description="Asked for when WhatsZori starts and after it locks. Messages still arrive while it’s locked; notifications then say only “New message”."
+        label={t('Lock WhatsZori with a password')}
+        description={t(
+          'Asked for when WhatsZori starts and after it locks. Messages still arrive while it’s locked; notifications then say only “New message”.',
+        )}
         checked={state.enabled}
         onChange={(on) => setAsk(on ? 'enable' : 'disable')}
       />
       {state.enabled && (
         <>
           <Row
-            label="Lock after"
-            description="Of no use of the window, even while it’s in the tray."
+            label={t('Lock after')}
+            description={t('Of no use of the window, even while it’s in the tray.')}
           >
             <Segmented
-              label="Lock after"
+              label={t('Lock after')}
               size="sm"
               value={String(
                 AUTO.some((a) => a.value === String(state.autoLock)) ? state.autoLock : 0,
@@ -57,24 +60,24 @@ export function LockSettings() {
               }
             />
           </Row>
-          <Row label="Lock now" description="Or press Ctrl+L anywhere.">
+          <Row label={t('Lock now')} description={t('Or press Ctrl+L anywhere.')}>
             <div className="wz-lock-set__buttons">
               <Button
                 size="sm"
                 icon={<LockIcon size={14} />}
                 onClick={() => void backend.lock.lock()}
               >
-                Lock
+                {t('Lock')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setAsk('change')}>
-                Change password
+                {t('Change password')}
               </Button>
             </div>
           </Row>
         </>
       )}
       <Toggle
-        label="Encrypt the chats on this computer"
+        label={t('Encrypt the chats on this computer')}
         description={
           state.enabled
             ? 'The databases of every account (messages, contacts and the link to your phone) are encrypted with a key only your password opens. Without the password nobody can read them, you included: there’s no way to recover a forgotten one. Photos and files stay as they are. With this on, WhatsZori receives messages only after you unlock it.'
@@ -101,21 +104,29 @@ export function LockSettings() {
 
 const TEXT: Record<Exclude<Ask, null>, { title: string; lead: string; ok: string }> = {
   enable: {
-    title: 'Set a password',
-    lead: 'At least 4 characters. Write it down somewhere safe if you plan to encrypt your chats.',
-    ok: 'Turn on',
+    title: t('Set a password'),
+    lead: t(
+      'At least 4 characters. Write it down somewhere safe if you plan to encrypt your chats.',
+    ),
+    ok: t('Turn on'),
   },
-  disable: { title: 'Turn off the app lock', lead: 'Enter your password.', ok: 'Turn off' },
-  change: { title: 'Change password', lead: 'Your chats stay as they are.', ok: 'Change' },
+  disable: {
+    title: t('Turn off the app lock'),
+    lead: t('Enter your password.'),
+    ok: t('Turn off'),
+  },
+  change: { title: t('Change password'), lead: t('Your chats stay as they are.'), ok: t('Change') },
   encrypt: {
-    title: 'Encrypt your chats',
-    lead: 'Every account disconnects for a moment while its databases are rewritten. With many messages this takes a minute. Forget the password and the chats can’t be opened again.',
-    ok: 'Encrypt',
+    title: t('Encrypt your chats'),
+    lead: t(
+      'Every account disconnects for a moment while its databases are rewritten. With many messages this takes a minute. Forget the password and the chats can’t be opened again.',
+    ),
+    ok: t('Encrypt'),
   },
   decrypt: {
-    title: 'Stop encrypting',
-    lead: 'The databases become ordinary files again. Every account disconnects for a moment.',
-    ok: 'Decrypt',
+    title: t('Stop encrypting'),
+    lead: t('The databases become ordinary files again. Every account disconnects for a moment.'),
+    ok: t('Decrypt'),
   },
 };
 
@@ -133,7 +144,7 @@ function PasswordDialog({
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const t = TEXT[ask];
+  const copy = TEXT[ask];
   // which fields: the current password, a new one (twice)
   const needOld = ask !== 'enable';
   const needNew = ask === 'enable' || ask === 'change';
@@ -147,11 +158,11 @@ function PasswordDialog({
       switch (ask) {
         case 'enable':
           await backend.lock.setPassword('', pw);
-          toastInfo('App lock is on');
+          toastInfo(t('App lock is on'));
           break;
         case 'change':
           await backend.lock.setPassword(old, pw);
-          toastInfo('Password changed');
+          toastInfo(t('Password changed'));
           break;
         case 'disable':
           await backend.lock.disable(old);
@@ -173,20 +184,20 @@ function PasswordDialog({
   return (
     <Dialog
       open
-      title={t.title}
+      title={copy.title}
       onClose={busy ? () => {} : onClose}
       width={420}
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant={ask === 'disable' || ask === 'decrypt' ? 'danger' : 'primary'}
             disabled={!ok || busy}
             onClick={() => void submit()}
           >
-            {busy ? 'Working…' : t.ok}
+            {busy ? 'Working…' : copy.ok}
           </Button>
         </>
       }
@@ -199,7 +210,7 @@ function PasswordDialog({
         }}
       >
         <p className="wz-lock__hint">
-          {ask === 'encrypt' && <ShieldCheck size={14} />} {t.lead}
+          {ask === 'encrypt' && <ShieldCheck size={14} />} {copy.lead}
         </p>
         {needOld && (
           <input
@@ -219,8 +230,8 @@ function PasswordDialog({
               type="password"
               autoFocus={!needOld}
               autoComplete="new-password"
-              placeholder="New password"
-              aria-label="New password"
+              placeholder={t('New password')}
+              aria-label={t('New password')}
               value={pw}
               onChange={(e) => setPw(e.target.value)}
             />
@@ -228,12 +239,14 @@ function PasswordDialog({
               className="wz-lock__input"
               type="password"
               autoComplete="new-password"
-              placeholder="Repeat it"
-              aria-label="Repeat the new password"
+              placeholder={t('Repeat it')}
+              aria-label={t('Repeat the new password')}
               value={again}
               onChange={(e) => setAgain(e.target.value)}
             />
-            {again && pw !== again && <p className="wz-lock__error">The passwords don’t match</p>}
+            {again && pw !== again && (
+              <p className="wz-lock__error">{t('The passwords don’t match')}</p>
+            )}
           </>
         )}
         <p className="wz-lock__error" role="alert">

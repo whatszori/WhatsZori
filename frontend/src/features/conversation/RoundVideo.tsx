@@ -4,6 +4,7 @@ import { backend, type MediaInfo, type MessagePK } from '../../api';
 import { formatDuration } from '../../lib/format';
 import './RoundVideo.css';
 
+import { t } from '../../i18n';
 const SIZE = 240;
 const RING = 3;
 
@@ -93,7 +94,7 @@ export function RoundVideo({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
       aria-label={
         mode === 'playing'
           ? 'Pause video message'
-          : `Play video message, ${formatDuration(media.duration ?? 0)}`
+          : t('Play video message, {0}', { 0: formatDuration(media.duration ?? 0) })
       }
     >
       {usable && (

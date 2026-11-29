@@ -6,6 +6,7 @@ import { Button, Dialog } from '../../../ui';
 import { Group, Page, Row } from './common';
 import '../../lock/Lock.css';
 
+import { t } from '../../../i18n';
 // Settings → Backup: every account in one file, protected by a password, and back.
 
 type Mode = 'create' | 'restore' | null;
@@ -20,28 +21,34 @@ export function BackupSection() {
   const [mode, setMode] = useState<Mode>(null);
   return (
     <Page
-      title="Backup"
-      lead="One file with every account: chats, kept deleted messages, photos and files, the links to your phones, settings, themes, plugins and stickers. It’s encrypted with a password you choose."
+      title={t('Backup')}
+      lead={t(
+        'One file with every account: chats, kept deleted messages, photos and files, the links to your phones, settings, themes, plugins and stickers. It’s encrypted with a password you choose.',
+      )}
     >
       <Group>
         <Row
-          label="Back up now"
-          description="Keep the file somewhere safe: with its password it opens all your chats. Large media folders make large files."
+          label={t('Back up now')}
+          description={t(
+            'Keep the file somewhere safe: with its password it opens all your chats. Large media folders make large files.',
+          )}
         >
           <Button icon={<Download size={16} />} onClick={() => setMode('create')}>
-            Back up…
+            {t('Back up…')}
           </Button>
         </Row>
         <Row
-          label="Restore from a backup"
-          description="Replaces what’s here with the backup and restarts WhatsZori. What’s here now isn’t deleted: it’s moved into a .before-restore folder in the config folder. The app lock and encryption are off after a restore."
+          label={t('Restore from a backup')}
+          description={t(
+            'Replaces what’s here with the backup and restarts WhatsZori. What’s here now isn’t deleted: it’s moved into a .before-restore folder in the config folder. The app lock and encryption are off after a restore.',
+          )}
         >
           <Button
             variant="ghost"
             icon={<ArchiveRestore size={16} />}
             onClick={() => setMode('restore')}
           >
-            Restore…
+            {t('Restore…')}
           </Button>
         </Row>
       </Group>
@@ -76,7 +83,7 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
       if (create) {
         const path = await backend.backup.create(pw);
         if (path) {
-          toastInfo('Backup saved');
+          toastInfo(t('Backup saved'));
           onClose();
           return;
         }
@@ -102,7 +109,7 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" disabled={!ok || busy} onClick={() => void submit()}>
             {busy
@@ -133,8 +140,8 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
           type="password"
           autoFocus
           autoComplete={create ? 'new-password' : 'off'}
-          placeholder="Backup password"
-          aria-label="Backup password"
+          placeholder={t('Backup password')}
+          aria-label={t('Backup password')}
           value={pw}
           disabled={busy}
           onChange={(e) => setPw(e.target.value)}
@@ -144,15 +151,15 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
             className="wz-lock__input"
             type="password"
             autoComplete="new-password"
-            placeholder="Repeat it"
-            aria-label="Repeat the backup password"
+            placeholder={t('Repeat it')}
+            aria-label={t('Repeat the backup password')}
             value={again}
             disabled={busy}
             onChange={(e) => setAgain(e.target.value)}
           />
         )}
         {create && again && pw !== again && (
-          <p className="wz-lock__error">The passwords don’t match</p>
+          <p className="wz-lock__error">{t('The passwords don’t match')}</p>
         )}
         {busy && progress && progress.total > 0 && (
           <div className="wz-backup__progress">

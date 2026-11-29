@@ -7,6 +7,7 @@ import type { ThemePackage } from '../../../themes/types';
 import { Button, Toggle } from '../../../ui';
 import { Group, Page } from './common';
 
+import { t } from '../../../i18n';
 function ThemeEntry({ pkg }: { pkg: ThemePackage }) {
   const { manifest } = pkg;
   const enabled = useSettings((s) => !!s.settings.themes[manifest.id]);
@@ -90,7 +91,7 @@ function UserThemes() {
   const themes = useUserThemes((s) => s.themes);
   const desktop = backend.kind === 'wails';
   return (
-    <Group title="CSS files from your themes folder">
+    <Group title={t('CSS files from your themes folder')}>
       {themes.length > 0 ? (
         <div className="wz-ext-list">
           {themes.map((t) => (
@@ -113,7 +114,7 @@ function BrokenPackages() {
   const broken = packages.filter((p) => packageProblem(p));
   if (broken.length === 0) return null;
   return (
-    <Group title="Theme folders that can't load">
+    <Group title={t("Theme folders that can't load")}>
       <div className="wz-ext-list">
         {broken.map((p) => (
           <div key={p.manifest.id} className="wz-ext-item">
@@ -138,10 +139,12 @@ export function ThemesSection() {
   const packages = useUserThemes((s) => s.packages);
   return (
     <Page
-      title="Themes"
-      lead="A theme is a folder with a manifest and CSS modules that override the --wz-* variables. Turn modules on and off to mix and match."
+      title={t('Themes')}
+      lead={t(
+        'A theme is a folder with a manifest and CSS modules that override the --wz-* variables. Turn modules on and off to mix and match.',
+      )}
     >
-      <Group title="Installed">
+      <Group title={t('Installed')}>
         <div className="wz-ext-list">
           {allThemePackages(packages).map((t) => (
             <ThemeEntry key={t.manifest.id} pkg={t} />
@@ -157,7 +160,7 @@ export function ThemesSection() {
           title={desktop ? undefined : 'Available in the desktop app'}
           onClick={() => void backend.system.openConfigFolder('themes')}
         >
-          Open themes folder
+          {t('Open themes folder')}
         </Button>
       </div>
     </Page>

@@ -31,6 +31,7 @@ import { toPluginMessage } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
 import './MediaViewer.css';
 
+import { t } from '../../i18n';
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 const STEP = 1.25;
@@ -195,7 +196,7 @@ function Item({
         const path = await backend.media.saveAs(m.pk);
         if (path) {
           const name = path.split(/[\\/]/).pop();
-          useToasts.getState().push({ kind: 'info', text: `Saved as ${name}` });
+          useToasts.getState().push({ kind: 'info', text: t('Saved as {0}', { 0: name }) });
         }
       }),
     [m.pk],
@@ -290,7 +291,7 @@ function Item({
           {!isVideo && (
             <>
               <Action
-                label="Zoom out"
+                label={t('Zoom out')}
                 hint="−"
                 onClick={() => zoomTo(view.scale / STEP)}
                 disabled={!zoomed}
@@ -301,12 +302,12 @@ function Item({
                 type="button"
                 className="wz-viewer__zoom"
                 onClick={() => setView(FIT)}
-                title="Fit to window (0)"
+                title={t('Fit to window (0)')}
               >
                 {Math.round(view.scale * 100)}%
               </button>
               <Action
-                label="Zoom in"
+                label={t('Zoom in')}
                 hint="+"
                 onClick={() => zoomTo(view.scale * STEP)}
                 disabled={view.scale >= MAX_ZOOM}
@@ -319,17 +320,17 @@ function Item({
           <Action label={isVideo ? 'Copy video' : 'Copy'} hint="Ctrl+C" onClick={copy}>
             <Copy size={18} />
           </Action>
-          <Action label="Save as…" hint="Ctrl+S" onClick={save}>
+          <Action label={t('Save as…')} hint="Ctrl+S" onClick={save}>
             <Download size={18} />
           </Action>
-          <Action label="Show in folder" onClick={reveal}>
+          <Action label={t('Show in folder')} onClick={reveal}>
             <FolderOpen size={18} />
           </Action>
-          <Action label="Go to message" onClick={jump}>
+          <Action label={t('Go to message')} onClick={jump}>
             <MessageSquareText size={18} />
           </Action>
           <span className="wz-viewer__sep" aria-hidden="true" />
-          <Action label="Close" hint="Esc" onClick={onClose}>
+          <Action label={t('Close')} hint="Esc" onClick={onClose}>
             <X size={20} />
           </Action>
         </div>
@@ -411,7 +412,7 @@ function Item({
           />
         )}
         {!loaded && !failed && !isVideo && (
-          <span className="wz-viewer__spinner" aria-label="Loading">
+          <span className="wz-viewer__spinner" aria-label={t('Loading')}>
             <Spinner size={24} />
           </span>
         )}
@@ -427,7 +428,7 @@ function Item({
           <button
             type="button"
             className="wz-viewer__nav wz-viewer__nav--prev"
-            aria-label="Previous"
+            aria-label={t('Previous')}
             onClick={() => onNav(-1)}
           >
             <ChevronLeft size={26} />
@@ -437,7 +438,7 @@ function Item({
           <button
             type="button"
             className="wz-viewer__nav wz-viewer__nav--next"
-            aria-label="Next"
+            aria-label={t('Next')}
             onClick={() => onNav(1)}
           >
             <ChevronRight size={26} />

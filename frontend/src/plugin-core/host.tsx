@@ -13,6 +13,7 @@ import { formatShortcut, matches, parseShortcut, type Shortcut } from './shortcu
 import type { Command } from './types';
 import './host.css';
 
+import { t } from '../i18n';
 // Everything plugins put on screen outside of slots: their dialogs and menus, the command
 // palette (Ctrl+Shift+P) with app and plugin commands, plugin shortcuts, side panels and views.
 
@@ -97,7 +98,7 @@ export function PluginHost() {
           >
             <ErrorBoundary
               label={`plugin "${d.pluginId}" dialog`}
-              fallback={<p>This plugin’s dialog crashed.</p>}
+              fallback={<p>{t('This plugin’s dialog crashed.')}</p>}
             >
               <Body close={close} />
             </ErrorBoundary>
@@ -107,7 +108,7 @@ export function PluginHost() {
       <Menu
         open={!!menu}
         anchor={menu?.at ?? null}
-        label="Plugin menu"
+        label={t('Plugin menu')}
         onClose={() => useOverlays.getState().showMenu(null)}
         items={(menu?.items ?? []).map((it, i) => ({
           id: String(i),
@@ -171,14 +172,14 @@ function Palette({ onClose }: { onClose: () => void }) {
       className="wz-palette__scrim"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="wz-palette" role="dialog" aria-modal="true" aria-label="Commands">
+      <div className="wz-palette" role="dialog" aria-modal="true" aria-label={t('Commands')}>
         <div className="wz-palette__search">
           <ChevronRight size={18} aria-hidden="true" />
           <input
             autoFocus
             value={query}
-            placeholder="Type a command"
-            aria-label="Command"
+            placeholder={t('Type a command')}
+            aria-label={t('Command')}
             aria-controls="wz-palette-list"
             onChange={(e) => {
               setQuery(e.target.value);
@@ -199,7 +200,7 @@ function Palette({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div className="wz-palette__list" id="wz-palette-list" role="listbox" ref={listRef}>
-          {items.length === 0 && <p className="wz-palette__empty">No commands match.</p>}
+          {items.length === 0 && <p className="wz-palette__empty">{t('No commands match.')}</p>}
           {items.map((c, i) => {
             const s = shortcutOf(c.value);
             return (
@@ -263,14 +264,14 @@ export function PluginPanel({ chat }: { chat: Chat }) {
   return (
     <aside className="wz-info wz-plugin-panel" aria-label={entry.value.title}>
       <header className="wz-info__header">
-        <IconButton label="Close" hint="Esc" icon={<X size={18} />} onClick={close} />
+        <IconButton label={t('Close')} hint="Esc" icon={<X size={18} />} onClick={close} />
         <h2 className="wz-info__title">{entry.value.title}</h2>
       </header>
       <div className="wz-info__scroll wz-plugin-panel__body">
         <ErrorBoundary
           key={key}
           label={`plugin "${entry.pluginId}" panel`}
-          fallback={<p>This panel crashed.</p>}
+          fallback={<p>{t('This panel crashed.')}</p>}
         >
           <Body chat={toPluginChat(chat)} close={close} />
         </ErrorBoundary>
@@ -352,13 +353,13 @@ export function PluginViewHost() {
           <PluginIcon icon={entry.value.icon} size={20} />
         </span>
         <h1 className="wz-plugin-view__title">{entry.value.title}</h1>
-        <IconButton label="Close" icon={<X size={18} />} onClick={closePluginView} />
+        <IconButton label={t('Close')} icon={<X size={18} />} onClick={closePluginView} />
       </header>
       <div className="wz-plugin-view__body">
         <ErrorBoundary
           key={key}
           label={`plugin "${entry.pluginId}" view`}
-          fallback={<p>This screen crashed.</p>}
+          fallback={<p>{t('This screen crashed.')}</p>}
         >
           <Body close={closePluginView} />
         </ErrorBoundary>

@@ -7,6 +7,7 @@ import { Avatar, Button, Dialog, Input, Spinner, Toggle } from '../../ui';
 import { DrawnMap } from '../conversation/Location';
 import './SendDialogs.css';
 
+import { t } from '../../i18n';
 // Dialogs behind the paperclip menu: share contacts, a place, a poll or an event. Each sends one
 // message when its button is pressed and closes.
 
@@ -59,20 +60,20 @@ function ContactDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Share contacts"
+      title={t('Share contacts')}
       onClose={onClose}
       width={420}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="primary"
             disabled={!picked.length || busy}
             onClick={() => void go(() => backend.messages.sendContacts(jid, picked))}
           >
-            {picked.length > 1 ? `Send ${picked.length} contacts` : 'Send'}
+            {picked.length > 1 ? t('Send {0} contacts', { 0: picked.length }) : 'Send'}
           </Button>
         </>
       }
@@ -80,18 +81,20 @@ function ContactDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
       <Input
         autoFocus
         icon={<Search size={16} />}
-        placeholder="Search contacts"
-        aria-label="Search contacts"
+        placeholder={t('Search contacts')}
+        aria-label={t('Search contacts')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <ul className="wz-send__people" aria-label="Contacts">
+      <ul className="wz-send__people" aria-label={t('Contacts')}>
         {contacts === null && (
           <li className="wz-send__empty">
             <Spinner size={18} />
           </li>
         )}
-        {contacts !== null && list.length === 0 && <li className="wz-send__empty">No one found</li>}
+        {contacts !== null && list.length === 0 && (
+          <li className="wz-send__empty">{t('No one found')}</li>
+        )}
         {list.map((c) => {
           const on = picked.includes(c.jid);
           return (
@@ -130,7 +133,7 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
   // only when asked: the system's location service, through the browser engine
   const locate = () => {
     if (!navigator.geolocation) {
-      setError('This computer can’t tell where it is. Paste coordinates or a map link instead.');
+      setError(t('This computer can’t tell where it is. Paste coordinates or a map link instead.'));
       return;
     }
     setLocating(true);
@@ -142,7 +145,9 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
       },
       () => {
         setError(
-          'Couldn’t get your location (Windows location may be off). Paste coordinates or a map link instead.',
+          t(
+            'Couldn’t get your location (Windows location may be off). Paste coordinates or a map link instead.',
+          ),
         );
         setLocating(false);
       },
@@ -153,13 +158,13 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Send a place"
+      title={t('Send a place')}
       onClose={onClose}
       width={440}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="primary"
@@ -169,7 +174,7 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
               void go(() => backend.messages.sendLocation(jid, { ...coords, name, address }))
             }
           >
-            Send
+            {t('Send')}
           </Button>
         </>
       }
@@ -181,11 +186,11 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
             <span className="wz-send__pin" aria-hidden="true" />
           </>
         ) : (
-          <span className="wz-send__map-empty">The pin shows here</span>
+          <span className="wz-send__map-empty">{t('The pin shows here')}</span>
         )}
       </div>
       <Field
-        label="Where"
+        label={t('Where')}
         hint={
           coords
             ? `${coords.lat.toFixed(5)}, ${coords.lon.toFixed(5)}`
@@ -196,15 +201,15 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
           autoFocus
           value={where}
           onChange={(e) => setWhere(e.target.value)}
-          placeholder="Paste coordinates or a map link"
+          placeholder={t('Paste coordinates or a map link')}
           trailing={
             <button
               type="button"
               className="wz-send__locate"
               onClick={locate}
               disabled={locating}
-              title="Use my location"
-              aria-label="Use my location"
+              title={t('Use my location')}
+              aria-label={t('Use my location')}
             >
               {locating ? <Spinner size={14} /> : <LocateFixed size={16} />}
             </button>
@@ -216,14 +221,14 @@ function LocationDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
           {error}
         </p>
       )}
-      <Field label="Name (optional)">
+      <Field label={t('Name (optional)')}>
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Café on the corner"
+          placeholder={t('Café on the corner')}
         />
       </Field>
-      <Field label="Address (optional)">
+      <Field label={t('Address (optional)')}>
         <Input value={address} onChange={(e) => setAddress(e.target.value)} />
       </Field>
     </Dialog>
@@ -248,13 +253,13 @@ function PollDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Create a poll"
+      title={t('Create a poll')}
       onClose={onClose}
       width={440}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="primary"
@@ -263,30 +268,30 @@ function PollDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
               void go(() => backend.messages.sendPoll(jid, question, filled, multiple))
             }
           >
-            Send
+            {t('Send')}
           </Button>
         </>
       }
     >
-      <Field label="Question">
+      <Field label={t('Question')}>
         <Input
           autoFocus
           value={question}
           maxLength={255}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask something"
+          placeholder={t('Ask something')}
         />
       </Field>
       <div className="wz-send__field">
-        <span className="wz-send__label">Options</span>
+        <span className="wz-send__label">{t('Options')}</span>
         <div className="wz-send__options">
           {options.map((o, i) => (
             <Input
               key={i}
               value={o}
               maxLength={100}
-              aria-label={`Option ${i + 1}`}
-              placeholder={i < 2 ? `Option ${i + 1}` : 'Add an option'}
+              aria-label={t('Option {0}', { 0: i + 1 })}
+              placeholder={i < 2 ? t('Option {0}', { 0: i + 1 }) : 'Add an option'}
               icon={i >= 2 && !o ? <Plus size={14} /> : undefined}
               onChange={(e) => set(i, e.target.value)}
               trailing={
@@ -294,7 +299,7 @@ function PollDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
                   <button
                     type="button"
                     className="wz-send__locate"
-                    aria-label={`Remove option ${i + 1}`}
+                    aria-label={t('Remove option {0}', { 0: i + 1 })}
                     onClick={() => setOptions((cur) => cur.filter((_, j) => j !== i))}
                   >
                     <X size={14} />
@@ -306,7 +311,7 @@ function PollDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
         </div>
       </div>
       <div className="wz-send__toggle">
-        <Toggle label="Allow more than one answer" checked={multiple} onChange={setMultiple} />
+        <Toggle label={t('Allow more than one answer')} checked={multiple} onChange={setMultiple} />
       </div>
     </Dialog>
   );
@@ -340,13 +345,13 @@ function EventDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
   return (
     <Dialog
       open
-      title="Create an event"
+      title={t('Create an event')}
       onClose={onClose}
       width={460}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="primary"
@@ -364,42 +369,42 @@ function EventDialog({ jid, onClose }: { jid: JID; onClose: () => void }) {
               )
             }
           >
-            Send
+            {t('Send')}
           </Button>
         </>
       }
     >
-      <Field label="Name">
+      <Field label={t('Name')}>
         <Input
           autoFocus
           value={name}
           maxLength={255}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Birthday dinner"
+          placeholder={t('Birthday dinner')}
         />
       </Field>
       <div className="wz-send__row">
-        <Field label="Date">
+        <Field label={t('Date')}>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="From">
+        <Field label={t('From')}>
           <Input type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
-        <Field label="To (optional)">
+        <Field label={t('To (optional)')}>
           <Input type="time" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
       </div>
-      <Field label="Place (optional)">
+      <Field label={t('Place (optional)')}>
         <Input value={place} onChange={(e) => setPlace(e.target.value)} />
       </Field>
-      <Field label="Call link (optional)">
+      <Field label={t('Call link (optional)')}>
         <Input
           value={link}
           onChange={(e) => setLink(e.target.value)}
           placeholder="https://meet.example.com/…"
         />
       </Field>
-      <Field label="Description (optional)">
+      <Field label={t('Description (optional)')}>
         <textarea
           className="wz-send__textarea"
           rows={3}

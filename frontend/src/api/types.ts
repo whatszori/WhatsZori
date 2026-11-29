@@ -697,6 +697,8 @@ export interface AppSettings {
     wallpaper?: string;
     // 0..0.8, a dark veil over it
     wallpaperDim?: number;
+    // the interface language: a code, or 'auto' for the system's
+    language?: string;
   };
   tray: {
     // closing the window keeps WhatsZori running in the tray (desktop app)

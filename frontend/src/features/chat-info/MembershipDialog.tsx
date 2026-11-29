@@ -6,6 +6,7 @@ import { toastError } from '../../stores/toasts';
 import { Button, Dialog, Spinner } from '../../ui';
 import './MembershipDialog.css';
 
+import { t } from '../../i18n';
 function describe(e: GroupEvent): string {
   const who = e.actorName || 'Someone';
   switch (e.kind) {
@@ -56,17 +57,17 @@ export function MembershipDialog({ jid, onClose }: { jid: JID; onClose: () => vo
   return (
     <Dialog
       open
-      title="Membership changes"
+      title={t('Membership changes')}
       onClose={onClose}
       width={440}
-      footer={<Button onClick={onClose}>Close</Button>}
+      footer={<Button onClick={onClose}>{t('Close')}</Button>}
     >
       {!events ? (
         <div className="wz-members-log__loading">
           <Spinner size={18} />
         </div>
       ) : events.length === 0 ? (
-        <p className="wz-dialog-text">Nothing recorded yet.</p>
+        <p className="wz-dialog-text">{t('Nothing recorded yet.')}</p>
       ) : (
         <ol className="wz-members-log">
           {events.map((e, i) => {
@@ -82,8 +83,9 @@ export function MembershipDialog({ jid, onClose }: { jid: JID; onClose: () => vo
         </ol>
       )}
       <p className="wz-members-log__note">
-        Changes WhatsZori saw since it was linked, plus what the phone sent along with the chat
-        history. WhatsApp doesn’t keep anything older.
+        {t(
+          'Changes WhatsZori saw since it was linked, plus what the phone sent along with the chat history. WhatsApp doesn’t keep anything older.',
+        )}
       </p>
     </Dialog>
   );

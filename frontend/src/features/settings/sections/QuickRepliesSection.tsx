@@ -6,6 +6,7 @@ import { Button, Dialog, IconButton, Input } from '../../../ui';
 import { Group, Page } from './common';
 import './QuickRepliesSection.css';
 
+import { t } from '../../../i18n';
 // Settings → Quick replies: the saved texts "/shortcut" puts in the message box.
 
 const NONE: QuickReply[] = [];
@@ -21,13 +22,16 @@ export function QuickRepliesSection() {
 
   return (
     <Page
-      title="Quick replies"
-      lead="Saved answers for the questions you get every day. Type / and the shortcut in any chat, then Enter: the text goes into the message box for you to check and send."
+      title={t('Quick replies')}
+      lead={t(
+        'Saved answers for the questions you get every day. Type / and the shortcut in any chat, then Enter: the text goes into the message box for you to check and send.',
+      )}
     >
       <Group>
         {list.length === 0 && (
           <p className="wz-quick-set__empty">
-            None yet. Add one, like <b>/hours</b> → “We’re open 9 to 6, Monday to Saturday.”
+            {t('None yet. Add one, like')} <b>/hours</b>{' '}
+            {t('→ “We’re open 9 to 6, Monday to Saturday.”')}
           </p>
         )}
         <ul className="wz-quick-set">
@@ -35,9 +39,13 @@ export function QuickRepliesSection() {
             <li key={r.shortcut + i} className="wz-quick-set__row">
               <span className="wz-quick__key">/{r.shortcut}</span>
               <span className="wz-quick-set__text">{r.text}</span>
-              <IconButton label="Edit" icon={<Pencil size={16} />} onClick={() => setEditing(i)} />
               <IconButton
-                label="Delete"
+                label={t('Edit')}
+                icon={<Pencil size={16} />}
+                onClick={() => setEditing(i)}
+              />
+              <IconButton
+                label={t('Delete')}
                 icon={<Trash2 size={16} />}
                 onClick={() => save(list.filter((_, j) => j !== i))}
               />
@@ -46,12 +54,14 @@ export function QuickRepliesSection() {
         </ul>
         <div>
           <Button icon={<Plus size={16} />} onClick={() => setEditing(-1)}>
-            Add a quick reply
+            {t('Add a quick reply')}
           </Button>
         </div>
         <p className="wz-setting-row__desc">
-          <b>{'{name}'}</b> in the text becomes the person’s first name. Quick replies are shared by
-          all your accounts and never sent on their own.
+          <b>{'{name}'}</b>{' '}
+          {t(
+            'in the text becomes the person’s first name. Quick replies are shared by all your accounts and never sent on their own.',
+          )}
         </p>
       </Group>
       {editing !== null && (
@@ -107,20 +117,20 @@ function ReplyDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="primary"
             disabled={!ok}
             onClick={() => onSave({ shortcut: key, text: text.trim() })}
           >
-            Save
+            {t('Save')}
           </Button>
         </>
       }
     >
       <label className="wz-quick-set__label">
-        Shortcut
+        {t('Shortcut')}
         <Input
           autoFocus
           value={shortcut}
@@ -129,15 +139,20 @@ function ReplyDialog({
           onChange={(e) => setShortcut(e.target.value)}
         />
       </label>
-      {clash && <p className="wz-quick-set__error">There’s already a /{key}.</p>}
+      {clash && (
+        <p className="wz-quick-set__error">
+          {t('There’s already a /')}
+          {key}.
+        </p>
+      )}
       <label className="wz-quick-set__label">
-        Text
+        {t('Text')}
         <textarea
           className="wz-quick-set__area"
           rows={5}
           maxLength={4000}
           value={text}
-          placeholder="Hi {name}! We’re open 9 to 6, Monday to Saturday."
+          placeholder={t('Hi {name}! We’re open 9 to 6, Monday to Saturday.')}
           onChange={(e) => setText(e.target.value)}
         />
       </label>

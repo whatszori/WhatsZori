@@ -15,13 +15,14 @@ import { useUI } from '../../stores/ui';
 import { Input, Segmented, Spinner } from '../../ui';
 import { MediaBlock } from '../conversation/Media';
 
+import { t } from '../../i18n';
 const PAGE = 60;
 
 const TABS: { value: SharedKind; label: string }[] = [
-  { value: 'media', label: 'Media' },
-  { value: 'docs', label: 'Docs' },
-  { value: 'links', label: 'Links' },
-  { value: 'audio', label: 'Audio' },
+  { value: 'media', label: t('Media') },
+  { value: 'docs', label: t('Docs') },
+  { value: 'links', label: t('Links') },
+  { value: 'audio', label: t('Audio') },
 ];
 
 const MONTH = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
@@ -97,7 +98,7 @@ export function SharedMedia({ jid, initial }: { jid: JID; initial: SharedKind })
   return (
     <div className="wz-shared">
       <div className="wz-shared__tabs">
-        <Segmented label="Show" value={kind} options={TABS} onChange={setKind} size="sm" />
+        <Segmented label={t('Show')} value={kind} options={TABS} onChange={setKind} size="sm" />
       </div>
       {/* voice notes have no text to search */}
       <div className="wz-shared__search" hidden={kind === 'audio'}>
@@ -110,7 +111,7 @@ export function SharedMedia({ jid, initial }: { jid: JID; initial: SharedKind })
                 ? 'Search links and messages'
                 : 'Search captions'
           }
-          aria-label="Search"
+          aria-label={t('Search')}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
         />
@@ -229,7 +230,9 @@ function DocRow({ m }: { m: Message }) {
     try {
       const path = await backend.media.saveAs(m.pk);
       if (path)
-        useToasts.getState().push({ kind: 'info', text: `Saved as ${path.split(/[\\/]/).pop()}` });
+        useToasts
+          .getState()
+          .push({ kind: 'info', text: t('Saved as {0}', { 0: path.split(/[\\/]/).pop() }) });
     } catch (err) {
       toastError(err);
     }
@@ -240,7 +243,7 @@ function DocRow({ m }: { m: Message }) {
         type="button"
         className="wz-shared__row-main"
         onClick={() => void save()}
-        title="Save as…"
+        title={t('Save as…')}
       >
         <span className="wz-shared__doc-icon">
           <FileText size={18} />
@@ -263,8 +266,8 @@ function DocRow({ m }: { m: Message }) {
         type="button"
         className="wz-shared__row-side"
         onClick={() => jump(m)}
-        aria-label="Show in chat"
-        title="Show in chat"
+        aria-label={t('Show in chat')}
+        title={t('Show in chat')}
       >
         <MessageSquareText size={16} />
       </button>
@@ -306,8 +309,8 @@ function LinkRow({ m }: { m: Message }) {
         type="button"
         className="wz-shared__row-side"
         onClick={() => jump(m)}
-        aria-label="Show in chat"
-        title="Show in chat"
+        aria-label={t('Show in chat')}
+        title={t('Show in chat')}
       >
         <MessageSquareText size={16} />
       </button>
@@ -328,8 +331,8 @@ function AudioRow({ m }: { m: Message }) {
         type="button"
         className="wz-shared__row-side"
         onClick={() => jump(m)}
-        aria-label="Show in chat"
-        title="Show in chat"
+        aria-label={t('Show in chat')}
+        title={t('Show in chat')}
       >
         <MessageSquareText size={16} />
       </button>

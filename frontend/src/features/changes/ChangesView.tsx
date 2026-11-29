@@ -7,6 +7,7 @@ import { useUI } from '../../stores/ui';
 import { Avatar, Button, IconButton, Segmented, Spinner, useLayer } from '../../ui';
 import './Changes.css';
 
+import { t } from '../../i18n';
 const PAGE = 50;
 const KIND_LABEL: Record<string, string> = {
   image: 'Photo',
@@ -75,21 +76,21 @@ export function ChangesView() {
     <div className="wz-changes">
       <header className="wz-changes__header">
         <IconButton
-          label="Back to chats"
+          label={t('Back to chats')}
           hint="Esc"
           icon={<ArrowLeft size={18} />}
           onClick={close}
         />
-        <h1 className="wz-changes__title">Deleted &amp; edited</h1>
+        <h1 className="wz-changes__title">{t('Deleted &amp; edited')}</h1>
         <Segmented<ChangeKind>
-          label="Show"
+          label={t('Show')}
           size="sm"
           value={kind}
           onChange={setKind}
           options={[
-            { value: '', label: 'All' },
-            { value: 'deleted', label: 'Deleted' },
-            { value: 'edited', label: 'Edited' },
+            { value: '', label: t('All') },
+            { value: 'deleted', label: t('Deleted') },
+            { value: 'edited', label: t('Edited') },
           ]}
         />
       </header>
@@ -113,7 +114,7 @@ export function ChangesView() {
         )}
         {hasMore && !loading && (
           <div className="wz-changes__more">
-            <Button onClick={() => void load(true)}>Load more</Button>
+            <Button onClick={() => void load(true)}>{t('Load more')}</Button>
           </div>
         )}
       </div>
@@ -134,7 +135,7 @@ function Item({ it }: { it: ChangeItem }) {
 
   return (
     <li className={`wz-change wz-change--${it.change}`}>
-      <button type="button" className="wz-change__head" onClick={open} title="Show in chat">
+      <button type="button" className="wz-change__head" onClick={open} title={t('Show in chat')}>
         <Avatar name={it.chatName} jid={it.chatJid} size={32} />
         <span className="wz-change__where">
           <span className="wz-change__chat">{it.chatName}</span>
@@ -152,7 +153,9 @@ function Item({ it }: { it: ChangeItem }) {
       <div className="wz-change__body" dir="auto">
         {label && <span className="wz-change__kind">{label}</span>}
         {m.text && <p className="wz-change__text wz-selectable">{m.text}</p>}
-        {!m.text && !label && <p className="wz-change__text wz-change__text--none">No text</p>}
+        {!m.text && !label && (
+          <p className="wz-change__text wz-change__text--none">{t('No text')}</p>
+        )}
       </div>
       {!!m.editCount && (
         <div className="wz-change__history">
@@ -181,7 +184,7 @@ function Item({ it }: { it: ChangeItem }) {
               <History size={13} />
               {m.editCount === 1
                 ? 'Show the earlier version'
-                : `Show ${m.editCount} earlier versions`}
+                : t('Show {0} earlier versions', { 0: m.editCount })}
             </button>
           )}
         </div>

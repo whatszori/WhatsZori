@@ -6,7 +6,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import { MessageSquareText,
+import {
+  MessageSquareText,
   BarChart3,
   CalendarPlus,
   Check,
@@ -39,6 +40,7 @@ import { hasFormatting, toWhatsApp } from '../../lib/markdown';
 import { LivePreview } from './LivePreview';
 import './Composer.css';
 
+import { t } from '../../i18n';
 const MAX_LINES = 8;
 
 // formatting shortcuts: the selection gets wrapped in WhatsApp's markers
@@ -241,14 +243,14 @@ export function Composer({ chat }: { chat: Chat }) {
   const bar = editMsg ? (
     <ComposerBar
       icon={<Pencil size={16} />}
-      title="Editing message"
+      title={t('Editing message')}
       text={editMsg.text}
       onCancel={() => ui.cancelComposerMode(jid)}
     />
   ) : replyMsg ? (
     <ComposerBar
       icon={<Reply size={16} />}
-      title={`Replying to ${replyMsg.fromMe ? 'yourself' : replyMsg.senderName}`}
+      title={t('Replying to {0}', { 0: replyMsg.fromMe ? 'yourself' : replyMsg.senderName })}
       text={replyMsg.text || replyMsg.kind}
       onCancel={() => ui.cancelComposerMode(jid)}
     />
@@ -277,7 +279,7 @@ export function Composer({ chat }: { chat: Chat }) {
       ) : (
         <div className="wz-composer__row">
           <IconButton
-            label="Attach photos or files"
+            label={t('Attach photos or files')}
             hint="Ctrl+V"
             className="wz-composer__attach"
             icon={<Paperclip size={18} />}
@@ -290,37 +292,37 @@ export function Composer({ chat }: { chat: Chat }) {
             open={!!attachMenu}
             anchor={attachMenu}
             onClose={() => setAttachMenu(null)}
-            label="Attach"
+            label={t('Attach')}
             placement="top-start"
             items={[
               {
                 id: 'files',
-                label: 'Photos & files',
+                label: t('Photos & files'),
                 icon: <ImageIcon size={16} />,
                 shortcut: 'Ctrl+V',
                 onSelect: () => void useAttach.getState().pick(jid),
               },
               {
                 id: 'contact',
-                label: 'Contact',
+                label: t('Contact'),
                 icon: <Contact size={16} />,
                 onSelect: () => setSendKind('contact'),
               },
               {
                 id: 'location',
-                label: 'Place',
+                label: t('Place'),
                 icon: <MapPin size={16} />,
                 onSelect: () => setSendKind('location'),
               },
               {
                 id: 'poll',
-                label: 'Poll',
+                label: t('Poll'),
                 icon: <BarChart3 size={16} />,
                 onSelect: () => setSendKind('poll'),
               },
               {
                 id: 'event',
-                label: 'Event',
+                label: t('Event'),
                 icon: <CalendarPlus size={16} />,
                 onSelect: () => setSendKind('event'),
               },
@@ -354,12 +356,12 @@ export function Composer({ chat }: { chat: Chat }) {
             open={!!sendMenu}
             anchor={sendMenu}
             onClose={() => setSendMenu(null)}
-            label="Send"
+            label={t('Send')}
             placement="top-end"
             items={[
               {
                 id: 'schedule',
-                label: 'Schedule message…',
+                label: t('Schedule message…'),
                 icon: <Clock size={16} />,
                 onSelect: () => setScheduling(true),
               },
@@ -367,7 +369,7 @@ export function Composer({ chat }: { chat: Chat }) {
           />
           {scheduling && (
             <ScheduleDialog
-              title="Schedule message"
+              title={t('Schedule message')}
               text={text}
               onPick={schedule}
               onClose={() => setScheduling(false)}
@@ -380,8 +382,8 @@ export function Composer({ chat }: { chat: Chat }) {
               ref={ref}
               className="wz-composer__input"
               rows={1}
-              placeholder={chat.isGroup ? `Message ${chat.name}` : 'Write a message'}
-              aria-label="Message"
+              placeholder={chat.isGroup ? t('Message {0}', { 0: chat.name }) : 'Write a message'}
+              aria-label={t('Message')}
               value={text}
               onChange={(e) => {
                 ui.setDraft(jid, e.target.value);
@@ -408,7 +410,7 @@ export function Composer({ chat }: { chat: Chat }) {
           </div>
           <PluginSlot name="composer.actions" props={{ chatJid: jid, insertText: insert }} />
           <IconButton
-            label="Emoji"
+            label={t('Emoji')}
             className="wz-composer__emoji"
             icon={<Smile size={18} />}
             tooltipPlacement="top"
@@ -418,7 +420,7 @@ export function Composer({ chat }: { chat: Chat }) {
           />
           {showMic ? (
             <IconButton
-              label="Record a voice message"
+              label={t('Record a voice message')}
               tooltipPlacement="top"
               className="wz-composer__send"
               icon={<Mic size={18} />}
@@ -479,7 +481,7 @@ function ComposerBar({
         <span className="wz-composer__bar-preview">{text}</span>
       </div>
       <IconButton
-        label="Cancel"
+        label={t('Cancel')}
         hint="Esc"
         size="sm"
         icon={<X size={16} />}

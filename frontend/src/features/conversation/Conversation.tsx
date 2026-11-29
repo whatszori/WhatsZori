@@ -20,6 +20,7 @@ import { PluginSlot } from '../../plugin-core/slots';
 import './Bubble.css';
 import './Conversation.css';
 
+import { t } from '../../i18n';
 export function Conversation({ jid }: { jid: JID }) {
   const chat = useChats((s) => s.chats[jid]);
   const unread = chat?.unread ?? 0;
@@ -69,14 +70,16 @@ export function Conversation({ jid }: { jid: JID }) {
         ) : chat.channel ? (
           <ChannelBar chat={chat} />
         ) : chat.official ? (
-          <div className="wz-channel-bar">Only WhatsApp can send messages here</div>
+          <div className="wz-channel-bar">{t('Only WhatsApp can send messages here')}</div>
         ) : (
           <Composer chat={chat} />
         )}
         {dragging && (
           <div className="wz-drop-hint" aria-hidden="true">
             <Paperclip size={28} />
-            <span>Drop to send to {chat.name}</span>
+            <span>
+              {t('Drop to send to')} {chat.name}
+            </span>
           </div>
         )}
       </section>

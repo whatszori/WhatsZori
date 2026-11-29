@@ -7,6 +7,7 @@ import { toastError, useToasts } from '../../stores/toasts';
 import { Button, Dialog, IconButton, Input } from '../../ui';
 import './Schedule.css';
 
+import { t } from '../../i18n';
 // Messages to send later: picking the time, the strip above the composer, and the list.
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -25,10 +26,10 @@ function quickPicks(now: Date): { label: string; at: Date }[] {
   monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
   monday.setHours(9, 0, 0, 0);
   return [
-    { label: 'In an hour', at: inHour },
-    ...(tonight > now ? [{ label: 'Tonight, 20:00', at: tonight }] : []),
-    { label: 'Tomorrow, 9:00', at: morning },
-    { label: 'Monday, 9:00', at: monday },
+    { label: t('In an hour'), at: inHour },
+    ...(tonight > now ? [{ label: t('Tonight, 20:00'), at: tonight }] : []),
+    { label: t('Tomorrow, 9:00'), at: morning },
+    { label: t('Monday, 9:00'), at: monday },
   ];
 }
 
@@ -66,7 +67,7 @@ export function ScheduleDialog({
       await onPick(when, text);
       onClose();
     } catch (err) {
-      toastError(err, 'Not scheduled');
+      toastError(err, t('Not scheduled'));
     } finally {
       setBusy(false);
     }
@@ -81,10 +82,10 @@ export function ScheduleDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" disabled={!ok || busy} onClick={() => void pick(at)}>
-            Schedule
+            {t('Schedule')}
           </Button>
         </>
       }
@@ -95,7 +96,7 @@ export function ScheduleDialog({
           rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          aria-label="Message"
+          aria-label={t('Message')}
         />
       ) : (
         <p className="wz-sched__preview">{plainText(text)}</p>
@@ -118,18 +119,19 @@ export function ScheduleDialog({
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          aria-label="Date"
+          aria-label={t('Date')}
         />
         <Input
           type="time"
           value={time}
           onChange={(e) => setTime(e.target.value)}
-          aria-label="Time"
+          aria-label={t('Time')}
         />
       </div>
       <p className="wz-sched__note">
-        Sent from this computer at that time, so WhatsZori needs to be running and online then. If
-        it wasn’t, it sends when it’s back, unless that’s more than 12 hours late.
+        {t(
+          'Sent from this computer at that time, so WhatsZori needs to be running and online then. If it wasn’t, it sends when it’s back, unless that’s more than 12 hours late.',
+        )}
       </p>
     </Dialog>
   );
@@ -171,8 +173,8 @@ export function ScheduledBar({ jid }: { jid: JID }) {
       >
         {failed ? <AlertCircle size={14} /> : <Clock size={14} />}
         <span>
-          {items.length === 1 ? '1 scheduled message' : `${items.length} scheduled messages`} · next{' '}
-          {formatDateTime(items[0].sendAt)}
+          {items.length === 1 ? '1 scheduled message' : `${items.length} scheduled messages`}{' '}
+          {t('· next')} {formatDateTime(items[0].sendAt)}
         </span>
       </button>
       {open && <ScheduledList items={items} onClose={() => setOpen(false)} />}
@@ -195,7 +197,7 @@ function ScheduledList({ items, onClose }: { items: ScheduledMessage[]; onClose:
   }, [items.length, onClose]);
   return (
     <>
-      <Dialog open={!editing} title="Scheduled messages" onClose={onClose} width={460}>
+      <Dialog open={!editing} title={t('Scheduled messages')} onClose={onClose} width={460}>
         <ul className="wz-sched__list">
           {items.map((m) => (
             <li key={m.id} className="wz-sched__item">
@@ -208,17 +210,17 @@ function ScheduledList({ items, onClose }: { items: ScheduledMessage[]; onClose:
               </div>
               <div className="wz-sched__item-actions">
                 <IconButton
-                  label="Send now"
+                  label={t('Send now')}
                   icon={<SendHorizontal size={16} />}
                   onClick={() => void run(backend.messages.sendScheduledNow(m.id), 'Sent')}
                 />
                 <IconButton
-                  label="Edit"
+                  label={t('Edit')}
                   icon={<Pencil size={16} />}
                   onClick={() => setEditing(m)}
                 />
                 <IconButton
-                  label="Delete"
+                  label={t('Delete')}
                   icon={<Trash2 size={16} />}
                   onClick={() => void run(backend.messages.unschedule(m.id))}
                 />
@@ -229,7 +231,7 @@ function ScheduledList({ items, onClose }: { items: ScheduledMessage[]; onClose:
       </Dialog>
       {editing && (
         <ScheduleDialog
-          title="Edit scheduled message"
+          title={t('Edit scheduled message')}
           text={editing.text}
           at={editing.sendAt}
           editText

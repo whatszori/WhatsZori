@@ -466,3 +466,14 @@
   background-position: center;
   background-size: cover;
 }
+
+.wz-lang-select {
+  min-width: 180px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-md);
+  background: var(--wz-bg-input);
+  color: var(--wz-text-primary);
+  font: inherit;
+}

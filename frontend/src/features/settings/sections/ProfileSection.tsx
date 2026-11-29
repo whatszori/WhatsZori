@@ -6,6 +6,7 @@ import { useProfile } from '../../../stores/profile';
 import { Avatar, IconButton, Input, useLayer } from '../../../ui';
 import { Page } from './common';
 
+import { t } from '../../../i18n';
 function EditableField({
   icon,
   label,
@@ -59,13 +60,13 @@ function EditableField({
               onChange={(e) => setDraft(e.target.value)}
               trailing={<span className="wz-profile-field__count">{maxLength - draft.length}</span>}
             />
-            <IconButton type="submit" label="Save" icon={<Check size={18} />} />
+            <IconButton type="submit" label={t('Save')} icon={<Check size={18} />} />
           </form>
         ) : (
           <div className="wz-profile-field__value-row">
             <span className="wz-profile-field__value wz-selectable">{value || '—'}</span>
             <IconButton
-              label={`Edit ${label.toLowerCase()}`}
+              label={t('Edit {0}', { 0: label.toLowerCase() })}
               size="sm"
               icon={<Pencil size={15} />}
               onClick={() => setDraft(value)}
@@ -89,13 +90,13 @@ export function ProfileSection() {
   const { setName, setAbout } = useProfile.getState();
 
   return (
-    <Page title="Profile">
+    <Page title={t('Profile')}>
       <div className="wz-profile">
         <div className="wz-profile__avatar">
           <button
             type="button"
             className="wz-avatar-open"
-            aria-label="Show your profile picture"
+            aria-label={t('Show your profile picture')}
             disabled={!myJid}
             onClick={() =>
               myJid && useUI.getState().setAvatarViewer({ jid: myJid, name: profile.name || 'You' })
@@ -106,15 +107,15 @@ export function ProfileSection() {
         </div>
         <EditableField
           icon={<User size={18} />}
-          label="Name"
+          label={t('Name')}
           value={profile.name}
           maxLength={25}
-          hint="Shown to people who haven't saved your number."
+          hint={t("Shown to people who haven't saved your number.")}
           onSave={setName}
         />
         <EditableField
           icon={<Info size={18} />}
-          label="About"
+          label={t('About')}
           value={profile.about}
           maxLength={139}
           onSave={setAbout}
@@ -124,7 +125,7 @@ export function ProfileSection() {
             <Phone size={18} />
           </span>
           <div className="wz-profile-field__main">
-            <div className="wz-profile-field__label">Phone</div>
+            <div className="wz-profile-field__label">{t('Phone')}</div>
             <div className="wz-profile-field__value wz-selectable">{profile.phone}</div>
           </div>
         </div>

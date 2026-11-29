@@ -7,6 +7,7 @@ import { Button, Dialog, Logo } from '../../../ui';
 import { Group, Page } from './common';
 import { UpdateSettings } from '../../updates/Updates';
 
+import { t } from '../../../i18n';
 export function AboutSection() {
   const me = useConnection((s) => s.auth.me);
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -15,25 +16,25 @@ export function AboutSection() {
     void backend.auth.logout(wipe);
   };
   return (
-    <Page title="About">
+    <Page title={t('About')}>
       <div className="wz-settings-group">
         <Logo height={34} />
         <p className="wz-about__version">
-          Version {__APP_VERSION__} ·{' '}
+          {t('Version')} {__APP_VERSION__} ·{' '}
           {backend.kind === 'wails' ? 'desktop app' : 'browser preview with mock backend'}
         </p>
       </div>
-      <Group title="Updates">
+      <Group title={t('Updates')}>
         <UpdateSettings />
       </Group>
-      <Group title="Disclaimer">
+      <Group title={t('Disclaimer')}>
         <p className="wz-setting-row wz-setting-row__desc">
-          WhatsZori is an unofficial client. It is not made, endorsed or supported by WhatsApp or
-          Meta, and it uses a reverse-engineered protocol that can change or break at any time.
-          Using third-party clients may be against WhatsApp’s terms of service.
+          {t(
+            'WhatsZori is an unofficial client. It is not made, endorsed or supported by WhatsApp or Meta, and it uses a reverse-engineered protocol that can change or break at any time. Using third-party clients may be against WhatsApp’s terms of service.',
+          )}
         </p>
       </Group>
-      <Group title="Links">
+      <Group title={t('Links')}>
         <ul className="wz-about__links">
           <li>
             <a
@@ -41,7 +42,7 @@ export function AboutSection() {
               target="_blank"
               rel="noreferrer noopener"
             >
-              Source code
+              {t('Source code')}
             </a>
           </li>
           <li>
@@ -50,7 +51,7 @@ export function AboutSection() {
               target="_blank"
               rel="noreferrer noopener"
             >
-              Report a problem
+              {t('Report a problem')}
             </a>
           </li>
           <li>
@@ -59,52 +60,54 @@ export function AboutSection() {
               target="_blank"
               rel="noreferrer noopener"
             >
-              Plugin SDK
+              {t('Plugin SDK')}
             </a>
           </li>
         </ul>
       </Group>
-      <Group title="Account">
+      <Group title={t('Account')}>
         <div className="wz-setting-row">
           <div>
             <div className="wz-setting-row__label">{me?.phone ?? 'Not linked'}</div>
             <p className="wz-setting-row__desc">
-              Unlinks this computer. Local history stays on disk.
+              {t('Unlinks this computer. Local history stays on disk.')}
             </p>
           </div>
           <Button variant="danger" icon={<LogOut size={16} />} onClick={() => logout(false)}>
-            Log out
+            {t('Log out')}
           </Button>
         </div>
         <div className="wz-setting-row">
           <div>
-            <div className="wz-setting-row__label">Delete local data</div>
+            <div className="wz-setting-row__label">{t('Delete local data')}</div>
             <p className="wz-setting-row__desc">
-              Logs out and deletes every chat, kept deleted message, edit history and downloaded
-              file from this computer.
+              {t(
+                'Logs out and deletes every chat, kept deleted message, edit history and downloaded file from this computer.',
+              )}
             </p>
           </div>
           <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => setConfirmWipe(true)}>
-            Delete…
+            {t('Delete…')}
           </Button>
         </div>
       </Group>
       <Dialog
         open={confirmWipe}
-        title="Log out and delete local data?"
+        title={t('Log out and delete local data?')}
         onClose={() => setConfirmWipe(false)}
         footer={
           <>
-            <Button onClick={() => setConfirmWipe(false)}>Cancel</Button>
+            <Button onClick={() => setConfirmWipe(false)}>{t('Cancel')}</Button>
             <Button variant="danger" onClick={() => logout(true)}>
-              Delete and log out
+              {t('Delete and log out')}
             </Button>
           </>
         }
       >
         <p className="wz-dialog-text">
-          Messages that were deleted for everyone, and old versions of edited messages, exist only
-          here. They can't be brought back. Your chats on the phone are not affected.
+          {t(
+            "Messages that were deleted for everyone, and old versions of edited messages, exist only here. They can't be brought back. Your chats on the phone are not affected.",
+          )}
         </p>
       </Dialog>
     </Page>

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"github.com/whatszori/WhatsZori/internal/locale"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -106,6 +107,16 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		sysTheme: services.NewSystemTheme(systheme.New(), events.Wails{}),
 	}
 	store.Decode(services.KeyWindow, &a.state)
+	// the tray and notifications speak the language chosen in the window
+	locale.Use(func() string {
+		var s struct {
+			Appearance struct {
+				Language string `json:"language"`
+			} `json:"appearance"`
+		}
+		store.Decode(services.KeyApp, &s)
+		return s.Appearance.Language
+	})
 
 	// the app lock; with encrypted databases nothing opens before the password
 	guard, err := security.Open(filepath.Join(cfg.Paths.Root, "security.json"))
@@ -582,7 +593,7 @@ func (a *App) trayNotice() {
 	}
 	a.saveWindowState()
 	if c := a.accounts.Current(); c != nil {
-		c.Notify.Info("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.")
+		c.Notify.Info(locale.T("WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon."))
 	}
 }
 

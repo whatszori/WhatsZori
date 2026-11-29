@@ -2,6 +2,7 @@ import { WifiOff } from 'lucide-react';
 import { useConnection } from '../stores/connection';
 import { Spinner } from '../ui';
 
+import { t } from '../i18n';
 const TEXT = {
   connecting: 'Connecting…',
   reconnecting: 'Connection lost. Reconnecting…',
@@ -16,7 +17,7 @@ export function ConnectionBanner() {
     return (
       <div className="wz-banner wz-banner--connecting" role="status" aria-live="polite">
         <Spinner size={12} />
-        Syncing chats from your phone… {sync.progress}%
+        {t('Syncing chats from your phone…')} {sync.progress}%
       </div>
     );
   }

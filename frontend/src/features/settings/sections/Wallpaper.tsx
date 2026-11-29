@@ -5,6 +5,7 @@ import { useSettings } from '../../../stores/settings';
 import { Button } from '../../../ui';
 import { Row } from './common';
 
+import { t } from '../../../i18n';
 // Chat wallpaper: an image of the user's own, copied into the themes folder, dimmed to taste.
 export function WallpaperRows() {
   const a = useSettings((s) => s.settings.appearance);
@@ -26,7 +27,7 @@ export function WallpaperRows() {
   return (
     <>
       <Row
-        label="Chat wallpaper"
+        label={t('Chat wallpaper')}
         description={
           desktop
             ? 'An image behind your messages. It replaces a theme’s own background.'
@@ -51,13 +52,16 @@ export function WallpaperRows() {
           </Button>
           {a.wallpaper && (
             <Button size="sm" icon={<X size={16} />} onClick={() => set({ wallpaper: '' })}>
-              Remove
+              {t('Remove')}
             </Button>
           )}
         </div>
       </Row>
       {a.wallpaper && (
-        <Row label="Dim the wallpaper" description="Keeps messages readable on busy pictures.">
+        <Row
+          label={t('Dim the wallpaper')}
+          description={t('Keeps messages readable on busy pictures.')}
+        >
           <div className="wz-range">
             <input
               type="range"
@@ -65,7 +69,7 @@ export function WallpaperRows() {
               max={0.8}
               step={0.05}
               value={dim}
-              aria-label="Dim the wallpaper"
+              aria-label={t('Dim the wallpaper')}
               aria-valuetext={`${Math.round(dim * 100)}%`}
               onChange={(e) => set({ wallpaperDim: Number(e.target.value) })}
             />

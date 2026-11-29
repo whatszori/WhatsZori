@@ -36,6 +36,7 @@ import { Group, Page, Row } from './common';
 import { accessLevel, andList, LEVEL, READS, RISK, VERB, type Level } from './access';
 import './PluginsSection.css';
 
+import { t } from '../../../i18n';
 let version = 0;
 const subscribe = (fn: () => void) =>
   onPluginsChanged(() => {
@@ -125,16 +126,20 @@ export function PluginsSection() {
   const desktop = backend.kind === 'wails';
   return (
     <Page
-      title="Plugins"
-      lead="Plugins add buttons, panels, commands and settings to the app. Put a plugin’s folder into the plugins folder, then turn it on here. A plugin only gets what it asks for and you allow."
+      title={t('Plugins')}
+      lead={t(
+        'Plugins add buttons, panels, commands and settings to the app. Put a plugin’s folder into the plugins folder, then turn it on here. A plugin only gets what it asks for and you allow.',
+      )}
     >
       {safeMode && (
         <p className="wz-note">
           <AlertTriangle size={16} aria-hidden="true" />
-          <span>Safe mode is on, so no plugin runs. Restart normally to load them again.</span>
+          <span>
+            {t('Safe mode is on, so no plugin runs. Restart normally to load them again.')}
+          </span>
         </p>
       )}
-      <Group title="Installed">
+      <Group title={t('Installed')}>
         {list && list.length === 0 && (
           <p className="wz-settings-hint">
             {desktop
@@ -162,14 +167,14 @@ export function PluginsSection() {
           title={desktop ? undefined : 'Available in the desktop app'}
           onClick={() => void backend.system.openConfigFolder('plugins')}
         >
-          Open plugins folder
+          {t('Open plugins folder')}
         </Button>
         <Button icon={<RefreshCw size={16} />} onClick={load}>
-          Look again
+          {t('Look again')}
         </Button>
       </div>
       {(withSettings.length > 0 || pluginSettings.length > 0) && (
-        <Group title="Plugin settings">
+        <Group title={t('Plugin settings')}>
           {withSettings.map((p) => (
             <SettingsForm key={p.id} p={p} />
           ))}
@@ -198,24 +203,24 @@ function SignatureChip({ p }: { p: PluginInfo }) {
     return (
       <span
         className="wz-plugin-chip wz-plugin-chip--good"
-        title={`Signed by ${s.publisher} (key ${s.key})`}
+        title={t('Signed by {0} (key {1})', { 0: s.publisher, 1: s.key })}
       >
         <BadgeCheck size={12} /> {s.publisher}
       </span>
     );
   if (s.state === 'signed')
     return (
-      <span className="wz-plugin-chip" title={`Signed with key ${s.key}`}>
-        <KeyRound size={12} /> Signed · {s.key?.slice(0, 9)}
+      <span className="wz-plugin-chip" title={t('Signed with key {0}', { 0: s.key })}>
+        <KeyRound size={12} /> {t('Signed ·')} {s.key?.slice(0, 9)}
       </span>
     );
   if (s.state === 'invalid')
     return (
       <span className="wz-plugin-chip wz-plugin-chip--bad" title={s.reason}>
-        <ShieldAlert size={12} /> Signature broken
+        <ShieldAlert size={12} /> {t('Signature broken')}
       </span>
     );
-  return <span className="wz-plugin-chip">Unsigned</span>;
+  return <span className="wz-plugin-chip">{t('Unsigned')}</span>;
 }
 
 function PluginRow({
@@ -264,32 +269,42 @@ function PluginRow({
           {p.sandbox && (
             <span
               className="wz-plugin-chip wz-plugin-chip--good"
-              title="Runs isolated, without access to the page"
+              title={t('Runs isolated, without access to the page')}
             >
-              <Box size={12} /> Sandboxed
+              <Box size={12} /> {t('Sandboxed')}
             </span>
           )}
           {p.apiVersion < 2 && (
             <span
               className="wz-plugin-chip"
-              title="Made for the first plugin API: reads messages and writes in the message box without asking"
+              title={t(
+                'Made for the first plugin API: reads messages and writes in the message box without asking',
+              )}
             >
-              API 1
+              {t('API 1')}
             </span>
           )}
-          {asks.length > 0 && <span className="wz-plugin-row__asks">Can: {asks.join(' · ')}</span>}
+          {asks.length > 0 && (
+            <span className="wz-plugin-row__asks">
+              {t('Can:')} {asks.join(' · ')}
+            </span>
+          )}
           {p.apiVersion >= 2 && !p.needsApproval && !p.error && (
             <button
               type="button"
               className="wz-plugin-row__revoke"
-              title="Turn it off and forget what you allowed; turning it on asks again"
+              title={t('Turn it off and forget what you allowed; turning it on asks again')}
               onClick={onRevoke}
             >
-              Revoke
+              {t('Revoke')}
             </button>
           )}
         </div>
-        {failed && <p className="wz-plugin-row__error">Can’t load: {failed}</p>}
+        {failed && (
+          <p className="wz-plugin-row__error">
+            {t('Can’t load:')} {failed}
+          </p>
+        )}
         {!failed && p.enabled && p.needsApproval && (
           <p className="wz-plugin-row__warn">
             <ShieldAlert size={14} aria-hidden="true" />
@@ -297,12 +312,12 @@ function PluginRow({
               ? 'This version is signed by someone else. It stays off until you look.'
               : 'This version asks for more. It stays off until you allow it.'}
             <Button size="sm" onClick={onReview}>
-              Review
+              {t('Review')}
             </Button>
           </p>
         )}
         {!failed && p.enabled && !p.needsApproval && !safeMode && !isRunning(p.id) && (
-          <p className="wz-plugin-row__meta">starting…</p>
+          <p className="wz-plugin-row__meta">{t('starting…')}</p>
         )}
       </div>
     </div>
@@ -442,18 +457,18 @@ function ApprovalDialog({
   return (
     <Dialog
       open
-      title={`Allow ${p.name}?`}
+      title={t('Allow {0}?', { 0: p.name })}
       width={480}
       onClose={onCancel}
       footer={
         <>
           <Button variant="ghost" autoFocus onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </Button>
           {level === 'high' ? (
             <HoldButton
               disabled={left > 0}
-              label={`Hold to allow: ${verbs.join(', ')}`}
+              label={t('Hold to allow: {0}', { 0: verbs.join(', ') })}
               onDone={onAllow}
             >
               {left > 0 && <span className="wz-approve__wait"> ({Math.ceil(left / 1000)})</span>}
@@ -478,16 +493,16 @@ function ApprovalDialog({
           <span>{LEVEL[level].text}</span>
         </div>
         {perms.length === 0 && p.network.length === 0 ? (
-          <p>It doesn’t ask for anything beyond adding buttons and panels to the app.</p>
+          <p>{t('It doesn’t ask for anything beyond adding buttons and panels to the app.')}</p>
         ) : (
-          <p>It will be able to:</p>
+          <p>{t('It will be able to:')}</p>
         )}
         {perms.length > 0 && (
           <ul className="wz-approve__list">
             {perms.map((x) => (
               <li key={x} className={RISK[x] === 2 ? 'wz-approve__risky' : undefined}>
                 {RISK[x] === 2 ? (
-                  <Eye size={16} aria-label="Sensitive" />
+                  <Eye size={16} aria-label={t('Sensitive')} />
                 ) : (
                   <ShieldCheck size={16} aria-hidden="true" />
                 )}
@@ -501,7 +516,7 @@ function ApprovalDialog({
         )}
         {p.network.length > 0 && (
           <>
-            <p>Connect to these sites, and only these:</p>
+            <p>{t('Connect to these sites, and only these:')}</p>
             <ul className="wz-approve__list wz-approve__sites">
               {p.network.map((d) => (
                 <li key={d} className="wz-approve__risky">
@@ -519,7 +534,7 @@ function ApprovalDialog({
           <p className="wz-approve__together">
             <AlertTriangle size={16} aria-hidden="true" />
             <span>
-              Together, this means it can send {andList(reads.map((x) => READS[x]))} to{' '}
+              {t('Together, this means it can send')} {andList(reads.map((x) => READS[x]))} to{' '}
               {p.network.length === 1 ? p.network[0] : `${p.network.length} sites`}.
             </span>
           </p>
@@ -531,35 +546,38 @@ function ApprovalDialog({
             <>
               <ShieldAlert size={16} aria-hidden="true" />
               <span>
-                Signed with a different key than the version you allowed before ({s.key}). If you
-                didn’t expect a new publisher, don’t allow it.
+                {t('Signed with a different key than the version you allowed before (')}
+                {s.key}
+                {t('). If you didn’t expect a new publisher, don’t allow it.')}
               </span>
             </>
           ) : s.state === 'signed' ? (
             <>
               <KeyRound size={16} aria-hidden="true" />
               <span>
-                {s.publisher ? `Signed by ${s.publisher}` : 'Signed'} with key <code>{s.key}</code>.
-                A later version signed with another key will have to be allowed again.
+                {s.publisher ? t('Signed by {0}', { 0: s.publisher }) : 'Signed'} {t('with key')}{' '}
+                <code>{s.key}</code>
+                {t('. A later version signed with another key will have to be allowed again.')}
               </span>
             </>
           ) : (
             <>
               <ShieldAlert size={16} aria-hidden="true" />
               <span>
-                Not signed, so there’s no telling who made it. Only allow plugins you trust.
+                {t('Not signed, so there’s no telling who made it. Only allow plugins you trust.')}
               </span>
             </>
           )}
         </div>
         {p.sandbox ? (
           <p className="wz-approve__note">
-            It runs isolated from the app’s page: it can only do what’s listed above.
+            {t('It runs isolated from the app’s page: it can only do what’s listed above.')}
           </p>
         ) : (
           <p className="wz-approve__note">
-            It runs inside the app’s page. WhatsZori checks what it calls, but a plugin written to
-            misbehave could get around that, so this list is a promise more than a wall.
+            {t(
+              'It runs inside the app’s page. WhatsZori checks what it calls, but a plugin written to misbehave could get around that, so this list is a promise more than a wall.',
+            )}
           </p>
         )}
         {/* the end of the list: Allow starts counting once this has been on screen */}
@@ -634,7 +652,7 @@ function SettingField({
             value={String(value ?? '')}
             onChange={(e) => onSave(e.target.value)}
           >
-            {value === undefined && <option value="">Choose…</option>}
+            {value === undefined && <option value="">{t('Choose…')}</option>}
             {(f.options ?? []).map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}

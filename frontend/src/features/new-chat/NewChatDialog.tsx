@@ -7,6 +7,7 @@ import { useUI } from '../../stores/ui';
 import { Avatar, Dialog, Input, Spinner } from '../../ui';
 import './NewChat.css';
 
+import { t } from '../../i18n';
 function matches(c: Contact, q: string, digits: string): boolean {
   if (!q) return true;
   if (c.name.toLowerCase().includes(q)) return true;
@@ -18,7 +19,7 @@ export function NewChatDialog() {
   const open = useUI((s) => s.newChatOpen);
   const close = () => useUI.getState().setNewChatOpen(false);
   return (
-    <Dialog open={open} title="New chat" onClose={close} width={400}>
+    <Dialog open={open} title={t('New chat')} onClose={close} width={400}>
       {open && <Picker onDone={close} />}
     </Dialog>
   );
@@ -74,8 +75,8 @@ function Picker({ onDone }: { onDone: () => void }) {
       <Input
         ref={input}
         icon={<Search size={16} />}
-        placeholder="Name or phone number"
-        aria-label="Name or phone number"
+        placeholder={t('Name or phone number')}
+        aria-label={t('Name or phone number')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -93,7 +94,7 @@ function Picker({ onDone }: { onDone: () => void }) {
           {error}
         </p>
       )}
-      <ul className="wz-newchat__list" aria-label="Contacts">
+      <ul className="wz-newchat__list" aria-label={t('Contacts')}>
         {number && !known && (
           <li>
             <button
@@ -106,8 +107,13 @@ function Picker({ onDone }: { onDone: () => void }) {
                 {busy ? <Spinner size={18} /> : <MessageCirclePlus size={20} />}
               </span>
               <span className="wz-newchat__text">
-                <span className="wz-newchat__name">Message +{number}</span>
-                <span className="wz-newchat__sub">Checks the number with WhatsApp first</span>
+                <span className="wz-newchat__name">
+                  {t('Message +')}
+                  {number}
+                </span>
+                <span className="wz-newchat__sub">
+                  {t('Checks the number with WhatsApp first')}
+                </span>
               </span>
             </button>
           </li>

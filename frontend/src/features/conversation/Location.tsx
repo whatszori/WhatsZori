@@ -5,6 +5,7 @@ import { formatTime } from '../../lib/format';
 import { useToasts } from '../../stores/toasts';
 import './Location.css';
 
+import { t } from '../../i18n';
 // A pin or a live location. The map is the picture the sender's phone attached; without one we
 // draw a quiet map-like background ourselves. Nothing is fetched from a map service: the place
 // would leak to it. "Open in maps" goes to the browser only when clicked.
@@ -127,7 +128,7 @@ export function LocationCard({ m }: { m: Message }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(`${coord(loc.lat)}, ${coord(loc.lon)}`);
-      useToasts.getState().push({ kind: 'info', text: 'Coordinates copied' });
+      useToasts.getState().push({ kind: 'info', text: t('Coordinates copied') });
     } catch {
       // nothing to do; the coordinates are on screen
     }
@@ -178,21 +179,28 @@ export function LocationCard({ m }: { m: Message }) {
           <span className="wz-loc__sub">
             {live
               ? active
-                ? `Updated ${ago(now - updated)}${speedKmh > 1 ? ` · ${speedKmh} km/h` : ''}`
-                : `Last seen here at ${formatTime(updated)}`
+                ? t('Updated {0}{1}', {
+                    0: ago(now - updated),
+                    1: speedKmh > 1 ? ` · ${speedKmh} km/h` : '',
+                  })
+                : t('Last seen here at {0}', { 0: formatTime(updated) })
               : subtitle}
           </span>
-          {(loc.accuracy ?? 0) > 0 && <span className="wz-loc__acc">Within {loc.accuracy} m</span>}
+          {(loc.accuracy ?? 0) > 0 && (
+            <span className="wz-loc__acc">
+              {t('Within')} {loc.accuracy} m
+            </span>
+          )}
         </div>
         <div className="wz-loc__actions">
           <a href={osm} target="_blank" rel="noreferrer noopener" className="wz-loc__action">
             <ExternalLink size={13} /> OpenStreetMap
           </a>
           <a href={gmaps} target="_blank" rel="noreferrer noopener" className="wz-loc__action">
-            <ExternalLink size={13} /> Google Maps
+            <ExternalLink size={13} /> {t('Google Maps')}
           </a>
           <button type="button" className="wz-loc__action" onClick={() => void copy()}>
-            <Copy size={13} /> Copy
+            <Copy size={13} /> {t('Copy')}
           </button>
         </div>
       </div>

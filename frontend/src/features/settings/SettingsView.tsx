@@ -4,6 +4,7 @@ import { IconButton, useLayer } from '../../ui';
 import { SECTIONS, SectionBody } from './sections/registry';
 import './SettingsView.css';
 
+import { t } from '../../i18n';
 export function SettingsView() {
   const section = useUI((s) => s.settingsSection);
   const { setSettingsSection, closeSettings } = useUI.getState();
@@ -11,15 +12,15 @@ export function SettingsView() {
 
   return (
     <div className="wz-settings">
-      <nav className="wz-settings__nav" aria-label="Settings sections">
+      <nav className="wz-settings__nav" aria-label={t('Settings sections')}>
         <header className="wz-settings__nav-header">
           <IconButton
-            label="Close settings"
+            label={t('Close settings')}
             hint="Esc"
             icon={<ArrowLeft size={18} />}
             onClick={closeSettings}
           />
-          <h1 className="wz-settings__title">Settings</h1>
+          <h1 className="wz-settings__title">{t('Settings')}</h1>
         </header>
         <ul className="wz-settings__list">
           {SECTIONS.map((s) => (

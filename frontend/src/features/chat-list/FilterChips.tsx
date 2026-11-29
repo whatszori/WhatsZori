@@ -5,11 +5,12 @@ import { useChats } from '../../stores/chats';
 import { Button, Dialog, Input, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
 import './FilterChips.css';
 
+import { t } from '../../i18n';
 const BUILT_IN: { value: ChatFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'unread', label: 'Unread' },
-  { value: 'favorites', label: 'Favorites' },
-  { value: 'groups', label: 'Groups' },
+  { value: 'all', label: t('All') },
+  { value: 'unread', label: t('Unread') },
+  { value: 'favorites', label: t('Favorites') },
+  { value: 'groups', label: t('Groups') },
 ];
 
 // A dialog with one name field, for creating and renaming lists.
@@ -43,7 +44,7 @@ export function NameDialog({
       width={360}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button variant="primary" type="submit" form="wz-name-dialog" disabled={!name.trim()}>
             {action}
           </Button>
@@ -52,8 +53,8 @@ export function NameDialog({
     >
       <form id="wz-name-dialog" onSubmit={submit}>
         <Input
-          aria-label="List name"
-          placeholder="e.g. Work, Family, Study"
+          aria-label={t('List name')}
+          placeholder={t('e.g. Work, Family, Study')}
           value={name}
           maxLength={40}
           autoFocus
@@ -93,13 +94,13 @@ export function FilterChips() {
     ? [
         {
           id: 'rename',
-          label: 'Rename',
+          label: t('Rename'),
           icon: <Pencil />,
           onSelect: () => setRenaming({ id: menuList.id, name: menuList.name }),
         },
         {
           id: 'delete',
-          label: 'Delete list',
+          label: t('Delete list'),
           icon: <Trash2 />,
           danger: true,
           onSelect: () => void useChats.getState().deleteList(menuList.id),
@@ -113,7 +114,7 @@ export function FilterChips() {
         ref={row}
         className="wz-chips"
         role="tablist"
-        aria-label="Filter chats"
+        aria-label={t('Filter chats')}
         onKeyDown={onKeyDown}
         // the wheel scrolls the row sideways; it has no scrollbar
         onWheel={(e) => {
@@ -142,8 +143,8 @@ export function FilterChips() {
         <button
           type="button"
           className="wz-chip wz-chip--add"
-          aria-label="New list"
-          title="New list"
+          aria-label={t('New list')}
+          title={t('New list')}
           onClick={() => setCreating(true)}
         >
           <Plus size={14} />
@@ -154,12 +155,12 @@ export function FilterChips() {
         anchor={menu?.anchor ?? null}
         onClose={closeMenu}
         items={menuItems}
-        label="List"
+        label={t('List')}
       />
       {creating && (
         <NameDialog
           open
-          title="New list"
+          title={t('New list')}
           action="Create"
           onClose={() => setCreating(false)}
           onSubmit={(name) =>
@@ -173,7 +174,7 @@ export function FilterChips() {
       {renaming && (
         <NameDialog
           open
-          title="Rename list"
+          title={t('Rename list')}
           action="Rename"
           initial={renaming.name}
           onClose={() => setRenaming(null)}

@@ -31,6 +31,7 @@ import { SafeModeBanner } from './SafeModeBanner';
 import { PluginViewHost } from '../plugin-core/host';
 import './MainLayout.css';
 
+import { t } from '../i18n';
 function Resizer() {
   const width = useUI((s) => s.sidebarWidth);
   const compact = useUI((s) => s.sidebarCompact);
@@ -71,7 +72,7 @@ function Resizer() {
       className="wz-resizer"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize sidebar"
+      aria-label={t('Resize sidebar')}
       aria-valuemin={SIDEBAR_MIN}
       aria-valuemax={SIDEBAR_MAX}
       aria-valuenow={width}
@@ -132,12 +133,12 @@ export function MainLayout() {
   const conversation = foreign ? (
     <ForeignChatView key={foreign.account + foreign.jid} chat={foreign} />
   ) : activeChat === NEWS_JID ? (
-      <NewsView />
-    ) : activeChat ? (
-      <Conversation key={activeChat} jid={activeChat} />
-    ) : (
-      <NoChatSelected />
-    );
+    <NewsView />
+  ) : activeChat ? (
+    <Conversation key={activeChat} jid={activeChat} />
+  ) : (
+    <NoChatSelected />
+  );
 
   if (rail) {
     const sidebar =
@@ -145,9 +146,9 @@ export function MainLayout() {
         <SettingsPanel key={settingsSection} />
       ) : railPanel === 'calls' ? (
         <PlaceholderPanel
-          title="Calls"
+          title={t('Calls')}
           icon={<Phone size={32} strokeWidth={1.5} />}
-          text="Voice and video calls aren’t supported in WhatsZori yet."
+          text={t('Voice and video calls aren’t supported in WhatsZori yet.')}
         />
       ) : (
         <ChatListPane rail />
@@ -161,7 +162,7 @@ export function MainLayout() {
         <SafeModeBanner />
         <div className="wz-app__body">
           <NavRail />
-          <aside className="wz-sidebar" aria-label="Sidebar">
+          <aside className="wz-sidebar" aria-label={t('Sidebar')}>
             {sidebar}
           </aside>
           <Resizer />
@@ -191,7 +192,7 @@ export function MainLayout() {
       <ConnectionBanner />
       <SafeModeBanner />
       <div className="wz-app__body">
-        <aside className="wz-sidebar" aria-label="Chats">
+        <aside className="wz-sidebar" aria-label={t('Chats')}>
           <ChatListPane />
         </aside>
         <Resizer />

@@ -6,6 +6,7 @@ import { autoCheck, useUpdates } from '../../stores/updates';
 import { Button, Dialog, IconButton, Spinner, Toggle } from '../../ui';
 import './Updates.css';
 
+import { t } from '../../i18n';
 // A newer WhatsZori: a quiet strip at the bottom of the chat list, a dialog with the notes and the
 // download, and the controls in Settings → About.
 
@@ -21,13 +22,13 @@ export function UpdateBanner() {
         className="wz-update-bar__text"
         onClick={() => useUpdates.getState().setDialogOpen(true)}
       >
-        WhatsZori {info.latest} is out
+        WhatsZori {info.latest} {t('is out')}
       </button>
       <Button size="sm" variant="primary" onClick={() => useUpdates.getState().setDialogOpen(true)}>
-        Update
+        {t('Update')}
       </Button>
       <IconButton
-        label="Later"
+        label={t('Later')}
         size="sm"
         icon={<X size={14} />}
         onClick={() => useUpdates.getState().dismiss()}
@@ -48,14 +49,14 @@ export function UpdateDialog() {
   return (
     <Dialog
       open
-      title={info.available ? `WhatsZori ${info.latest}` : 'WhatsZori is up to date'}
+      title={info.available ? t('WhatsZori {0}', { 0: info.latest }) : 'WhatsZori is up to date'}
       onClose={busy ? () => {} : close}
       width={480}
       footer={
         info.available ? (
           <>
             <Button variant="ghost" disabled={busy} onClick={close}>
-              Later
+              {t('Later')}
             </Button>
             {info.canInstall ? (
               <Button
@@ -66,7 +67,9 @@ export function UpdateDialog() {
               >
                 {busy
                   ? 'Updating…'
-                  : `Update and restart${info.size ? ` (${formatFileSize(info.size)})` : ''}`}
+                  : t('Update and restart{0}', {
+                      0: info.size ? ` (${formatFileSize(info.size)})` : '',
+                    })}
               </Button>
             ) : (
               <Button
@@ -74,19 +77,19 @@ export function UpdateDialog() {
                 icon={<ExternalLink size={16} />}
                 onClick={() => void backend.system.openExternal(info.url)}
               >
-                Open the download page
+                {t('Open the download page')}
               </Button>
             )}
           </>
         ) : (
-          <Button onClick={close}>Close</Button>
+          <Button onClick={close}>{t('Close')}</Button>
         )
       }
     >
       {info.available ? (
         <>
           <p className="wz-update__lead">
-            You have {info.current}.{' '}
+            {t('You have')} {info.current}.{' '}
             {info.canInstall
               ? 'The new version is downloaded from GitHub, checked against its checksum, and WhatsZori restarts into it. Your chats and settings stay.'
               : 'WhatsZori can’t replace itself here (installed as a system package?), so get the new version from its page.'}
@@ -107,7 +110,9 @@ export function UpdateDialog() {
           {error && <p className="wz-update__error">{error}</p>}
         </>
       ) : (
-        <p className="wz-update__lead">You have the newest version, {info.current}.</p>
+        <p className="wz-update__lead">
+          {t('You have the newest version,')} {info.current}.
+        </p>
       )}
     </Dialog>
   );
@@ -123,8 +128,10 @@ export function UpdateSettings() {
   return (
     <div className="wz-update-settings">
       <Toggle
-        label="Check for updates automatically"
-        description="Asks GitHub a little after start and every few hours. Nothing is downloaded until you press Update."
+        label={t('Check for updates automatically')}
+        description={t(
+          'Asks GitHub a little after start and every few hours. Nothing is downloaded until you press Update.',
+        )}
         checked={on}
         onChange={(autoCheck) =>
           useSettings
@@ -142,15 +149,15 @@ export function UpdateSettings() {
             if (i) useUpdates.getState().setDialogOpen(true);
           }}
         >
-          Check for updates
+          {t('Check for updates')}
         </Button>
         <span className="wz-update-settings__status">
           {error
-            ? `Couldn’t check: ${error}`
+            ? t('Couldn’t check: {0}', { 0: error })
             : info
               ? info.available
                 ? `${info.latest} is available`
-                : `Up to date · checked ${formatDateTime(info.checkedAt)}`
+                : t('Up to date · checked {0}', { 0: formatDateTime(info.checkedAt) })
               : ''}
         </span>
       </div>

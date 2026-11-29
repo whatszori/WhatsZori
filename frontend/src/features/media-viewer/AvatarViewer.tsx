@@ -8,6 +8,7 @@ import { Avatar, Spinner, Tooltip, useLayer } from '../../ui';
 import './MediaViewer.css';
 import './AvatarViewer.css';
 
+import { t } from '../../i18n';
 // Someone's (or a group's) profile picture, full size, over everything; with save and copy.
 export function AvatarViewer() {
   const target = useUI((s) => s.avatarViewer);
@@ -27,17 +28,17 @@ function View({ jid, name, onClose }: { jid: string; name: string; onClose: () =
   const save = async () => {
     try {
       const path = await backend.media.saveAvatar(jid, name);
-      if (path) useToasts.getState().push({ kind: 'info', text: 'Profile picture saved' });
+      if (path) useToasts.getState().push({ kind: 'info', text: t('Profile picture saved') });
     } catch (err) {
-      toastError(err, 'Not saved');
+      toastError(err, t('Not saved'));
     }
   };
   const copy = async () => {
     try {
       await backend.media.copyAvatar(jid);
-      useToasts.getState().push({ kind: 'info', text: 'Profile picture copied' });
+      useToasts.getState().push({ kind: 'info', text: t('Profile picture copied') });
     } catch (err) {
-      toastError(err, 'Not copied');
+      toastError(err, t('Not copied'));
     }
   };
 
@@ -55,7 +56,7 @@ function View({ jid, name, onClose }: { jid: string; name: string; onClose: () =
           <Avatar name={name} jid={jid} size={36} />
           <div className="wz-viewer__who-text">
             <span className="wz-viewer__name">{name}</span>
-            <span className="wz-viewer__time">Profile picture</span>
+            <span className="wz-viewer__time">{t('Profile picture')}</span>
           </div>
         </div>
         <div className="wz-viewer__actions">
@@ -78,7 +79,7 @@ function View({ jid, name, onClose }: { jid: string; name: string; onClose: () =
               <span className="wz-viewer__sep" aria-hidden="true" />
             </>
           )}
-          <Btn label="Close" hint="Esc" onClick={onClose}>
+          <Btn label={t('Close')} hint="Esc" onClick={onClose}>
             <X size={20} />
           </Btn>
         </div>
@@ -101,7 +102,7 @@ function View({ jid, name, onClose }: { jid: string; name: string; onClose: () =
         {state === 'none' && (
           <div className="wz-avatar-viewer__none">
             <Avatar name={name} jid={undefined} size={160} />
-            <p>No profile picture, or it’s only visible to their contacts.</p>
+            <p>{t('No profile picture, or it’s only visible to their contacts.')}</p>
           </div>
         )}
       </div>

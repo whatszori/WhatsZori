@@ -3,6 +3,7 @@ package notify
 import (
 	"context"
 	"errors"
+	"github.com/whatszori/WhatsZori/internal/locale"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -191,12 +192,12 @@ func (f *Freedesktop) BuildArgs(t Toast, caps Caps) Args {
 		a.Actions = append(a.Actions, "default", "Open")
 		if t.Actions {
 			if caps.InlineReply {
-				a.Actions = append(a.Actions, inlineReplyKey, "Reply")
+				a.Actions = append(a.Actions, inlineReplyKey, locale.T("Reply"))
 				a.Hints["x-kde-reply-placeholder-text"] = dbus.MakeVariant("Reply…")
 			} else {
-				a.Actions = append(a.Actions, string(ActionReply), "Reply")
+				a.Actions = append(a.Actions, string(ActionReply), locale.T("Reply"))
 			}
-			a.Actions = append(a.Actions, string(ActionRead), "Mark as read")
+			a.Actions = append(a.Actions, string(ActionRead), locale.T("Mark as read"))
 		}
 	}
 	return a

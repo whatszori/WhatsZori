@@ -19,6 +19,7 @@ import { formatDuration } from '../../lib/format';
 import { Spinner } from '../../ui';
 import './VideoPlayer.css';
 
+import { t } from '../../i18n';
 const SPEEDS = [1, 1.5, 2, 0.5];
 const HIDE_AFTER = 2500;
 const SEEK_STEP = 5;
@@ -215,7 +216,7 @@ export function VideoPlayer({
       />
 
       {waiting && !ended && (
-        <span className="wz-player__spinner" aria-label="Loading">
+        <span className="wz-player__spinner" aria-label={t('Loading')}>
           <Spinner size={26} />
         </span>
       )}
@@ -236,7 +237,7 @@ export function VideoPlayer({
           className={`wz-player__track${scrub ? ' wz-player__track--active' : ''}`}
           role="slider"
           tabIndex={0}
-          aria-label="Seek"
+          aria-label={t('Seek')}
           aria-valuemin={0}
           aria-valuemax={Math.round(duration || 0)}
           aria-valuenow={Math.round(time)}
@@ -295,7 +296,7 @@ export function VideoPlayer({
               max={1}
               step={0.01}
               value={muted ? 0 : volume}
-              aria-label="Volume"
+              aria-label={t('Volume')}
               style={{ ['--wz-fill' as string]: `${(muted ? 0 : volume) * 100}%` }}
               onChange={(e) => {
                 const v = video.current!;
@@ -311,8 +312,8 @@ export function VideoPlayer({
           <button
             type="button"
             className="wz-player__btn wz-player__speed"
-            aria-label={`Playback speed ${speed}×`}
-            title="Playback speed"
+            aria-label={t('Playback speed {0}×', { 0: speed })}
+            title={t('Playback speed')}
             onClick={cycleSpeed}
           >
             {speed}×

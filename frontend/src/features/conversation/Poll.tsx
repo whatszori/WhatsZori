@@ -5,6 +5,7 @@ import { pluralize } from '../../lib/format';
 import { toastError } from '../../stores/toasts';
 import { Dialog } from '../../ui';
 
+import { t } from '../../i18n';
 // A poll in a bubble: the question, options with live counts, and our own vote.
 export function Poll({ m }: { m: Message }) {
   const poll = m.poll!;
@@ -26,7 +27,7 @@ export function Poll({ m }: { m: Message }) {
     try {
       await backend.messages.vote(m.pk, next);
     } catch (err) {
-      toastError(err, 'Vote not sent');
+      toastError(err, t('Vote not sent'));
     } finally {
       setBusy(false);
     }
@@ -41,7 +42,7 @@ export function Poll({ m }: { m: Message }) {
         {single
           ? 'Select one'
           : poll.selectable > 1
-            ? `Select up to ${poll.selectable}`
+            ? t('Select up to {0}', { 0: poll.selectable })
             : 'Select one or more'}
       </p>
       <ul className="wz-poll__options">
@@ -81,10 +82,12 @@ export function Poll({ m }: { m: Message }) {
         disabled={poll.totalVoters === 0}
         onClick={() => setDetails(true)}
       >
-        {poll.totalVoters ? `View votes · ${pluralize(poll.totalVoters, 'voter')}` : 'No votes yet'}
+        {poll.totalVoters
+          ? t('View votes · {0}', { 0: pluralize(poll.totalVoters, 'voter') })
+          : 'No votes yet'}
       </button>
 
-      <Dialog open={details} title="Poll details" onClose={() => setDetails(false)}>
+      <Dialog open={details} title={t('Poll details')} onClose={() => setDetails(false)}>
         <p className="wz-poll__name" dir="auto">
           {poll.name}
         </p>

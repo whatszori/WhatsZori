@@ -5,11 +5,12 @@ import { Button, Dialog, Segmented } from '../../ui';
 import { Group, Page, Row } from '../settings/sections/common';
 import './Voice.css';
 
+import { t } from '../../i18n';
 // Voice to text: whisper.cpp and a speech model, downloaded once, run on this computer.
 
 const MODELS = [
-  { value: 'base', label: 'Fast · 148 MB' },
-  { value: 'small', label: 'Accurate · 488 MB' },
+  { value: 'base', label: t('Fast · 148 MB') },
+  { value: 'small', label: t('Accurate · 488 MB') },
 ];
 
 function mb(n: number) {
@@ -43,7 +44,7 @@ function Installer({ onDone }: { onDone: () => void }) {
       await backend.voice.install(model);
       onDone();
     } catch (e) {
-      toastError(e, 'Download failed');
+      toastError(e, t('Download failed'));
     } finally {
       setBusy(false);
       setProgress(null);
@@ -52,7 +53,7 @@ function Installer({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="wz-voice-setup">
-      <Segmented label="Model" size="sm" value={model} options={MODELS} onChange={setModel} />
+      <Segmented label={t('Model')} size="sm" value={model} options={MODELS} onChange={setModel} />
       {busy && progress && progress.total > 0 ? (
         <div className="wz-voice-setup__progress">
           <progress value={progress.done} max={progress.total} />
@@ -82,10 +83,10 @@ export function VoiceSetupDialog({
 }) {
   const [state] = useVoiceState();
   return (
-    <Dialog open title="Voice to text" onClose={onClose} width={460}>
+    <Dialog open title={t('Voice to text')} onClose={onClose} width={460}>
       <p className="wz-voice-setup__about">{ABOUT}</p>
       {state && !state.supported ? (
-        <p className="wz-voice-setup__about">Not available on this system yet.</p>
+        <p className="wz-voice-setup__about">{t('Not available on this system yet.')}</p>
       ) : (
         <Installer onDone={onReady} />
       )}
@@ -97,10 +98,10 @@ export function VoiceSetupDialog({
 export function VoiceSection() {
   const [state, reload] = useVoiceState();
   return (
-    <Page title="Voice to text" lead={ABOUT}>
+    <Page title={t('Voice to text')} lead={ABOUT}>
       <Group>
         {!state ? null : !state.supported ? (
-          <p className="wz-voice-setup__about">Not available on this system yet.</p>
+          <p className="wz-voice-setup__about">{t('Not available on this system yet.')}</p>
         ) : state.ready ? (
           <Row
             label={`Ready · ${state.model === 'small' ? 'accurate model' : 'fast model'}`}
@@ -119,7 +120,7 @@ export function VoiceSection() {
                   .catch((e) => toastError(e))
               }
             >
-              Remove download
+              {t('Remove download')}
             </Button>
           </Row>
         ) : (
