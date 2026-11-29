@@ -264,3 +264,27 @@
   border-radius: 3px;
   background: color-mix(in srgb, var(--wz-text-primary) 9%, transparent);
 }
+
+/* ---- quick replies: "/" in the message box ---- */
+
+.wz-quick {
+  width: min(460px, calc(100% - 24px));
+}
+
+.wz-quick__key {
+  flex: none;
+  color: var(--wz-accent-text);
+  font-family: var(--wz-font-mono, ui-monospace, monospace);
+  font-size: var(--wz-font-size-sm);
+  font-weight: 600;
+}
+
+.wz-quick__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

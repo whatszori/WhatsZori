@@ -729,6 +729,8 @@ export interface AppSettings {
     kinds?: { changelog?: boolean; security?: boolean; tips?: boolean };
     lastRead?: number;
   };
+  // saved replies, typed as "/shortcut" (shared by every account)
+  quickReplies?: QuickReply[];
   ui: {
     sidebarWidth: number;
     // the chat list as a column of avatars
@@ -736,6 +738,12 @@ export interface AppSettings {
     // tabs above the chat list the user hid ('channels', 'communities')
     hiddenTabs?: string[];
   };
+}
+
+// a saved reply: "/shortcut" in the message box puts the text in
+export interface QuickReply {
+  shortcut: string;
+  text: string;
 }
 
 // a single-file CSS theme from <config>/themes, as listed by the Go side

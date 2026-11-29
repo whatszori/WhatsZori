@@ -6,7 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import {
+import { MessageSquareText,
   BarChart3,
   CalendarPlus,
   Check,
@@ -34,6 +34,7 @@ import { toastError } from '../../stores/toasts';
 import { VoiceRecorder, canRecord } from './VoiceRecorder';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { encodeMentions, useMentionPicker } from './mentions';
+import { useQuickReplies } from './quickReplies';
 import { hasFormatting, toWhatsApp } from '../../lib/markdown';
 import { LivePreview } from './LivePreview';
 import './Composer.css';
@@ -151,6 +152,16 @@ export function Composer({ chat }: { chat: Chat }) {
     });
   });
 
+  const quick = useQuickReplies(chat, (value, start, end) => {
+    const next = text.slice(0, start) + value + text.slice(end);
+    ui.setDraft(jid, next);
+    const caret = start + value.length;
+    requestAnimationFrame(() => {
+      ref.current?.focus();
+      ref.current?.setSelectionRange(caret, caret);
+    });
+  });
+
   const submit = () => {
     const value = text.trim();
     if (!value) return;
@@ -190,6 +201,7 @@ export function Composer({ chat }: { chat: Chat }) {
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing) return;
     if (mentions.onKeyDown(e)) return;
+    if (quick.onKeyDown(e)) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey) {
       const w = WRAP.find((x) => x.key === e.key.toLowerCase() && x.shift === e.shiftKey);
       if (w) {
@@ -246,6 +258,7 @@ export function Composer({ chat }: { chat: Chat }) {
     <div className="wz-composer">
       <ScheduledBar jid={jid} />
       {mentions.view}
+      {quick.view}
       {bar}
       {recording ? (
         <div className="wz-composer__row">
@@ -311,6 +324,29 @@ export function Composer({ chat }: { chat: Chat }) {
                 icon: <CalendarPlus size={16} />,
                 onSelect: () => setSendKind('event'),
               },
+              { kind: 'separator' as const, id: 'qs' },
+              {
+                id: 'quick',
+                label: quick.has ? 'Quick reply' : 'Set up quick replies…',
+                icon: <MessageSquareText size={16} />,
+                shortcut: quick.has ? '/' : undefined,
+                onSelect: () => {
+                  if (!quick.has) {
+                    useUI.getState().openSettings('quick-replies');
+                    return;
+                  }
+                  // a "/" at the caret opens the list
+                  const el = ref.current;
+                  const pos = el?.selectionStart ?? text.length;
+                  const pre = text.slice(0, pos);
+                  const add = pre && !/s$/.test(pre) ? ' /' : '/';
+                  insert(add);
+                  requestAnimationFrame(() => {
+                    const p = pos + add.length;
+                    quick.update(text.slice(0, pos) + add + text.slice(pos), p);
+                  });
+                },
+              },
             ]}
           />
           {sendKind && <SendDialog kind={sendKind} jid={jid} onClose={() => setSendKind(null)} />}
@@ -350,14 +386,19 @@ export function Composer({ chat }: { chat: Chat }) {
               onChange={(e) => {
                 ui.setDraft(jid, e.target.value);
                 mentions.update(e.target.value, e.target.selectionStart);
+                quick.update(e.target.value, e.target.selectionStart);
                 if (e.target.value && !state.editing) typing.typed();
                 else typing.stop();
               }}
               onKeyDown={onKeyDown}
-              onSelect={(e) =>
-                mentions.update(e.currentTarget.value, e.currentTarget.selectionStart)
-              }
-              onBlur={() => mentions.update('', null)}
+              onSelect={(e) => {
+                mentions.update(e.currentTarget.value, e.currentTarget.selectionStart);
+                quick.update(e.currentTarget.value, e.currentTarget.selectionStart);
+              }}
+              onBlur={() => {
+                mentions.update('', null);
+                quick.update('', null);
+              }}
               onScroll={(e) => {
                 if (previewRef.current) previewRef.current.scrollTop = e.currentTarget.scrollTop;
               }}

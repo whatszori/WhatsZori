@@ -10,6 +10,7 @@ export type RailPanel = 'chats' | 'calls' | 'status';
 export type SettingsSection =
   | 'profile'
   | 'accounts'
+  | 'quick-replies'
   | 'appearance'
   | 'notifications'
   | 'privacy'

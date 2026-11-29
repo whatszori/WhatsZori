@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Store,
   Users,
+  MessageSquareText,
 } from 'lucide-react';
 import type { SettingsSection } from '../../../stores/ui';
 import { AboutSection } from './AboutSection';
@@ -21,6 +22,7 @@ import { PrivacySection } from './PrivacySection';
 import { ProfileSection } from './ProfileSection';
 import { ThemesSection } from './ThemesSection';
 import { Page } from './common';
+import { QuickRepliesSection } from './QuickRepliesSection';
 import { AccountsSection } from '../../accounts/Accounts';
 
 export interface SectionInfo {
@@ -48,6 +50,12 @@ export const SECTIONS: SectionInfo[] = [
     label: 'Appearance',
     hint: 'Theme, accent, layout, text size',
     icon: <Palette size={18} />,
+  },
+  {
+    id: 'quick-replies',
+    label: 'Quick replies',
+    hint: 'Saved answers, typed as /shortcut',
+    icon: <MessageSquareText size={18} />,
   },
   {
     id: 'notifications',
@@ -93,6 +101,8 @@ export function SectionBody({ section }: { section: SettingsSection }) {
           <AccountsSection />
         </Page>
       );
+    case 'quick-replies':
+      return <QuickRepliesSection />;
     case 'notifications':
       return <NotificationsSection />;
     case 'privacy':
