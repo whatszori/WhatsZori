@@ -51,14 +51,27 @@ func TestInstallChecksAndUnpacks(t *testing.T) {
 	if err := e.Install(context.Background(), "base", nil); err == nil {
 		t.Fatal("a model with the wrong checksum was kept")
 	}
+	if s := e.State(); s.Installing || s.Error == "" {
+		t.Fatalf("the failure isn't in the state: %+v", s)
+	}
 	if _, err := os.Stat(filepath.Join(e.binDir(), "test-vad.exe")); err == nil {
 		t.Fatal("test programs were unpacked")
 	}
 	Models["base"] = asset{srv.URL + "/m.bin", sum(model), int64(len(model))}
-	if err := e.Install(context.Background(), "base", nil); err != nil {
+	// a window opened halfway through sees the download going
+	var mid State
+	err := e.Install(context.Background(), "base", func(done, total int64) {
+		if mid.Total == 0 {
+			mid = e.State()
+		}
+	})
+	if err != nil {
 		t.Fatal(err)
 	}
-	if s := e.State(); !s.Ready || s.Model != "base" {
+	if !mid.Installing || mid.Installed != "base" || mid.Total == 0 {
+		t.Fatalf("mid-download state: %+v", mid)
+	}
+	if s := e.State(); !s.Ready || s.Model != "base" || s.Installing || s.Error != "" {
 		t.Fatalf("state: %+v", s)
 	}
 	if _, err := e.Transcribe(context.Background(), []byte("RIFF"), "../x"); err == nil {

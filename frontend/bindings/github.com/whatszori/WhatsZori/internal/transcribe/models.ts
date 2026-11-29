@@ -13,9 +13,17 @@ export interface State {
     "model": string;
 
     /**
-     * downloading now
+     * downloading now, which model, how far
      */
     "installing": boolean;
+    "installModel"?: string;
+    "done": number;
+    "total": number;
+
+    /**
+     * why the last download failed ("" if it didn't)
+     */
+    "error"?: string;
 
     /**
      * the engine is the one already on the system (Linux)

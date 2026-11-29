@@ -971,5 +971,9 @@
   "you": "сіз",
   "“From” is after “To”.": "«Бастап» күні «Дейін» күнінен кейін тұр.",
   "No status updates.": "Күй жаңартулары жоқ.",
-  "No status updates in the last 24 hours.": "Соңғы 24 сағатта күй жаңартулары жоқ."
+  "No status updates in the last 24 hours.": "Соңғы 24 сағатта күй жаңартулары жоқ.",
+  "Ready · accurate model": "Дайын · дәл модель",
+  "Ready · fast model": "Дайын · жылдам модель",
+  "{0} of {1}": "{0} / {1}",
+  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Дауыстық хабарлар осы жерде, whisper.cpp арқылы мәтінге айналады: дыбыс бұл компьютерден шықпайды. Қозғалтқыш пен сөйлеу моделі қажет — олар whisper.cpp-тің GitHub және Hugging Face беттерінен бір рет жүктеліп, белгілі бақылау қосындыларымен тексеріледі. Кез келген тіл; үлкен модель аз қателеседі, бірақ ұзағырақ істейді."
 }

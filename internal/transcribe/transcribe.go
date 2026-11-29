@@ -53,8 +53,13 @@ type State struct {
 	Ready bool `json:"ready"`
 	// the model in use: base or small
 	Model string `json:"model"`
-	// downloading now
-	Installing bool `json:"installing"`
+	// downloading now, which model, how far
+	Installing bool   `json:"installing"`
+	Installed  string `json:"installModel,omitempty"`
+	Done       int64  `json:"done"`
+	Total      int64  `json:"total"`
+	// why the last download failed ("" if it didn't)
+	Error string `json:"error,omitempty"`
 	// the engine is the one already on the system (Linux)
 	System bool `json:"system"`
 	// supported on this OS
@@ -68,6 +73,10 @@ type Engine struct {
 
 	mu         sync.Mutex
 	installing bool
+	// the download in progress (or the last one), kept so a reopened window can pick it up
+	instModel   string
+	done, total int64
+	lastErr     string
 	// one transcription at a time: whisper uses every core
 	run sync.Mutex
 	// for tests
@@ -120,11 +129,15 @@ func supported() bool {
 
 func (e *Engine) State() State {
 	e.mu.Lock()
-	installing := e.installing
+	s := State{Installing: e.installing, Done: e.done, Total: e.total, Error: e.lastErr}
+	if e.installing {
+		s.Installed = e.instModel
+	}
 	e.mu.Unlock()
 	cli, system := e.cli()
 	name, _ := e.model()
-	return State{Ready: cli != "" && name != "", Model: name, Installing: installing, System: system, Supported: supported()}
+	s.Ready, s.Model, s.System, s.Supported = cli != "" && name != "", name, system, supported()
+	return s
 }
 
 // Install downloads the engine (unless there is one) and the model, checking both.
@@ -141,14 +154,27 @@ func (e *Engine) Install(ctx context.Context, model string, progress Progress) e
 		e.mu.Unlock()
 		return errors.New("already downloading")
 	}
-	e.installing = true
+	e.installing, e.instModel, e.done, e.total, e.lastErr = true, model, 0, 0, ""
 	e.mu.Unlock()
-	defer func() {
+	track := func(done, total int64) {
 		e.mu.Lock()
-		e.installing = false
+		e.done, e.total = done, total
 		e.mu.Unlock()
-	}()
+		if progress != nil {
+			progress(done, total)
+		}
+	}
+	err := e.install(ctx, model, m, track)
+	e.mu.Lock()
+	e.installing, e.done, e.total = false, 0, 0
+	if err != nil {
+		e.lastErr = err.Error()
+	}
+	e.mu.Unlock()
+	return err
+}
 
+func (e *Engine) install(ctx context.Context, model string, m asset, progress Progress) error {
 	var total, base int64
 	cli, _ := e.cli()
 	eng := engines[runtime.GOOS]
@@ -181,8 +207,16 @@ func (e *Engine) Install(ctx context.Context, model string, progress Progress) e
 	return e.fetchTo(ctx, m, dst, report)
 }
 
-// Remove deletes the engine and models we downloaded.
-func (e *Engine) Remove() error { return os.RemoveAll(e.dir) }
+// Remove deletes the engine and models we downloaded (not halfway through a download).
+func (e *Engine) Remove() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.installing {
+		return errors.New("wait for the download to finish")
+	}
+	e.lastErr = ""
+	return os.RemoveAll(e.dir)
+}
 
 func (e *Engine) get(ctx context.Context, url string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)

@@ -758,7 +758,13 @@ export interface VoiceState {
   // the engine and a model are downloaded
   ready: boolean;
   model: string;
+  // a download going on (it carries on with the window closed), which model, how far
   installing: boolean;
+  installModel?: string;
+  done: number;
+  total: number;
+  // why the last download failed
+  error?: string;
   // using a whisper-cli already on the system (Linux)
   system: boolean;
   supported: boolean;

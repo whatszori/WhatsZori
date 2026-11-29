@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend, type VoiceState } from '../../api';
 import { toastError } from '../../stores/toasts';
 import { Button, Dialog, Segmented } from '../../ui';
@@ -19,59 +19,96 @@ function mb(n: number) {
 
 function useVoiceState() {
   const [state, setState] = useState<VoiceState | null>(null);
-  const reload = () =>
-    void backend.voice
-      .state()
-      .then(setState)
-      .catch(() => {});
-  useEffect(reload, []);
+  const reload = useCallback(
+    () =>
+      void backend.voice
+        .state()
+        .then(setState)
+        .catch(() => {}),
+    [],
+  );
+  useEffect(reload, [reload]);
   return [state, reload] as const;
 }
 
-// the download, with its progress
-function Installer({ onDone }: { onDone: () => void }) {
-  const [model, setModel] = useState('base');
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+// the download, with its progress. It runs in Go and carries on with the window closed, so a
+// reopened window picks it up from the state instead of starting another one.
+function Installer({
+  state,
+  reload,
+  onDone,
+}: {
+  state: VoiceState;
+  reload: () => void;
+  onDone: () => void;
+}) {
+  const [model, setModel] = useState(state.installModel || 'base');
+  const [starting, setStarting] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(
+    state.installing ? { done: state.done, total: state.total } : null,
+  );
   useEffect(
     () => backend.on('voice:progress', (p) => setProgress({ done: p.done, total: p.total })),
     [],
   );
+  const running = starting || state.installing;
+
+  // picked up halfway: watch for the end, since the call that started it isn't ours
+  useEffect(() => {
+    if (!state.installing || starting) return;
+    const id = window.setInterval(reload, 1500);
+    return () => window.clearInterval(id);
+  }, [state.installing, starting, reload]);
+  const wasInstalling = useRef(state.installing);
+  useEffect(() => {
+    if (wasInstalling.current && !state.installing && !starting) {
+      setProgress(null);
+      if (state.ready) onDone();
+      else if (state.error) toastError(new Error(state.error), t('Download failed'));
+    }
+    wasInstalling.current = state.installing;
+  }, [state.installing, state.ready, state.error, starting, onDone]);
 
   const install = async () => {
-    setBusy(true);
+    setStarting(true);
     try {
       await backend.voice.install(model);
       onDone();
     } catch (e) {
       toastError(e, t('Download failed'));
     } finally {
-      setBusy(false);
+      setStarting(false);
       setProgress(null);
+      reload();
     }
   };
 
   return (
     <div className="wz-voice-setup">
-      <Segmented label={t('Model')} size="sm" value={model} options={MODELS} onChange={setModel} />
-      {busy && progress && progress.total > 0 ? (
+      <Segmented
+        label={t('Model')}
+        size="sm"
+        value={running && state.installModel ? state.installModel : model}
+        options={MODELS}
+        onChange={(m) => !running && setModel(m)}
+      />
+      {running && progress && progress.total > 0 ? (
         <div className="wz-voice-setup__progress">
           <progress value={progress.done} max={progress.total} />
-          <span>
-            {mb(progress.done)} of {mb(progress.total)}
-          </span>
+          <span>{t('{0} of {1}', { 0: mb(progress.done), 1: mb(progress.total) })}</span>
         </div>
       ) : (
-        <Button variant="primary" disabled={busy} onClick={() => void install()}>
-          {busy ? t('Starting…') : t('Download')}
+        <Button variant="primary" disabled={running} onClick={() => void install()}>
+          {running ? t('Starting…') : t('Download')}
         </Button>
       )}
     </div>
   );
 }
 
-const ABOUT =
-  'Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.';
+const ABOUT = t(
+  'Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.',
+);
 
 // asked for the first time someone presses "Transcribe"
 export function VoiceSetupDialog({
@@ -81,14 +118,14 @@ export function VoiceSetupDialog({
   onClose: () => void;
   onReady: () => void;
 }) {
-  const [state] = useVoiceState();
+  const [state, reload] = useVoiceState();
   return (
     <Dialog open title={t('Voice to text')} onClose={onClose} width={460}>
       <p className="wz-voice-setup__about">{ABOUT}</p>
-      {state && !state.supported ? (
+      {!state ? null : !state.supported ? (
         <p className="wz-voice-setup__about">{t('Not available on this system yet.')}</p>
       ) : (
-        <Installer onDone={onReady} />
+        <Installer state={state} reload={reload} onDone={onReady} />
       )}
     </Dialog>
   );
@@ -104,7 +141,7 @@ export function VoiceSection() {
           <p className="wz-voice-setup__about">{t('Not available on this system yet.')}</p>
         ) : state.ready ? (
           <Row
-            label={`Ready · ${state.model === 'small' ? 'accurate model' : 'fast model'}`}
+            label={state.model === 'small' ? t('Ready · accurate model') : t('Ready · fast model')}
             description={
               state.system
                 ? t(
@@ -128,7 +165,7 @@ export function VoiceSection() {
             </Button>
           </Row>
         ) : (
-          <Installer onDone={reload} />
+          <Installer state={state} reload={reload} onDone={reload} />
         )}
       </Group>
     </Page>

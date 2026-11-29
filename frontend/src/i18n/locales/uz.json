@@ -971,5 +971,9 @@
   "you": "siz",
   "“From” is after “To”.": "“Kimdan” “Kimga”dan keyin turibdi.",
   "No status updates.": "Status yangilanishlari yoʻq.",
-  "No status updates in the last 24 hours.": "Oxirgi 24 soatda status yangilanishlari yoʻq."
+  "No status updates in the last 24 hours.": "Oxirgi 24 soatda status yangilanishlari yoʻq.",
+  "Ready · accurate model": "Tayyor · aniq model",
+  "Ready · fast model": "Tayyor · tezkor model",
+  "{0} of {1}": "{0} / {1}",
+  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Ovozli xabarlar shu yerning oʻzida, whisper.cpp yordamida matnga aylanadi: ovoz bu kompyuterdan chiqmaydi. Dvijok va nutq modeli kerak — ular whisper.cpp’ning GitHub va Hugging Face sahifalaridan bir marta yuklab olinadi va maʼlum nazorat summalari bilan tekshiriladi. Istalgan til; katta model kamroq xato qiladi, lekin uzoqroq ishlaydi."
 }

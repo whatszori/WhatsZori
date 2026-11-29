@@ -1320,6 +1320,8 @@ export class MockBackend implements Backend {
       ready: false,
       model: '',
       installing: false,
+      done: 0,
+      total: 0,
       system: false,
       supported: false,
     }),
