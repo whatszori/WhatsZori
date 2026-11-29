@@ -5,7 +5,7 @@ import { toastError } from './toasts';
 import { useUI } from './ui';
 
 // the tabs above the chat list
-export type ChatSection = 'chats' | 'channels' | 'communities';
+export type ChatSection = 'chats' | 'channels' | 'communities' | 'all';
 
 interface ChatsState {
   chats: Record<JID, Chat>;

@@ -21,8 +21,31 @@ export function Add(): $CancellablePromise<string> {
     return $Call.ByID(2033920443);
 }
 
+/**
+ * Feed is the chats of every account the window isn't showing (newest first per account; the
+ * window merges them with its own).
+ */
+export function Feed(): $CancellablePromise<domain$0.FeedChat[] | null> {
+    return $Call.ByID(3677368324);
+}
+
 export function List(): $CancellablePromise<domain$0.Account[] | null> {
     return $Call.ByID(120103536);
+}
+
+/**
+ * Messages is a page of another account's chat.
+ */
+export function Messages(id: string, jid: string, beforePk: string, limit: number): $CancellablePromise<domain$0.MessagePage> {
+    return $Call.ByID(2669370692, id, jid, beforePk, limit);
+}
+
+/**
+ * ReadChat marks another account's chat read; core.MarkChatRead goes through that account's
+ * privacy gate, so its ghost mode decides whether blue ticks go out.
+ */
+export function ReadChat(id: string, jid: string): $CancellablePromise<void> {
+    return $Call.ByID(2355085386, id, jid);
 }
 
 /**
@@ -34,6 +57,14 @@ export function Remove(id: string): $CancellablePromise<void> {
 
 export function Rename(id: string, label: string): $CancellablePromise<void> {
     return $Call.ByID(2355814026, id, label);
+}
+
+/**
+ * SendText answers in another account's chat, through that account (its own rate limit and
+ * ghost mode).
+ */
+export function SendText(id: string, jid: string, text: string): $CancellablePromise<domain$0.Message> {
+    return $Call.ByID(2211355349, id, jid, text);
 }
 
 /**

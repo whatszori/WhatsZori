@@ -1,6 +1,7 @@
 import { useMemo, useRef, type PointerEvent as RPointerEvent, type KeyboardEvent } from 'react';
 import { ChatListPane } from '../features/chat-list/ChatListPane';
 import { Conversation } from '../features/conversation/Conversation';
+import { ForeignChatView } from '../features/accounts/Unified';
 import { NewsView } from '../features/news/NewsView';
 import { NEWS_JID } from '../stores/news';
 import { UpdateDialog } from '../features/updates/Updates';
@@ -122,13 +123,15 @@ export function MainLayout() {
   const width = useUI((s) => (s.sidebarCompact ? SIDEBAR_COMPACT : s.sidebarWidth));
   const view = useUI((s) => s.view);
   const activeChat = useUI((s) => s.activeChat);
+  const foreign = useUI((s) => s.foreign);
   const railPanel = useUI((s) => s.railPanel);
   const settingsSection = useUI((s) => s.settingsSection);
   const rail = useSettings((s) => s.settings.appearance.layout === 'rail');
   useGlobalShortcuts();
 
-  const conversation =
-    activeChat === NEWS_JID ? (
+  const conversation = foreign ? (
+    <ForeignChatView key={foreign.account + foreign.jid} chat={foreign} />
+  ) : activeChat === NEWS_JID ? (
       <NewsView />
     ) : activeChat ? (
       <Conversation key={activeChat} jid={activeChat} />

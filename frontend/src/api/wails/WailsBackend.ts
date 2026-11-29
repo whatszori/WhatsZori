@@ -71,6 +71,7 @@ import type {
   UserTheme,
   LocationDraft,
   LockState,
+  FeedChat,
   VoiceState,
   Account,
   UpdateInfo,
@@ -430,6 +431,20 @@ export class WailsBackend implements Backend {
     switch: (id: string) => Accounts.Switch(id),
     rename: (id: string, label: string) => Accounts.Rename(id, label),
     remove: (id: string) => Accounts.Remove(id),
+    feed: async (): Promise<FeedChat[]> =>
+      ((await Accounts.Feed()) ?? []).map((f) => ({ ...f, chat: as<Chat>(f.chat) })),
+    messages: async (
+      id: string,
+      jid: JID,
+      beforePk: MessagePK | null,
+      limit: number,
+    ): Promise<MessagePage> => {
+      const page = await Accounts.Messages(id, jid, beforePk ?? '', limit);
+      return { messages: (page.messages ?? []).map(message), hasMore: page.hasMore };
+    },
+    sendText: async (id: string, jid: JID, text: string) =>
+      message(await Accounts.SendText(id, jid, text)),
+    markRead: (id: string, jid: JID) => Accounts.ReadChat(id, jid),
     takePending: async () => {
       const p = await Accounts.TakePending();
       return p ? { chatJid: p.chatJid, pk: p.pk, reply: p.reply } : null;

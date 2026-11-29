@@ -415,6 +415,15 @@ export interface ExportProgressEvent {
     "phase": string;
 }
 
+/**
+ * FeedChat is a chat of an account the window isn't showing, for the "All numbers" list.
+ */
+export interface FeedChat {
+    "accountId": string;
+    "accountLabel": string;
+    "chat": Chat;
+}
+
 export interface GhostSettings {
     "hideOnline": boolean;
     "hideTyping": boolean;

@@ -382,6 +382,45 @@ func (m *Manager) SetDesktop(ctx context.Context, d notify.Desktop, focused func
 	}
 }
 
+// Core is one account's core (nil if there's no such account, or it isn't open).
+func (m *Manager) Core(id string) *core.Core { return m.core(id) }
+
+// Others are the ids of the accounts the window isn't showing, with their labels.
+func (m *Manager) Others() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []string
+	for _, e := range m.list {
+		if e.ID != m.active && m.cores[e.ID] != nil {
+			out = append(out, e.ID)
+		}
+	}
+	return out
+}
+
+// Label is how the window names an account: its label, else its name or number.
+func (m *Manager) Label(id string) string {
+	m.mu.Lock()
+	var l string
+	for _, e := range m.list {
+		if e.ID == id {
+			l = e.Label
+		}
+	}
+	c := m.cores[id]
+	m.mu.Unlock()
+	if l != "" || c == nil {
+		return l
+	}
+	if st := c.Mgr.Status(); st.Me != nil {
+		if st.Me.Name != "" {
+			return st.Me.Name
+		}
+		return st.Me.Phone
+	}
+	return ""
+}
+
 func (m *Manager) entries() []entry {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -555,6 +594,9 @@ func (m *Manager) label(id string) string {
 	}
 	return ""
 }
+
+// Changed asks for the accounts list to be sent again (unread counts moved).
+func (m *Manager) Changed() { m.changed() }
 
 func (m *Manager) changed() {
 	select {

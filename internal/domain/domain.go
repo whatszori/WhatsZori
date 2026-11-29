@@ -863,3 +863,10 @@ type BackupProgress struct {
 	Total int64  `json:"total"`
 	Error string `json:"error,omitempty"`
 }
+
+// FeedChat is a chat of an account the window isn't showing, for the "All numbers" list.
+type FeedChat struct {
+	AccountID    string `json:"accountId"`
+	AccountLabel string `json:"accountLabel"`
+	Chat         Chat   `json:"chat"`
+}

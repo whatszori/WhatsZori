@@ -731,6 +731,8 @@ export interface AppSettings {
     kinds?: { changelog?: boolean; security?: boolean; tips?: boolean };
     lastRead?: number;
   };
+  // several numbers: "All numbers" puts every account's chats in one list
+  accounts?: { unified?: boolean };
   // saved replies, typed as "/shortcut" (shared by every account)
   quickReplies?: QuickReply[];
   ui: {
@@ -740,6 +742,13 @@ export interface AppSettings {
     // tabs above the chat list the user hid ('channels', 'communities')
     hiddenTabs?: string[];
   };
+}
+
+// a chat of an account the window isn't showing (the "All numbers" list)
+export interface FeedChat {
+  accountId: string;
+  accountLabel: string;
+  chat: Chat;
 }
 
 // voice to text (whisper.cpp on this computer)

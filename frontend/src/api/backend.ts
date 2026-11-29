@@ -35,6 +35,7 @@ import type {
   SearchHit,
   LocationDraft,
   LockState,
+  FeedChat,
   VoiceState,
   Account,
   UpdateInfo,
@@ -322,6 +323,11 @@ export interface AccountService {
   rename(id: string, label: string): Promise<void>;
   // unlinks it and deletes its data from this computer; not the first one
   remove(id: string): Promise<void>;
+  // the other accounts' chats, for "All numbers"
+  feed(): Promise<FeedChat[]>;
+  messages(id: string, jid: JID, beforePk: MessagePK | null, limit: number): Promise<MessagePage>;
+  sendText(id: string, jid: JID, text: string): Promise<Message>;
+  markRead(id: string, jid: JID): Promise<void>;
   // the chat a notification of another account asked to open, once
   takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
 }

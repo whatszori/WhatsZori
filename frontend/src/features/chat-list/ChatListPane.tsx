@@ -23,6 +23,7 @@ import { SectionTabs, useSectionTabs } from './SectionTabs';
 import { useNewsChat } from '../../stores/news';
 import { UpdateBanner } from '../updates/Updates';
 import { AccountSwitcher } from '../accounts/Accounts';
+import { UnifiedList } from '../accounts/Unified';
 import { useChats } from '../../stores/chats';
 import { useUI } from '../../stores/ui';
 import { IconButton, Input, Logo, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
@@ -44,7 +45,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
   const picked = useChats((s) => s.section);
   // a tab that went away (hidden, or nothing in it anymore) falls back to chats
   const section = tabs.includes(picked) ? picked : 'chats';
-  const filter: ChatFilter = section === 'chats' ? chipFilter : section;
+  const filter: ChatFilter = section === 'chats' || section === 'all' ? chipFilter : section;
   const query = useChats((s) => s.query);
   const showArchived = useChats((s) => s.showArchived);
   const { setQuery, setShowArchived } = useChats.getState();
@@ -255,8 +256,14 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
         {!showArchived && section === 'chats' && <FilterChips />}
       </div>
 
-      <ChatList view={list} showArchived={showArchived} query={query} filter={filter} />
-      {searching && <MessageHits query={query} />}
+      {section === 'all' && !showArchived ? (
+        <UnifiedList query={query} />
+      ) : (
+        <>
+          <ChatList view={list} showArchived={showArchived} query={query} filter={filter} />
+          {searching && <MessageHits query={query} />}
+        </>
+      )}
 
       <UpdateBanner />
       <NewChatDialog />

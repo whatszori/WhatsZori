@@ -121,6 +121,7 @@ export type Checks = [
   Assert<SameKeys<T.UpdateInfo, Go.UpdateInfo>>,
   Assert<SameKeys<T.Account, Go.Account>>,
   Assert<SameKeys<T.LockState, Go.LockState>>,
+  Assert<SameKeys<T.FeedChat, Go.FeedChat>>,
   Assert<SameKeys<T.BackupProgress, Go.BackupProgress>>,
   Assert<SameKeys<T.VoiceState, GoVoice>>,
   Assert<SameKeys<Payload<'lock:changed'>, Go.LockChangedEvent>>,

@@ -51,6 +51,13 @@ const EMPTY_COMPOSER: ComposerState = {
   mentions: {},
 };
 
+export interface ForeignChat {
+  account: string;
+  accountLabel: string;
+  jid: JID;
+  name: string;
+}
+
 interface UIState {
   view: View;
   settingsSection: SettingsSection;
@@ -61,6 +68,9 @@ interface UIState {
   // whose info it shows; null = the open chat. A group member clicked in a group, for example
   infoJid: JID | null;
   activeChat: JID | null;
+  // a chat of another account, open from "All numbers" (instead of activeChat)
+  foreign: ForeignChat | null;
+  openForeign(f: ForeignChat | null): void;
   railPanel: RailPanel;
   sidebarWidth: number;
   // the chat list shrunk to a column of avatars
@@ -129,6 +139,8 @@ export const useUI = create<UIState>((set, get) => {
     chatInfoOpen: false,
     infoJid: null,
     activeChat: null,
+    foreign: null,
+    openForeign: (foreign) => set({ foreign, activeChat: null, view: 'chats' }),
     railPanel: 'chats',
     sidebarWidth: DEFAULT_SETTINGS.ui.sidebarWidth,
     sidebarCompact: false,
@@ -158,6 +170,7 @@ export const useUI = create<UIState>((set, get) => {
     openChat: (jid) =>
       set((s) => ({
         activeChat: jid,
+        foreign: null,
         chatSearchOpen: s.activeChat === jid ? s.chatSearchOpen : false,
         selection: s.activeChat === jid ? s.selection : null,
         view: 'chats',

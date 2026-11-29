@@ -56,6 +56,16 @@ export function startAccounts(): () => void {
     // a notification of another account was clicked: Go switched, the page follows
     backend.on('account:switched', () => window.location.reload()),
   ];
+  // "Open in its account" from All numbers: the chat to open once switched
+  try {
+    const jid = sessionStorage.getItem('wz-open-after-switch');
+    if (jid) {
+      sessionStorage.removeItem('wz-open-after-switch');
+      useUI.getState().openChat(jid);
+    }
+  } catch {
+    // no storage: nothing to open
+  }
   // the chat that notification was about
   void backend.accounts
     .takePending()

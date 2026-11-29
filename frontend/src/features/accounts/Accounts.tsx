@@ -4,14 +4,25 @@ import { backend, type Account } from '../../api';
 import { accountTitle, useAccounts, useOtherUnread } from '../../stores/accounts';
 import { toastError } from '../../stores/toasts';
 import { useUI } from '../../stores/ui';
-import { Avatar, Button, Dialog, IconButton, Input, Menu, type PopoverAnchor } from '../../ui';
+import {
+  Avatar,
+  Button,
+  Dialog,
+  IconButton,
+  Input,
+  Menu,
+  Toggle,
+  type PopoverAnchor,
+} from '../../ui';
+import { useSettings } from '../../stores/settings';
 import './Accounts.css';
 
 // Several numbers in one app: a switcher (the sidebar), and their list in Settings → Accounts.
 
 function subtitle(a: Account): string {
   if (a.state !== 'logged-in') return 'Not linked: scan the QR code';
-  if (a.conn !== 'connected') return `${a.phone || ''} · ${a.conn === 'connecting' ? 'connecting' : 'offline'}`;
+  if (a.conn !== 'connected')
+    return `${a.phone || ''} · ${a.conn === 'connecting' ? 'connecting' : 'offline'}`;
   return a.label && a.name ? `${a.name} · ${a.phone}` : a.phone || '';
 }
 
@@ -24,7 +35,9 @@ export function AccountSwitcher({ rail = false }: { rail?: boolean }) {
     <>
       <span className={`wz-acc-switch${rail ? ' wz-acc-switch--rail' : ''}`}>
         <IconButton
-          label={list.length > 1 ? `Accounts · ${current ? accountTitle(current) : ''}` : 'Accounts'}
+          label={
+            list.length > 1 ? `Accounts · ${current ? accountTitle(current) : ''}` : 'Accounts'
+          }
           icon={<Users size={rail ? 20 : 18} />}
           aria-haspopup="menu"
           aria-expanded={!!menu}
@@ -73,6 +86,7 @@ export function AccountSwitcher({ rail = false }: { rail?: boolean }) {
 // Settings → Accounts
 export function AccountsSection() {
   const list = useAccounts((s) => s.list);
+  const unified = useSettings((s) => !!s.settings.accounts?.unified);
   const [renaming, setRenaming] = useState<Account | null>(null);
   const [removing, setRemoving] = useState<Account | null>(null);
   const reload = () => void useAccounts.getState().load();
@@ -113,6 +127,18 @@ export function AccountsSection() {
       <Button icon={<Plus size={16} />} onClick={() => void useAccounts.getState().add()}>
         Add an account
       </Button>
+      {list.length > 1 && (
+        <Toggle
+          label="All numbers in one list"
+          description="Adds an “All numbers” tab above the chat list: every account’s chats together, each marked with its account. Another account’s chat opens right there to read and answer; switch for photos and the rest."
+          checked={unified}
+          onChange={(on) =>
+            useSettings
+              .getState()
+              .update((s) => ({ ...s, accounts: { ...s.accounts, unified: on } }))
+          }
+        />
+      )}
       {renaming && (
         <RenameDialog
           account={renaming}

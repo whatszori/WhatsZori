@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import { EyeOff } from 'lucide-react';
 import { useChats, type ChatSection } from '../../stores/chats';
 import { useSettings } from '../../stores/settings';
+import { useAccounts } from '../../stores/accounts';
 import { Menu, type PopoverAnchor } from '../../ui';
 import './SectionTabs.css';
 
@@ -14,6 +15,7 @@ const LABELS: Record<ChatSection, string> = {
   chats: 'Chats',
   channels: 'Channels',
   communities: 'Communities',
+  all: 'All numbers',
 };
 
 // one empty list, so the selector returns the same thing every time
@@ -41,6 +43,10 @@ export function useSectionTabs(): ChatSection[] {
   const tabs: ChatSection[] = ['chats'];
   if (hasChannels && !hidden.includes('channels')) tabs.push('channels');
   if (hasCommunities && !hidden.includes('communities')) tabs.push('communities');
+  // several numbers, and the user asked for them in one list
+  const unified = useSettings((s) => !!s.settings.accounts?.unified);
+  const several = useAccounts((s) => s.list.length > 1);
+  if (unified && several) tabs.push('all');
   return tabs;
 }
 
@@ -48,7 +54,7 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
   const section = useChats((s) => s.section);
   const setSection = useChats((s) => s.setSection);
   const unread = useChats((s) => {
-    const n: Record<ChatSection, number> = { chats: 0, channels: 0, communities: 0 };
+    const n: Record<ChatSection, number> = { chats: 0, channels: 0, communities: 0, all: 0 };
     for (const c of Object.values(s.chats)) {
       if (!c.unread || c.archived || c.muted) continue;
       if (c.channel) n.channels++;
@@ -62,7 +68,8 @@ export function SectionTabs({ tabs }: { tabs: ChatSection[] }) {
   if (tabs.length < 2) return null;
 
   const onContext = (tab: ChatSection) => (e: MouseEvent<HTMLButtonElement>) => {
-    if (tab === 'chats') return;
+    // "All numbers" is turned off in Settings → Accounts
+    if (tab === 'chats' || tab === 'all') return;
     e.preventDefault();
     setMenu({ tab, anchor: { x: e.clientX, y: e.clientY } });
   };

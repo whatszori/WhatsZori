@@ -43,6 +43,7 @@ export type {
     EventInfo,
     ExportOptions,
     ExportProgressEvent,
+    FeedChat,
     GhostSettings,
     GroupEvent,
     GroupMember,

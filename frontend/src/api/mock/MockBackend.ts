@@ -37,6 +37,7 @@ import type {
   EventDraft,
   Account,
   LockState,
+  FeedChat,
   VoiceState,
   UpdateInfo,
   NewsItem,
@@ -1386,6 +1387,12 @@ export class MockBackend implements Backend {
     remove: async (): Promise<void> => {
       throw new Error('More accounts work in the desktop app');
     },
+    feed: async (): Promise<FeedChat[]> => [],
+    messages: async (): Promise<MessagePage> => ({ messages: [], hasMore: false }),
+    sendText: async (): Promise<Message> => {
+      throw new Error('More accounts work in the desktop app');
+    },
+    markRead: async (): Promise<void> => undefined,
     takePending: async () => null,
   };
 
