@@ -1,5 +1,4 @@
 [
-  " in the last 24 hours",
   "). If you didn’t expect a new publisher, don’t allow it.",
   ". A later version signed with another key will have to be allowed again.",
   "1 hour",
@@ -472,7 +471,8 @@
   "No plugins yet. Each plugin is a folder with a manifest.json and its script.",
   "No profile picture, or it’s only visible to their contacts.",
   "No results",
-  "No status updates",
+  "No status updates in the last 24 hours.",
+  "No status updates.",
   "No text",
   "No themes yet.",
   "No voice messages",

@@ -80,8 +80,7 @@ export function StatusView() {
         </div>
         {groups && groups.length === 0 && (
           <p className="wz-status__empty">
-            {t('No status updates')}
-            {all ? '' : t(' in the last 24 hours')}.
+            {all ? t('No status updates.') : t('No status updates in the last 24 hours.')}
           </p>
         )}
         <ul className="wz-status__people">
