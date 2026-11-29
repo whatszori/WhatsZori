@@ -56,6 +56,7 @@ type Core struct {
 	JIDs           *wa.JIDs
 	Emit           *events.Batcher
 	settings       *settings.Store
+	privacyKey     string
 	log            *slog.Logger
 	cancel         context.CancelFunc
 
@@ -85,6 +86,8 @@ type Options struct {
 	NoConnect bool
 	Out       events.Emitter
 	Log       *slog.Logger
+	// where this account keeps ghost mode in settings.json; empty means "privacy"
+	PrivacyKey string
 }
 
 func New(ctx context.Context, o Options) (*Core, error) {
@@ -100,12 +103,19 @@ func New(ctx context.Context, o Options) (*Core, error) {
 		db.Close()
 		return nil, err
 	}
-	c := &Core{Paths: o.Paths, DB: db, Session: sess, settings: o.Settings, log: o.Log}
+	if o.PrivacyKey == "" {
+		o.PrivacyKey = KeyPrivacy
+	}
+	c := &Core{Paths: o.Paths, DB: db, Session: sess, settings: o.Settings, log: o.Log, privacyKey: o.PrivacyKey}
 	c.Emit = events.NewBatcher(o.Out, 50*time.Millisecond, 200)
 
+	// an account without its own ghost mode yet starts from the first account's
 	var ghost domain.GhostSettings
-	if !o.Settings.Decode(KeyPrivacy, &ghost) {
+	if !o.Settings.Decode(o.PrivacyKey, &ghost) && !o.Settings.Decode(KeyPrivacy, &ghost) {
 		ghost = domain.DefaultGhost()
+	}
+	if ghost.GhostChats == nil {
+		ghost.GhostChats = []string{}
 	}
 	c.Gate = privacy.New(ingest.Reads{DB: db}, ghost)
 
@@ -200,7 +210,7 @@ func (c *Core) SetGhost(ctx context.Context, g domain.GhostSettings) error {
 	if err := c.Gate.SetGhost(ctx, g); err != nil {
 		c.log.Warn("apply ghost mode", "error", redact.Digits(err.Error()))
 	}
-	return c.settings.Set(KeyPrivacy, c.Gate.Ghost())
+	return c.settings.Set(c.privacyKey, c.Gate.Ghost())
 }
 
 func (c *Core) View(ctx context.Context) repo.View { return repo.View{Me: c.In.Me(ctx)} }

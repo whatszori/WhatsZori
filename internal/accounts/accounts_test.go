@@ -111,3 +111,41 @@ func TestAccounts(t *testing.T) {
 	}
 	m2.Stop()
 }
+
+func TestPrivacyPerAccount(t *testing.T) {
+	ctx := context.Background()
+	m := open(t, t.TempDir(), &rec{})
+	defer m.Stop()
+	g := m.Main().Gate.Ghost()
+	g.HideOnline = true
+	if err := m.Main().SetGhost(ctx, g); err != nil {
+		t.Fatal(err)
+	}
+	id, err := m.Add(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := m.cores[id]
+	// a new number starts from the first one's ghost mode, then goes its own way
+	if !other.Gate.Ghost().HideOnline {
+		t.Fatal("a new account didn't start from the first one's ghost mode")
+	}
+	g2 := other.Gate.Ghost()
+	g2.HideOnline = false
+	g2.HideTyping = true
+	if err := other.SetGhost(ctx, g2); err != nil {
+		t.Fatal(err)
+	}
+	if !m.Main().Gate.Ghost().HideOnline || m.Main().Gate.Ghost().HideTyping {
+		t.Fatal("changing one account's ghost mode changed the first one's")
+	}
+	if _, ok := m.o.Settings.Get(PrivacyKey(id)); !ok {
+		t.Fatal("the account's ghost mode wasn't saved under its own key")
+	}
+	if err := m.Remove(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := m.o.Settings.Get(PrivacyKey(id)); ok {
+		t.Fatal("a removed account's ghost mode stayed in settings")
+	}
+}

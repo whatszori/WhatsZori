@@ -137,6 +137,7 @@ func (m *Manager) open(ctx context.Context, id string) (*core.Core, error) {
 	c, err := core.New(ctx, core.Options{
 		Paths: p, Settings: m.o.Settings, Version: m.o.Version, NoConnect: m.o.NoConnect,
 		Out: gate{m: m, id: id, out: m.o.Out}, Log: m.o.Log.With("account", id),
+		PrivacyKey: PrivacyKey(id),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("account %s: %w", id, err)
@@ -151,6 +152,14 @@ func (m *Manager) open(ctx context.Context, id string) (*core.Core, error) {
 }
 
 // Current is the active account's core: what the window shows and the services act on.
+// PrivacyKey is where an account keeps its own ghost mode: each number has its own.
+func PrivacyKey(id string) string {
+	if id == MainID {
+		return core.KeyPrivacy
+	}
+	return core.KeyPrivacy + "@" + id
+}
+
 func (m *Manager) Current() *core.Core {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -333,6 +342,7 @@ func (m *Manager) Remove(ctx context.Context, id string) error {
 	if err := os.RemoveAll(m.paths(id).Root); err != nil {
 		m.o.Log.Warn("remove account folder", "error", err)
 	}
+	_ = m.o.Settings.Delete(PrivacyKey(id))
 	m.changed()
 	return m.save()
 }

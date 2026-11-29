@@ -2,6 +2,7 @@ import { Ghost, Info, X } from 'lucide-react';
 import type { ReadReceiptMode } from '../../../api';
 import { useChats } from '../../../stores/chats';
 import { useSettings } from '../../../stores/settings';
+import { accountTitle, useAccounts } from '../../../stores/accounts';
 import { IconButton, Segmented, Toggle } from '../../../ui';
 import { Group, Page, Row } from './common';
 
@@ -15,9 +16,18 @@ export function PrivacySection() {
   const ghost = useSettings((s) => s.ghost);
   const setGhost = useSettings((s) => s.setGhost);
   const chats = useChats((s) => s.chats);
+  // with several numbers, each has its own ghost mode
+  const account = useAccounts((s) => (s.list.length > 1 ? s.list.find((a) => a.active) : undefined));
 
   return (
-    <Page title="Privacy" lead="Ghost mode controls what others can see about your activity.">
+    <Page
+      title="Privacy"
+      lead={
+        account
+          ? `Ghost mode controls what others can see about your activity. These settings are for ${accountTitle(account)} only; every number has its own.`
+          : 'Ghost mode controls what others can see about your activity.'
+      }
+    >
       <Group title="Ghost mode">
         <Toggle
           label="Hide online status"
