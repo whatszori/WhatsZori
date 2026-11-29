@@ -211,7 +211,7 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 			application.NewService(services.NewProfile(cur)),
 			application.NewService(services.NewPrivacy(cur)),
 			application.NewService(services.NewContacts(cur)),
-			application.NewService(services.NewStatus(cur)),
+			application.NewService(services.NewStatus(cur, filePicker{a}, up)),
 			application.NewService(services.NewStickers(cur, cfg.Paths.Stickers)),
 			application.NewService(pluginSvc),
 			application.NewService(services.NewMarketplace(market.New(cfg.Paths.Plugins, cfg.Paths.Themes, Version), pluginSvc)),

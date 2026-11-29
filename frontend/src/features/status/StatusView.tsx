@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, Ghost, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Ghost, Plus, Trash2 } from 'lucide-react';
 import { backend, type StatusGroup, type StatusItem } from '../../api';
 import { formatDateTime, formatFileSize } from '../../lib/format';
 import { useSettings } from '../../stores/settings';
 import { toastError, useToasts } from '../../stores/toasts';
 import { useUI } from '../../stores/ui';
 import { Avatar, Button, Dialog, IconButton, Toggle, useLayer } from '../../ui';
+import { StatusComposer } from './StatusComposer';
 import './Status.css';
 
 // The Status screen: people with updates on the left, the one being watched on the right.
@@ -14,6 +15,7 @@ export function StatusView() {
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<{ jid: string; index: number; ghost: boolean } | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
   const statusGhost = useSettings((s) => s.ghost.statusGhost);
   const close = () => useUI.getState().closeStatus();
   useLayer(!open && !asking, close);
@@ -56,6 +58,7 @@ export function StatusView() {
             onClick={close}
           />
           <h1 className="wz-status__title">Status</h1>
+          <IconButton label="New status" icon={<Plus size={18} />} onClick={() => setComposing(true)} />
           {statusGhost && (
             <span className="wz-status__ghost" title="Ghost mode for statuses is on">
               <Ghost size={16} />
@@ -115,6 +118,7 @@ export function StatusView() {
         )}
       </section>
 
+      {composing && <StatusComposer onClose={() => setComposing(false)} onPosted={load} />}
       <Dialog
         open={!!asking}
         title="View in ghost mode?"
@@ -222,6 +226,18 @@ function Viewer({
         </span>
         {m.media && backend.media.canAttach && (
           <IconButton label="Save as…" icon={<Download size={18} />} onClick={save} />
+        )}
+        {group.mine && !m.deleted && (
+          <IconButton
+            label="Delete for everyone"
+            icon={<Trash2 size={18} />}
+            onClick={() =>
+              void backend.status
+                .delete(m.pk)
+                .then(onSeen)
+                .catch((err) => toastError(err))
+            }
+          />
         )}
         <IconButton label="Close" hint="Esc" icon={<ArrowLeft size={18} />} onClick={onClose} />
       </header>

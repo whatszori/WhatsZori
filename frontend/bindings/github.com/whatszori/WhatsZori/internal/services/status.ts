@@ -14,12 +14,45 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as domain$0 from "../domain/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as uploads$0 from "../uploads/models.js";
+
+/**
+ * Delete takes one of our statuses down for everyone.
+ */
+export function Delete(pk: string): $CancellablePromise<void> {
+    return $Call.ByID(1663819061, pk);
+}
 
 /**
  * List returns the last day of statuses, or everything kept when all is set.
  */
 export function List(all: boolean): $CancellablePromise<domain$0.StatusGroup[] | null> {
     return $Call.ByID(4257568134, all);
+}
+
+/**
+ * PickPhoto opens the file dialog for a status photo; nil when cancelled. It waits in the
+ * uploads until PostPhoto or the window drops it (Messages.DropAttachment).
+ */
+export function PickPhoto(): $CancellablePromise<uploads$0.Item | null> {
+    return $Call.ByID(2944499221);
+}
+
+/**
+ * PostPhoto posts a picked photo with an optional caption.
+ */
+export function PostPhoto(token: string, caption: string): $CancellablePromise<domain$0.Message> {
+    return $Call.ByID(2875783344, token, caption);
+}
+
+/**
+ * PostText posts a text status on a coloured background (0xAARRGGBB) in one of WhatsApp's
+ * fonts (0..9).
+ */
+export function PostText(text: string, background: number, color: number, font: number): $CancellablePromise<domain$0.Message> {
+    return $Call.ByID(1301486811, text, background, color, font);
 }
 
 /**

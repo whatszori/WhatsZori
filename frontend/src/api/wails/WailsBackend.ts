@@ -366,6 +366,11 @@ export class WailsBackend implements Backend {
         items: (g.items ?? []).map((it) => ({ ...it, message: message(it.message) })),
       })),
     view: (pk: MessagePK, ghost: boolean): Promise<boolean> => Status.View(pk, ghost),
+    postText: async (text: string, background: number, color: number, font: number) =>
+      message(await Status.PostText(text, background, color, font)),
+    pickPhoto: async (): Promise<Attachment | null> => ((await Status.PickPhoto()) as Attachment | null) ?? null,
+    postPhoto: async (token: string, caption: string) => message(await Status.PostPhoto(token, caption)),
+    delete: (pk: MessagePK) => Status.Delete(pk),
   };
 
   media = {

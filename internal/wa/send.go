@@ -273,11 +273,17 @@ func sendErrorText(err error) string {
 }
 
 const (
-	evMsgStatus  = "msg:status"
-	evChatUpdate = "chat:update"
+	evMsgStatus    = "msg:status"
+	evChatUpdate   = "chat:update"
+	evStatusUpdate = "status:update"
 )
 
 func (s *Sender) emitChat(ctx context.Context, chat string) {
+	// the status list isn't a chat: it refreshes instead
+	if chat == repo.StatusChat {
+		s.Emit.Emit(evStatusUpdate, domain.StatusUpdateEvent{JID: chat})
+		return
+	}
 	c, err := repo.GetChat(ctx, s.DB, chat)
 	if err != nil {
 		return

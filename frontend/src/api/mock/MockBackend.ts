@@ -1272,6 +1272,16 @@ export class MockBackend implements Backend {
       await this.wait();
       return clone(this.statusGroups());
     },
+    postText: async (): Promise<Message> => {
+      throw new Error('Posting a status works in the desktop app');
+    },
+    pickPhoto: async (): Promise<Attachment | null> => {
+      throw new Error('Posting a status works in the desktop app');
+    },
+    postPhoto: async (): Promise<Message> => {
+      throw new Error('Posting a status works in the desktop app');
+    },
+    delete: async (): Promise<void> => undefined,
     view: async (pk: MessagePK, ghost: boolean): Promise<boolean> => {
       await this.wait();
       this.statusSeen.add(pk);

@@ -234,6 +234,13 @@ export interface StatusService {
   list(all: boolean): Promise<StatusGroup[]>;
   // the user opened one; ghost = don't tell the poster. Resolves to whether a receipt went out
   view(pk: MessagePK, ghost: boolean): Promise<boolean>;
+  // post our own: text on a background (0xAARRGGBB), font 0..9
+  postText(text: string, background: number, color: number, font: number): Promise<Message>;
+  // the file dialog for a status photo; null when cancelled
+  pickPhoto(): Promise<Attachment | null>;
+  postPhoto(token: string, caption: string): Promise<Message>;
+  // takes one of ours down for everyone
+  delete(pk: MessagePK): Promise<void>;
 }
 
 export interface ContactService {
