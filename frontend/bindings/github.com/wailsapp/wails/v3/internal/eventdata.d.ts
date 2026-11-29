@@ -45,6 +45,7 @@ declare module "@wailsio/runtime" {
             "sync:progress": domain$0.SyncProgressEvent;
             "toast": domain$0.ToastEvent;
             "update:progress": domain$0.UpdateProgressEvent;
+            "voice:progress": domain$0.BackupProgress;
             "wz:plugin:changed": domain$0.PluginChangedEvent;
             "wz:settings:changed": domain$0.SettingsChangedEvent;
             "wz:systheme:changed": systheme$0.SystemPalette;

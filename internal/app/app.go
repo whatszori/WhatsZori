@@ -33,6 +33,7 @@ import (
 	"github.com/whatszori/WhatsZori/internal/services"
 	"github.com/whatszori/WhatsZori/internal/settings"
 	"github.com/whatszori/WhatsZori/internal/systheme"
+	"github.com/whatszori/WhatsZori/internal/transcribe"
 	"github.com/whatszori/WhatsZori/internal/update"
 	"github.com/whatszori/WhatsZori/internal/uploads"
 )
@@ -197,6 +198,7 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 		Services: append(toastService,
 			application.NewService(systemSvc),
 			application.NewService(lockSvc),
+			application.NewService(services.NewVoice(cur, transcribe.New(filepath.Join(cfg.Paths.Root, "whisper")), events.Wails{})),
 			application.NewService(services.NewBackup(acc, cfg.Paths.Root, Version, backupDesk{a}, events.Wails{}, a.restart)),
 			application.NewService(services.NewUpdates(Version, events.Wails{}, a.quit)),
 			application.NewService(services.NewNews(Version)),

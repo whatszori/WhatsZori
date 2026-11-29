@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RoundVideo } from './RoundVideo';
-import { FileText, Image as ImageIcon, Pause, Play } from 'lucide-react';
+import { Captions, FileText, Image as ImageIcon, Pause, Play } from 'lucide-react';
 import {
   backend,
   type JID,
@@ -9,7 +9,11 @@ import {
   type MessageKind,
   type MessagePK,
 } from '../../api';
-import type { PopoverAnchor } from '../../ui';
+import { Spinner, type PopoverAnchor } from '../../ui';
+import { toastError } from '../../stores/toasts';
+import { voiceToWav } from '../../lib/wav';
+import { VoiceSetupDialog } from '../voice/VoiceSetup';
+import '../voice/Voice.css';
 import { formatDuration, formatFileSize } from '../../lib/format';
 import { useUI } from '../../stores/ui';
 
@@ -192,44 +196,89 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
     else el.pause();
   };
 
+  // voice to text, on this computer
+  const [text, setText] = useState(media.transcript ?? '');
+  const [transcribing, setTranscribing] = useState(false);
+  const [setup, setSetup] = useState(false);
+  const transcribe = async () => {
+    if (!url || transcribing) return;
+    try {
+      const st = await backend.voice.state();
+      if (!st.ready) {
+        setSetup(true);
+        return;
+      }
+      setTranscribing(true);
+      setText(await backend.voice.transcribe(pk, await voiceToWav(url), 'auto'));
+    } catch (e) {
+      toastError(e, 'Couldn’t transcribe');
+    } finally {
+      setTranscribing(false);
+    }
+  };
+
   return (
-    <div className="wz-media wz-media--voice">
-      <button
-        type="button"
-        className="wz-media__voice-play"
-        aria-label={playing ? 'Pause voice message' : 'Play voice message'}
-        onClick={toggle}
-        disabled={!url}
-      >
-        {playing ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
-      </button>
-      <span className="wz-media__wave" aria-hidden="true">
-        {bars.map((v, i) => (
-          <span
-            key={i}
-            className={`wz-media__bar${i / bars.length < progress ? ' wz-media__bar--played' : ''}`}
-            style={{ height: `${Math.max(12, v * 100)}%` }}
+    <div className="wz-voice">
+      <div className="wz-media wz-media--voice">
+        <button
+          type="button"
+          className="wz-media__voice-play"
+          aria-label={playing ? 'Pause voice message' : 'Play voice message'}
+          onClick={toggle}
+          disabled={!url}
+        >
+          {playing ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
+        </button>
+        <span className="wz-media__wave" aria-hidden="true">
+          {bars.map((v, i) => (
+            <span
+              key={i}
+              className={`wz-media__bar${i / bars.length < progress ? ' wz-media__bar--played' : ''}`}
+              style={{ height: `${Math.max(12, v * 100)}%` }}
+            />
+          ))}
+        </span>
+        <span className="wz-media__duration">{formatDuration(media.duration ?? 0)}</span>
+        {url && !text && (
+          <button
+            type="button"
+            className="wz-voice__transcribe"
+            title="Transcribe"
+            aria-label="Transcribe voice message"
+            disabled={transcribing}
+            onClick={() => void transcribe()}
+          >
+            {transcribing ? <Spinner size={12} /> : <Captions size={15} />}
+          </button>
+        )}
+        {url && (
+          <audio
+            ref={audio}
+            src={url}
+            preload="none"
+            onPlay={() => {
+              setPlaying(true);
+              void backend.messages.played(pk).catch(() => {});
+            }}
+            onPause={() => setPlaying(false)}
+            onEnded={() => {
+              setPlaying(false);
+              setProgress(0);
+            }}
+            onTimeUpdate={(e) => {
+              const el = e.currentTarget;
+              if (el.duration > 0) setProgress(el.currentTime / el.duration);
+            }}
           />
-        ))}
-      </span>
-      <span className="wz-media__duration">{formatDuration(media.duration ?? 0)}</span>
-      {url && (
-        <audio
-          ref={audio}
-          src={url}
-          preload="none"
-          onPlay={() => {
-            setPlaying(true);
-            void backend.messages.played(pk).catch(() => {});
-          }}
-          onPause={() => setPlaying(false)}
-          onEnded={() => {
-            setPlaying(false);
-            setProgress(0);
-          }}
-          onTimeUpdate={(e) => {
-            const el = e.currentTarget;
-            if (el.duration > 0) setProgress(el.currentTime / el.duration);
+        )}
+      </div>
+      {text && <p className="wz-voice__text">{text}</p>}
+      {setup && (
+        <VoiceSetupDialog
+          onClose={() => setSetup(false)}
+          onReady={() => {
+            setSetup(false);
+            void transcribe();
           }}
         />
       )}

@@ -38,11 +38,16 @@ export function LockSettings() {
       />
       {state.enabled && (
         <>
-          <Row label="Lock after" description="Of no use of the window, even while it’s in the tray.">
+          <Row
+            label="Lock after"
+            description="Of no use of the window, even while it’s in the tray."
+          >
             <Segmented
               label="Lock after"
               size="sm"
-              value={String(AUTO.some((a) => a.value === String(state.autoLock)) ? state.autoLock : 0)}
+              value={String(
+                AUTO.some((a) => a.value === String(state.autoLock)) ? state.autoLock : 0,
+              )}
               options={AUTO}
               onChange={(v) =>
                 void backend.lock
@@ -54,7 +59,11 @@ export function LockSettings() {
           </Row>
           <Row label="Lock now" description="Or press Ctrl+L anywhere.">
             <div className="wz-lock-set__buttons">
-              <Button size="sm" icon={<LockIcon size={14} />} onClick={() => void backend.lock.lock()}>
+              <Button
+                size="sm"
+                icon={<LockIcon size={14} />}
+                onClick={() => void backend.lock.lock()}
+              >
                 Lock
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setAsk('change')}>

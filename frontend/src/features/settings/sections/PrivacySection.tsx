@@ -18,7 +18,9 @@ export function PrivacySection() {
   const setGhost = useSettings((s) => s.setGhost);
   const chats = useChats((s) => s.chats);
   // with several numbers, each has its own ghost mode
-  const account = useAccounts((s) => (s.list.length > 1 ? s.list.find((a) => a.active) : undefined));
+  const account = useAccounts((s) =>
+    s.list.length > 1 ? s.list.find((a) => a.active) : undefined,
+  );
 
   return (
     <Page

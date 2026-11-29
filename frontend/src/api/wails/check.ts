@@ -12,6 +12,7 @@ import type {
 import type { MarketEntry as GoMarketEntry } from '../../../bindings/github.com/whatszori/WhatsZori/internal/services/models';
 import type { Item as GoMarketItem } from '../../../bindings/github.com/whatszori/WhatsZori/internal/market/models';
 import type { Item as GoAttachment } from '../../../bindings/github.com/whatszori/WhatsZori/internal/uploads/models';
+import type { State as GoVoice } from '../../../bindings/github.com/whatszori/WhatsZori/internal/transcribe/models';
 import type { InAppToast, SystemPalette, ThemeFileChanged, WaEventName } from '../events';
 import { WA_EVENTS, WZ_EVENTS } from '../events';
 import type * as T from '../types';
@@ -121,6 +122,7 @@ export type Checks = [
   Assert<SameKeys<T.Account, Go.Account>>,
   Assert<SameKeys<T.LockState, Go.LockState>>,
   Assert<SameKeys<T.BackupProgress, Go.BackupProgress>>,
+  Assert<SameKeys<T.VoiceState, GoVoice>>,
   Assert<SameKeys<Payload<'lock:changed'>, Go.LockChangedEvent>>,
   Assert<SameKeys<Payload<'accounts:changed'>, Go.AccountsChangedEvent>>,
   Assert<SameKeys<Payload<'account:switched'>, Go.AccountSwitchedEvent>>,

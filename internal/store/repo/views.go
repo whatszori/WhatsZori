@@ -164,6 +164,10 @@ func (v View) Messages(ctx context.Context, q DBTX, rows []MessageRow) ([]domain
 	if err != nil {
 		return nil, err
 	}
+	transcripts, err := TranscriptsFor(ctx, q, pks)
+	if err != nil {
+		return nil, err
+	}
 	reactions := map[string]map[string][]ReactionAgg{}
 	for chat, ids := range byChat {
 		r, err := ReactionsFor(ctx, q, chat, ids, v.Me)
@@ -243,6 +247,9 @@ func (v View) Messages(ctx context.Context, q DBTX, rows []MessageRow) ([]domain
 		}
 		if med, ok := media[m.PK]; ok {
 			dto.Media = mediaInfo(med, m)
+			if dto.Media != nil {
+				dto.Media.Transcript = transcripts[m.PK]
+			}
 			// the caption is the text; the media block shows it below the picture
 			dto.Text = m.Body
 			if m.Kind == KindBusiness {

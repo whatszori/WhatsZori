@@ -220,6 +220,8 @@ type MediaInfo struct {
 	Gif bool `json:"gif,omitempty"`
 	// nothing to download: WhatsApp gave the keys to the phone only (view once, mostly)
 	Unavailable bool `json:"unavailable,omitempty"`
+	// a voice note turned into text on this computer
+	Transcript string `json:"transcript,omitempty"`
 }
 
 // a person mentioned in a message: the text has "@" + Token where the app shows "@" + Name

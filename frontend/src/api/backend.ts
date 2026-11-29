@@ -35,6 +35,7 @@ import type {
   SearchHit,
   LocationDraft,
   LockState,
+  VoiceState,
   Account,
   UpdateInfo,
   NewsItem,
@@ -325,6 +326,15 @@ export interface AccountService {
   takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
 }
 
+export interface VoiceService {
+  state(): Promise<VoiceState>;
+  // downloads whisper.cpp and the model ('base' or 'small'); progress as voice:progress
+  install(model: string): Promise<void>;
+  remove(): Promise<void>;
+  // wav: the note decoded to 16 kHz mono WAV, base64; lang: a code or 'auto'
+  transcribe(pk: MessagePK, wav: string, lang: string): Promise<string>;
+}
+
 export interface BackupService {
   // asks where to save; the path, or '' if cancelled
   create(password: string): Promise<string>;
@@ -383,6 +393,7 @@ export interface Backend {
   accounts: AccountService;
   lock: LockService;
   backup: BackupService;
+  voice: VoiceService;
   news: NewsService;
   on<E extends BackendEventName>(
     event: E,

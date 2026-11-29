@@ -1,0 +1,62 @@
+.wz-voice-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wz-voice-setup__about {
+  margin: 0 0 14px;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+  line-height: 1.45;
+}
+
+.wz-voice-setup__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-xs);
+}
+
+.wz-voice-setup__progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--wz-accent);
+}
+
+/* the voice bubble with its text */
+.wz-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wz-voice__transcribe {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--wz-text-muted);
+  cursor: pointer;
+}
+
+.wz-voice__transcribe:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--wz-text-primary);
+}
+
+.wz-voice__text {
+  max-width: 320px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--wz-text-primary);
+  font-size: var(--wz-font-size-sm);
+  font-style: italic;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}

@@ -572,6 +572,11 @@ export interface MediaInfo {
      * nothing to download: WhatsApp gave the keys to the phone only (view once, mostly)
      */
     "unavailable"?: boolean;
+
+    /**
+     * a voice note turned into text on this computer
+     */
+    "transcript"?: string;
 }
 
 export interface MediaRef {

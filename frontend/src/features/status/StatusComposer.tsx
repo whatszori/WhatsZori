@@ -9,7 +9,14 @@ import { Button, Dialog, Segmented } from '../../ui';
 
 // WhatsApp's own status backgrounds
 export const STATUS_COLORS = [
-  '#54C265', '#2B5C9C', '#7E57C2', '#C2185B', '#E2725B', '#0E7C7B', '#37474F', '#8D6E63',
+  '#54C265',
+  '#2B5C9C',
+  '#7E57C2',
+  '#C2185B',
+  '#E2725B',
+  '#0E7C7B',
+  '#37474F',
+  '#8D6E63',
 ];
 
 // the fonts WhatsApp has for text statuses (ExtendedTextMessage.Font), as close as CSS gets
@@ -28,7 +35,13 @@ export function argb(hex: string): number {
   return (0xff000000 | parseInt(hex.slice(1), 16)) >>> 0;
 }
 
-export function StatusComposer({ onClose, onPosted }: { onClose: () => void; onPosted: () => void }) {
+export function StatusComposer({
+  onClose,
+  onPosted,
+}: {
+  onClose: () => void;
+  onPosted: () => void;
+}) {
   const [kind, setKind] = useState<'text' | 'photo'>('text');
   const [text, setText] = useState('');
   const [color, setColor] = useState(STATUS_COLORS[1]);

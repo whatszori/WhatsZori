@@ -144,6 +144,11 @@ export const Toast = "toast";
 export const UpdateProgress = "update:progress";
 
 /**
+ * Name of the custom event "voice:progress".
+ */
+export const VoiceProgress = "voice:progress";
+
+/**
  * Name of the custom event "wz:plugin:changed".
  */
 export const WzPluginChanged = "wz:plugin:changed";

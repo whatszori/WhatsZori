@@ -42,6 +42,7 @@ export const WA_EVENTS = {
   accountSwitched: 'account:switched',
   lockChanged: 'lock:changed',
   backupProgress: 'backup:progress',
+  voiceProgress: 'voice:progress',
 } as const;
 
 export type WaEventName = (typeof WA_EVENTS)[keyof typeof WA_EVENTS];

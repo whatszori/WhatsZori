@@ -19,7 +19,11 @@ export function LockGate({ children }: { children: ReactNode }) {
       .state()
       .then((s) => !gone && setState(s))
       // an old backend without the lock: nothing to guard
-      .catch(() => !gone && setState({ enabled: false, locked: false, encrypted: false, autoLock: 0, opened: true }));
+      .catch(
+        () =>
+          !gone &&
+          setState({ enabled: false, locked: false, encrypted: false, autoLock: 0, opened: true }),
+      );
     const off = backend.on('lock:changed', () => window.location.reload());
     return () => {
       gone = true;

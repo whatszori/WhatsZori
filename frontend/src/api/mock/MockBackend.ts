@@ -37,6 +37,7 @@ import type {
   EventDraft,
   Account,
   LockState,
+  VoiceState,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -1313,6 +1314,23 @@ export class MockBackend implements Backend {
     },
   };
 
+  voice = {
+    state: async (): Promise<VoiceState> => ({
+      ready: false,
+      model: '',
+      installing: false,
+      system: false,
+      supported: false,
+    }),
+    install: async (): Promise<void> => {
+      throw new Error('Voice to text works in the desktop app');
+    },
+    remove: async (): Promise<void> => undefined,
+    transcribe: async (): Promise<string> => {
+      throw new Error('Voice to text works in the desktop app');
+    },
+  };
+
   backup = {
     create: async (): Promise<string> => {
       throw new Error('Backups work in the desktop app');
@@ -1324,7 +1342,13 @@ export class MockBackend implements Backend {
 
   // no lock in the browser preview
   lock = {
-    state: async (): Promise<LockState> => ({ enabled: false, locked: false, encrypted: false, autoLock: 0, opened: true }),
+    state: async (): Promise<LockState> => ({
+      enabled: false,
+      locked: false,
+      encrypted: false,
+      autoLock: 0,
+      opened: true,
+    }),
     unlock: async (): Promise<void> => undefined,
     lock: async (): Promise<void> => {
       throw new Error('The app lock works in the desktop app');

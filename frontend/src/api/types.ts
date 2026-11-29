@@ -410,6 +410,8 @@ export interface MediaInfo {
   gif?: boolean;
   // nothing to download: WhatsApp only gave the phone the keys (view once, mostly)
   unavailable?: boolean;
+  // a voice note turned into text on this computer
+  transcript?: string;
 }
 
 // a person mentioned in a message: the text has "@" + token where the app shows "@" + name
@@ -740,6 +742,17 @@ export interface AppSettings {
   };
 }
 
+// voice to text (whisper.cpp on this computer)
+export interface VoiceState {
+  // the engine and a model are downloaded
+  ready: boolean;
+  model: string;
+  installing: boolean;
+  // using a whisper-cli already on the system (Linux)
+  system: boolean;
+  supported: boolean;
+}
+
 // a backup being written (bytes), or why a restore couldn't restart WhatsZori
 export interface BackupProgress {
   done: number;
@@ -841,6 +854,8 @@ export interface BackendEvents extends WzEvents {
   // locked or unlocked: the page reloads onto the lock screen or back
   'lock:changed': { locked: boolean };
   'backup:progress': BackupProgress;
+  // the speech model downloading
+  'voice:progress': BackupProgress;
 }
 
 export type BackendEventName = keyof BackendEvents;

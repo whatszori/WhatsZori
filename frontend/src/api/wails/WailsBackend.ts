@@ -23,6 +23,7 @@ import {
   SystemTheme,
   Themes,
   Updates,
+  Voice,
   Window,
 } from '../../../bindings/github.com/whatszori/WhatsZori/internal/services';
 import type * as Go from '../../../bindings/github.com/whatszori/WhatsZori/internal/domain/models';
@@ -70,6 +71,7 @@ import type {
   UserTheme,
   LocationDraft,
   LockState,
+  VoiceState,
   Account,
   UpdateInfo,
   NewsItem,
@@ -368,8 +370,10 @@ export class WailsBackend implements Backend {
     view: (pk: MessagePK, ghost: boolean): Promise<boolean> => Status.View(pk, ghost),
     postText: async (text: string, background: number, color: number, font: number) =>
       message(await Status.PostText(text, background, color, font)),
-    pickPhoto: async (): Promise<Attachment | null> => ((await Status.PickPhoto()) as Attachment | null) ?? null,
-    postPhoto: async (token: string, caption: string) => message(await Status.PostPhoto(token, caption)),
+    pickPhoto: async (): Promise<Attachment | null> =>
+      ((await Status.PickPhoto()) as Attachment | null) ?? null,
+    postPhoto: async (token: string, caption: string) =>
+      message(await Status.PostPhoto(token, caption)),
     delete: (pk: MessagePK) => Status.Delete(pk),
   };
 
@@ -395,6 +399,13 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  voice = {
+    state: async (): Promise<VoiceState> => (await Voice.State()) as VoiceState,
+    install: (model: string) => Voice.Install(model),
+    remove: () => Voice.Remove(),
+    transcribe: (pk: MessagePK, wav: string, lang: string) => Voice.Transcribe(pk, wav, lang),
   };
 
   backup = {

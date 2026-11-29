@@ -36,7 +36,11 @@ export function BackupSection() {
           label="Restore from a backup"
           description="Replaces what’s here with the backup and restarts WhatsZori. What’s here now isn’t deleted: it’s moved into a .before-restore folder in the config folder. The app lock and encryption are off after a restore."
         >
-          <Button variant="ghost" icon={<ArchiveRestore size={16} />} onClick={() => setMode('restore')}>
+          <Button
+            variant="ghost"
+            icon={<ArchiveRestore size={16} />}
+            onClick={() => setMode('restore')}
+          >
             Restore…
           </Button>
         </Row>
@@ -101,7 +105,13 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
             Cancel
           </Button>
           <Button variant="primary" disabled={!ok || busy} onClick={() => void submit()}>
-            {busy ? (create ? 'Saving…' : 'Restoring…') : create ? 'Choose where to save…' : 'Choose the file…'}
+            {busy
+              ? create
+                ? 'Saving…'
+                : 'Restoring…'
+              : create
+                ? 'Choose where to save…'
+                : 'Choose the file…'}
           </Button>
         </>
       }
@@ -141,7 +151,9 @@ function BackupDialog({ mode, onClose }: { mode: Exclude<Mode, null>; onClose: (
             onChange={(e) => setAgain(e.target.value)}
           />
         )}
-        {create && again && pw !== again && <p className="wz-lock__error">The passwords don’t match</p>}
+        {create && again && pw !== again && (
+          <p className="wz-lock__error">The passwords don’t match</p>
+        )}
         {busy && progress && progress.total > 0 && (
           <div className="wz-backup__progress">
             <progress value={progress.done} max={progress.total} />

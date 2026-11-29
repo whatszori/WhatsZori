@@ -12,6 +12,7 @@ import {
   Users,
   MessageSquareText,
   ArchiveRestore,
+  Captions,
 } from 'lucide-react';
 import type { SettingsSection } from '../../../stores/ui';
 import { AboutSection } from './AboutSection';
@@ -25,6 +26,7 @@ import { ThemesSection } from './ThemesSection';
 import { Page } from './common';
 import { QuickRepliesSection } from './QuickRepliesSection';
 import { BackupSection } from './BackupSection';
+import { VoiceSection } from '../../voice/VoiceSetup';
 import { AccountsSection } from '../../accounts/Accounts';
 
 export interface SectionInfo {
@@ -78,6 +80,12 @@ export const SECTIONS: SectionInfo[] = [
     icon: <History size={18} />,
   },
   {
+    id: 'voice',
+    label: 'Voice to text',
+    hint: 'Voice notes as text, on this computer',
+    icon: <Captions size={18} />,
+  },
+  {
     id: 'backup',
     label: 'Backup',
     hint: 'Every account in one encrypted file',
@@ -109,6 +117,8 @@ export function SectionBody({ section }: { section: SettingsSection }) {
           <AccountsSection />
         </Page>
       );
+    case 'voice':
+      return <VoiceSection />;
     case 'backup':
       return <BackupSection />;
     case 'quick-replies':

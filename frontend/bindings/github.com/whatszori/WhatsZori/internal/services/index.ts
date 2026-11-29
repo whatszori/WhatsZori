@@ -23,6 +23,7 @@ import * as System from "./system.js";
 import * as SystemTheme from "./systemtheme.js";
 import * as Themes from "./themes.js";
 import * as Updates from "./updates.js";
+import * as Voice from "./voice.js";
 import * as Window from "./window.js";
 export {
     Accounts,
@@ -47,6 +48,7 @@ export {
     SystemTheme,
     Themes,
     Updates,
+    Voice,
     Window
 };
 

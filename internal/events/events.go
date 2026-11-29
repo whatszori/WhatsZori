@@ -52,6 +52,8 @@ const (
 	LockChanged = "lock:changed"
 	// a backup being written, bytes so far
 	BackupProgress = "backup:progress"
+	// the speech model downloading, bytes so far
+	VoiceProgress = "voice:progress"
 )
 
 // All lists every event name, for the sync test.
@@ -59,7 +61,7 @@ var All = []string{
 	SystemThemeChanged, ThemeChanged, SettingsChanged, ToastShow, ToastWithdraw, PluginChanged,
 	AuthQR, AuthState, AuthError, ConnState, MsgBatch, MsgStatus, MsgEdited, MsgDeleted, MsgReaction, MsgRemoved,
 	ChatUpdate, ChatRemoved, AvatarChange, ChatCleared, ExportProg, NotifyOpen, Presence, ChatTyping, StatusUpdate, SyncProgress, Toast,
-	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched, LockChanged, BackupProgress,
+	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched, LockChanged, BackupProgress, VoiceProgress,
 }
 
 func init() {
@@ -97,6 +99,7 @@ func init() {
 	application.RegisterEvent[domain.AccountSwitchedEvent](AccountSwitched)
 	application.RegisterEvent[domain.LockChangedEvent](LockChanged)
 	application.RegisterEvent[domain.BackupProgress](BackupProgress)
+	application.RegisterEvent[domain.BackupProgress](VoiceProgress)
 }
 
 type Emitter interface {
