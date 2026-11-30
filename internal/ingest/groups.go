@@ -115,3 +115,8 @@ func (in *Ingester) liveGroupEvents(ctx context.Context, tx *sql.Tx, e *events.G
 	}
 	return nil
 }
+
+// StoreGroup saves a group's info fetched from WhatsApp (after an admin changed something).
+func (in *Ingester) StoreGroup(ctx context.Context, g *types.GroupInfo) error {
+	return in.run(ctx, func(tx *sql.Tx, fx *effects) error { return in.UpsertGroup(ctx, tx, fx, g) })
+}

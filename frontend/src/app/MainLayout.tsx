@@ -8,12 +8,11 @@ import { UpdateDialog } from '../features/updates/Updates';
 import { NoChatSelected } from '../features/conversation/EmptyStates';
 import { SettingsView } from '../features/settings/SettingsView';
 import { ChangesView } from '../features/changes/ChangesView';
+import { CallsView, RingingStrip } from '../features/calls/CallsView';
 import { StatusView } from '../features/status/StatusView';
 import { SettingsPanel } from '../features/settings/SettingsPanel';
 import { NavRail } from '../features/nav-rail/NavRail';
-import { PlaceholderPanel } from '../features/nav-rail/PlaceholderPanel';
 import { useSettings } from '../stores/settings';
-import { Phone } from 'lucide-react';
 import { DevPanel } from '../features/dev/DevPanel';
 import { isDemo } from '../api';
 import { useHotkeys } from '../lib/hotkeys';
@@ -125,7 +124,6 @@ export function MainLayout() {
   const view = useUI((s) => s.view);
   const activeChat = useUI((s) => s.activeChat);
   const foreign = useUI((s) => s.foreign);
-  const railPanel = useUI((s) => s.railPanel);
   const settingsSection = useUI((s) => s.settingsSection);
   const rail = useSettings((s) => s.settings.appearance.layout === 'rail');
   useGlobalShortcuts();
@@ -142,17 +140,7 @@ export function MainLayout() {
 
   if (rail) {
     const sidebar =
-      view === 'settings' ? (
-        <SettingsPanel key={settingsSection} />
-      ) : railPanel === 'calls' ? (
-        <PlaceholderPanel
-          title={t('Calls')}
-          icon={<Phone size={32} strokeWidth={1.5} />}
-          text={t('Voice and video calls aren’t supported in WhatsZori yet.')}
-        />
-      ) : (
-        <ChatListPane rail />
-      );
+      view === 'settings' ? <SettingsPanel key={settingsSection} /> : <ChatListPane rail />;
     return (
       <div
         className={`wz-app wz-app--rail${compact ? ' wz-app--compact' : ''}`}
@@ -160,6 +148,7 @@ export function MainLayout() {
       >
         <ConnectionBanner />
         <SafeModeBanner />
+        <RingingStrip />
         <div className="wz-app__body">
           <NavRail />
           <aside className="wz-sidebar" aria-label={t('Sidebar')}>
@@ -169,6 +158,8 @@ export function MainLayout() {
           <main className="wz-main">
             {view === 'changes' ? (
               <ChangesView />
+            ) : view === 'calls' ? (
+              <CallsView />
             ) : view === 'plugin' ? (
               <PluginViewHost />
             ) : view === 'status' ? (
@@ -191,6 +182,7 @@ export function MainLayout() {
     >
       <ConnectionBanner />
       <SafeModeBanner />
+      <RingingStrip />
       <div className="wz-app__body">
         <aside className="wz-sidebar" aria-label={t('Chats')}>
           <ChatListPane />
@@ -201,6 +193,8 @@ export function MainLayout() {
             <SettingsView />
           ) : view === 'changes' ? (
             <ChangesView />
+          ) : view === 'calls' ? (
+            <CallsView />
           ) : view === 'plugin' ? (
             <PluginViewHost />
           ) : view === 'status' ? (

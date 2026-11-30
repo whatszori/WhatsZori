@@ -176,6 +176,10 @@ func (in *Ingester) Handle(evt any) error {
 		return in.run(ctx, func(tx *sql.Tx, fx *effects) error {
 			return repo.SetAbout(ctx, tx, in.jids.Key(ctx, e.JID), e.Status, ms(in.now()))
 		})
+	case *events.CallOffer, *events.CallOfferNotice, *events.CallAccept, *events.CallReject, *events.CallTerminate:
+		return in.call(ctx, evt)
+	case *events.Blocklist:
+		in.blocklist(ctx, e)
 	case *events.GroupInfo:
 		return in.run(ctx, func(tx *sql.Tx, fx *effects) error { return in.groupChange(ctx, tx, fx, e) })
 	case *events.JoinedGroup:

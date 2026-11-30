@@ -81,7 +81,7 @@ export function ChangesView() {
           icon={<ArrowLeft size={18} />}
           onClick={close}
         />
-        <h1 className="wz-changes__title">{t('Deleted &amp; edited')}</h1>
+        <h1 className="wz-changes__title">{t('Deleted & edited')}</h1>
         <Segmented<ChangeKind>
           label={t('Show')}
           size="sm"

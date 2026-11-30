@@ -25,6 +25,8 @@ declare module "@wailsio/runtime" {
             "auth:state": domain$0.AuthStatus;
             "avatar:changed": domain$0.AvatarChangedEvent;
             "backup:progress": domain$0.BackupProgress;
+            "blocklist:changed": domain$0.BlocklistChangedEvent;
+            "call:update": domain$0.CallUpdateEvent;
             "chat:cleared": domain$0.ChatRemovedEvent;
             "chat:removed": domain$0.ChatRemovedEvent;
             "chat:typing": domain$0.TypingEvent;

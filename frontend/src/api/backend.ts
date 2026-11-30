@@ -37,6 +37,10 @@ import type {
   LockState,
   FeedChat,
   VoiceState,
+  AddResult,
+  Call,
+  GroupSettingKey,
+  JoinRequest,
   Account,
   UpdateInfo,
   NewsItem,
@@ -87,6 +91,20 @@ export interface ChatService {
   unfollowChannel(jid: JID): Promise<void>;
   removeMember(group: JID, member: JID): Promise<void>;
   groupEvents(jid: JID): Promise<GroupEvent[]>;
+  // group admins (WhatsApp decides who may)
+  addMembers(group: JID, members: JID[]): Promise<AddResult[]>;
+  setAdmin(group: JID, member: JID, admin: boolean): Promise<void>;
+  setGroupName(group: JID, name: string): Promise<void>;
+  setGroupDescription(group: JID, description: string): Promise<void>;
+  // a square JPEG as base64; '' removes the photo
+  setGroupPhoto(group: JID, jpegBase64: string): Promise<void>;
+  // reset: a new link, the old one stops working
+  inviteLink(group: JID, reset: boolean): Promise<string>;
+  setGroupSetting(group: JID, key: GroupSettingKey, on: boolean): Promise<void>;
+  joinRequests(group: JID): Promise<JoinRequest[]>;
+  answerJoinRequests(group: JID, members: JID[], approve: boolean): Promise<void>;
+  // who we blocked, fresh from WhatsApp
+  blocked(): Promise<Contact[]>;
   lists(): Promise<ChatList[]>;
   createList(name: string): Promise<ChatList>;
   renameList(id: number, name: string): Promise<void>;
@@ -332,6 +350,17 @@ export interface AccountService {
   takePending(): Promise<{ chatJid: JID; pk: MessagePK; reply: boolean } | null>;
 }
 
+// incoming calls: the log, and "Decline" while one rings (WhatsZori can't answer calls)
+export interface CallService {
+  list(): Promise<Call[]>;
+  decline(id: string): Promise<void>;
+  // the log was opened: missed calls aren't new any more
+  seen(): Promise<void>;
+  // missed calls not looked at yet
+  missed(): Promise<number>;
+  clear(): Promise<void>;
+}
+
 export interface VoiceService {
   state(): Promise<VoiceState>;
   // downloads whisper.cpp and the model ('base' or 'small'); progress as voice:progress
@@ -400,6 +429,7 @@ export interface Backend {
   lock: LockService;
   backup: BackupService;
   voice: VoiceService;
+  calls: CallService;
   news: NewsService;
   on<E extends BackendEventName>(
     event: E,

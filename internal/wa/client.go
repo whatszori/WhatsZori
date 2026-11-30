@@ -84,6 +84,8 @@ type Client interface {
 	UnfollowNewsletter(ctx context.Context, jid types.JID) error
 	SetDisappearingTimer(ctx context.Context, chat types.JID, timer time.Duration, settingTS time.Time) error
 	RemoveParticipants(ctx context.Context, group types.JID, members []types.JID) error
+	GroupAdmin
+	Calls
 }
 
 // PresenceTransport is what the privacy gate sends through. Nothing else may hold one; a test in

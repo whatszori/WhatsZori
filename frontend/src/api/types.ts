@@ -26,6 +26,60 @@ export interface GroupMember {
   phone: string;
   isMe: boolean;
   isAdmin: boolean;
+  // the group's creator: can't be demoted or removed
+  isOwner?: boolean;
+}
+
+// what a group's admins control, read live from WhatsApp when its info opens
+export interface GroupSettings {
+  // only admins send messages
+  announce: boolean;
+  // only admins edit the name, photo and description
+  locked: boolean;
+  // new members need an admin's approval
+  joinApproval: boolean;
+  // only admins add members
+  adminsAdd: boolean;
+  isAdmin: boolean;
+  isOwner: boolean;
+  // people asking to join (admins only)
+  requests: number;
+}
+
+export type GroupSettingKey = 'announce' | 'locked' | 'approval' | 'adminsAdd';
+
+export interface JoinRequest {
+  jid: JID;
+  name: string;
+  phone: string;
+  at: number;
+}
+
+// one person from "Add members": added, or why not ('privacy': their settings don't allow it,
+// an invite link works instead)
+export interface AddResult {
+  jid: JID;
+  name: string;
+  added: boolean;
+  reason?: 'privacy' | 'not-on-whatsapp' | 'already' | 'error';
+}
+
+export type CallState = 'ringing' | 'missed' | 'declined' | 'answered' | 'ended';
+
+// an incoming call: WhatsZori can't answer it, only decline it, and keeps a log
+export interface Call {
+  id: string;
+  // the caller, or the group for a group call
+  chatJid: JID;
+  chatName: string;
+  fromJid: JID;
+  fromName: string;
+  video: boolean;
+  group: boolean;
+  at: number;
+  endedAt?: number;
+  state: CallState;
+  seen: boolean;
 }
 
 export interface MediaRef {
@@ -56,6 +110,8 @@ export interface ChatInfo {
   // a contact opened from a group, with no chat of our own yet
   noChat?: boolean;
   name: string;
+  // groups, when WhatsApp could be asked
+  group?: GroupSettings;
 }
 
 // a custom chat list (local to WhatsZori)
@@ -873,6 +929,8 @@ export interface BackendEvents extends WzEvents {
   'backup:progress': BackupProgress;
   // the speech model downloading
   'voice:progress': BackupProgress;
+  'call:update': { call: Call };
+  'blocklist:changed': { jids: JID[] };
 }
 
 export type BackendEventName = keyof BackendEvents;

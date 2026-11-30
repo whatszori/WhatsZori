@@ -43,6 +43,8 @@ export const WA_EVENTS = {
   lockChanged: 'lock:changed',
   backupProgress: 'backup:progress',
   voiceProgress: 'voice:progress',
+  callUpdate: 'call:update',
+  blocklistChanged: 'blocklist:changed',
 } as const;
 
 export type WaEventName = (typeof WA_EVENTS)[keyof typeof WA_EVENTS];
@@ -80,6 +82,8 @@ export interface InAppToast {
   isGroup: boolean;
   // reply and "Mark as read"
   actions: boolean;
+  // a ringing call: a Decline button; pk is the call's id
+  call?: boolean;
   at: number;
 }
 

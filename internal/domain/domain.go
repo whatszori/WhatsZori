@@ -138,6 +138,69 @@ type GroupMember struct {
 	Phone   string `json:"phone"`
 	IsMe    bool   `json:"isMe"`
 	IsAdmin bool   `json:"isAdmin"`
+	// the group's creator (a "super admin"): can't be demoted or removed
+	IsOwner bool `json:"isOwner,omitempty"`
+}
+
+// GroupSettings is what the group's admins control, read live from WhatsApp when its info opens.
+type GroupSettings struct {
+	// only admins send messages
+	Announce bool `json:"announce"`
+	// only admins edit the name, photo and description
+	Locked bool `json:"locked"`
+	// new members need an admin's approval
+	JoinApproval bool `json:"joinApproval"`
+	// only admins add members
+	AdminsAdd bool `json:"adminsAdd"`
+	// we're an admin / the owner
+	IsAdmin bool `json:"isAdmin"`
+	IsOwner bool `json:"isOwner"`
+	// people asking to join (when approval is on); admins only
+	Requests int `json:"requests"`
+}
+
+type JoinRequest struct {
+	JID   string `json:"jid"`
+	Name  string `json:"name"`
+	Phone string `json:"phone"`
+	At    int64  `json:"at"`
+}
+
+// AddResult is one person from an "add members": added, or why not. "privacy" means their
+// settings don't let us add them; an invite link works instead.
+type AddResult struct {
+	JID    string `json:"jid"`
+	Name   string `json:"name"`
+	Added  bool   `json:"added"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// Call is an incoming call. WhatsZori can't answer it (the phone does), only decline it, and it
+// keeps a log.
+type Call struct {
+	ID string `json:"id"`
+	// who's calling, or the group for a group call
+	ChatJID  string `json:"chatJid"`
+	ChatName string `json:"chatName"`
+	FromJID  string `json:"fromJid"`
+	FromName string `json:"fromName"`
+	Video    bool   `json:"video"`
+	Group    bool   `json:"group"`
+	At       int64  `json:"at"`
+	EndedAt  int64  `json:"endedAt,omitempty"`
+	// ringing, missed, declined, answered (on another device) or ended
+	State string `json:"state"`
+	// a missed call stays "new" until the call log is opened
+	Seen bool `json:"seen"`
+}
+
+type CallUpdateEvent struct {
+	Call Call `json:"call"`
+}
+
+// BlocklistChangedEvent: the people whose block changed (canonical JIDs)
+type BlocklistChangedEvent struct {
+	JIDs []string `json:"jids"`
 }
 
 type MediaRef struct {
@@ -167,6 +230,8 @@ type ChatInfo struct {
 	NoChat bool `json:"noChat,omitempty"`
 	// display name, for contacts opened from a group
 	Name string `json:"name"`
+	// groups, when WhatsApp could be asked
+	Group *GroupSettings `json:"group,omitempty"`
 }
 
 type ChatList struct {
@@ -736,7 +801,9 @@ type InAppToast struct {
 	Avatar  string `json:"avatar"`
 	IsGroup bool   `json:"isGroup"`
 	Actions bool   `json:"actions"`
-	At      int64  `json:"at"`
+	// a ringing call: a Decline button; PK is the call id
+	Call bool  `json:"call,omitempty"`
+	At   int64 `json:"at"`
 }
 
 type SettingsChangedEvent struct {

@@ -82,3 +82,21 @@
   font-size: var(--wz-font-size-sm);
   text-align: center;
 }
+
+/* several people at once (Add members): a round check on the right */
+.wz-newchat__check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border: 1.5px solid var(--wz-border-strong);
+  border-radius: 50%;
+  color: var(--wz-accent-fg, #fff);
+}
+
+.wz-newchat__row--picked .wz-newchat__check {
+  border-color: var(--wz-accent);
+  background: var(--wz-accent);
+}

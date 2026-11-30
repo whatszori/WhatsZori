@@ -5,6 +5,8 @@ import (
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
+
+	"github.com/whatszori/WhatsZori/internal/locale"
 )
 
 // Wails shows toasts through Wails' notification service: Windows toasts (and macOS, untested).
@@ -19,6 +21,8 @@ type Wails struct {
 
 const (
 	messageCategory = "wz-message"
+	// a ringing call: just "Decline"
+	callCategory = "wz-call"
 	// Wails' id for the reply button of a category with a reply field
 	wailsReply = "TEXT_REPLY"
 )
@@ -32,12 +36,18 @@ func NewWails() *Wails {
 // Start registers the "message" toast layout. The Wails service must already be running (it is
 // started by the app as a regular service).
 func (w *Wails) Start(context.Context) error {
-	return w.NS.RegisterNotificationCategory(notifications.NotificationCategory{
+	if err := w.NS.RegisterNotificationCategory(notifications.NotificationCategory{
 		ID:               messageCategory,
-		Actions:          []notifications.NotificationAction{{ID: string(ActionRead), Title: "Mark as read"}},
+		Actions:          []notifications.NotificationAction{{ID: string(ActionRead), Title: locale.T("Mark as read")}},
 		HasReplyField:    true,
 		ReplyPlaceholder: "Reply…",
 		ReplyButtonTitle: "Send",
+	}); err != nil {
+		return err
+	}
+	return w.NS.RegisterNotificationCategory(notifications.NotificationCategory{
+		ID:      callCategory,
+		Actions: []notifications.NotificationAction{{ID: string(ActionDecline), Title: locale.T("Decline"), Destructive: true}},
 	})
 }
 
@@ -61,6 +71,10 @@ func (w *Wails) Show(t Toast) error {
 	}
 	if t.Avatar != "" {
 		o.Attachments = []notifications.NotificationAttachment{{Path: t.Avatar, Type: "appLogoOverride"}}
+	}
+	if t.Call {
+		o.CategoryID = callCategory
+		return w.NS.SendNotificationWithActions(o)
 	}
 	if t.Actions {
 		o.CategoryID = messageCategory
@@ -91,6 +105,8 @@ func (w *Wails) handle(r notifications.NotificationResult) {
 	switch r.Response.ActionIdentifier {
 	case string(ActionRead):
 		resp.Action = ActionRead
+	case string(ActionDecline):
+		resp.Action = ActionDecline
 	case wailsReply:
 		resp.Action, resp.Text = ActionReply, r.Response.UserText
 	}

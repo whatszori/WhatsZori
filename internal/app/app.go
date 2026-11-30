@@ -220,6 +220,7 @@ func New(cfg config.Config, frontend fs.FS) (*App, error) {
 			application.NewService(services.NewAuth(cur, acc.Start, acc.Stop)),
 			application.NewService(services.NewAccounts(acc)),
 			application.NewService(services.NewChats(cur)),
+			application.NewService(services.NewCalls(cur)),
 			application.NewService(services.NewMessages(cur, filePicker{a}, up)),
 			application.NewService(services.NewProfile(cur)),
 			application.NewService(services.NewPrivacy(cur)),

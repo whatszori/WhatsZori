@@ -1,0 +1,110 @@
+/* Group info: what admins can change */
+.wz-info__member-actions {
+  margin-bottom: var(--wz-space-1);
+}
+
+.wz-group-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wz-space-4);
+}
+
+.wz-group-edit__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--wz-space-4);
+}
+
+.wz-group-edit__photo-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wz-space-2);
+}
+
+.wz-group-edit__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--wz-text-secondary);
+  font-size: var(--wz-font-size-sm);
+}
+
+.wz-group-edit__desc {
+  width: 100%;
+  min-height: 84px;
+  padding: 8px 10px;
+  resize: vertical;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-md, 8px);
+  background: var(--wz-bg-primary);
+  color: var(--wz-text-primary);
+  font: inherit;
+  font-size: var(--wz-font-size-md, 14px);
+  line-height: 1.4;
+}
+
+.wz-group-edit__desc:focus {
+  border-color: var(--wz-accent);
+  outline: none;
+}
+
+.wz-group-results {
+  margin: 0 0 var(--wz-space-3);
+  padding-left: 18px;
+  font-size: var(--wz-font-size-sm);
+  line-height: 1.5;
+}
+
+.wz-invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wz-space-2);
+}
+
+.wz-invite__link {
+  display: flex;
+  align-items: center;
+  gap: var(--wz-space-2);
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--wz-border);
+  border-radius: var(--wz-radius-md, 8px);
+  background: var(--wz-bg-secondary);
+  color: var(--wz-text-secondary);
+}
+
+.wz-invite__link code {
+  overflow-wrap: anywhere;
+  font-size: var(--wz-font-size-sm);
+}
+
+.wz-invite__buttons {
+  display: flex;
+  gap: var(--wz-space-2);
+}
+
+.wz-requests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wz-requests li {
+  display: flex;
+  align-items: center;
+  gap: var(--wz-space-2);
+  padding: 6px 0;
+}
+
+.wz-requests__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wz-requests__who small {
+  color: var(--wz-text-muted);
+  font-size: var(--wz-font-size-xs);
+}

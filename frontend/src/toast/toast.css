@@ -234,3 +234,15 @@ html[data-window='toast'] #root {
     animation: none;
   }
 }
+
+/* a ringing call: just "Decline", in red */
+.wz-ntf__action--danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wz-danger, #b23b3b);
+}
+
+.wz-ntf__action--danger:hover {
+  background: color-mix(in srgb, var(--wz-danger, #b23b3b) 12%, var(--wz-ntf-bg));
+}

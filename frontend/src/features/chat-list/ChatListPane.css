@@ -143,3 +143,46 @@
 .wz-chat-item__corner--muted {
   background: var(--wz-text-muted);
 }
+
+/* Calls in the header: a small red count of missed calls */
+.wz-calls-button {
+  position: relative;
+  display: inline-flex;
+}
+
+.wz-calls-button__badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--wz-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* the wordmark gives way to the mark when the header buttons need the room */
+.wz-chat-pane {
+  container-type: inline-size;
+}
+
+.wz-wordmark-mark {
+  display: none;
+}
+
+@container (max-width: 400px) {
+  .wz-chat-pane__header .wz-wordmark {
+    display: none;
+  }
+
+  .wz-chat-pane__header .wz-wordmark-mark {
+    display: inline-flex;
+    flex: none;
+  }
+}

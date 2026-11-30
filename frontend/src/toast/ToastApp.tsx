@@ -8,6 +8,8 @@ import { ToastCard, type CardControls } from './ToastCard';
 import './toast.css';
 
 const LIFETIME = 7000;
+// a ringing call stays up until it ends (Go takes it down), or this long at most
+const RINGING = 60_000;
 const MAX = 4;
 
 interface Item {
@@ -28,7 +30,7 @@ export function ToastApp() {
     setItems((cur) => {
       // one card per chat: a newer message replaces it, like the phone does
       const rest = t.chatJid ? cur.filter((i) => i.toast.chatJid !== t.chatJid) : cur;
-      return [...rest, { toast: t, until: Date.now() + LIFETIME }].slice(-MAX);
+      return [...rest, { toast: t, until: Date.now() + (t.call ? RINGING : LIFETIME) }].slice(-MAX);
     });
   }, []);
 
@@ -105,6 +107,10 @@ export function ToastApp() {
         done();
       },
       dismiss: done,
+      decline: () => {
+        act('decline');
+        done();
+      },
       startTyping: () => {
         setTyping(true);
         void Toasts.Activate();

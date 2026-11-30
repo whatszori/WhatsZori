@@ -79,7 +79,7 @@ func (t *toastWindow) OnResponse(fn func(notify.Response)) {
 
 func (t *toastWindow) Show(n notify.Toast) error {
 	p := domain.InAppToast{ID: n.ID, ChatJID: n.Chat, PK: n.PK, Title: n.Title, Body: n.Body,
-		IsGroup: n.Group, Actions: n.Actions, At: time.Now().UnixMilli()}
+		IsGroup: n.Group, Actions: n.Actions, Call: n.Call, At: time.Now().UnixMilli()}
 	if n.Avatar != "" && n.Chat != "" {
 		p.Avatar = "/wz-avatar/" + url.PathEscape(n.Chat)
 	}
@@ -166,7 +166,7 @@ func (s *Toasts) Resize(height int) {
 func (s *Toasts) Act(chat, pk, action, text string) error {
 	a := notify.Action(action)
 	switch a {
-	case notify.ActionOpen, notify.ActionRead, notify.ActionReply:
+	case notify.ActionOpen, notify.ActionRead, notify.ActionReply, notify.ActionDecline:
 	default:
 		return fmt.Errorf("unknown action %q", action)
 	}

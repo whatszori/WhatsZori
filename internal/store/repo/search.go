@@ -178,6 +178,7 @@ func (v View) ChatInfo(ctx context.Context, q DBTX, jid string) (domain.ChatInfo
 			Phone:   PhoneOf(p.JID),
 			IsMe:    p.JID == v.Me,
 			IsAdmin: p.IsAdmin || p.IsSuperAdmin,
+			IsOwner: p.IsSuperAdmin,
 		})
 	}
 	return info, nil

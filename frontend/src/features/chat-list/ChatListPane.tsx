@@ -7,6 +7,7 @@ import {
   History,
   LogOut,
   MoreVertical,
+  Phone,
   Plus,
   Search,
   Settings,
@@ -26,6 +27,7 @@ import { AccountSwitcher } from '../accounts/Accounts';
 import { UnifiedList } from '../accounts/Unified';
 import { useChats } from '../../stores/chats';
 import { useUI } from '../../stores/ui';
+import { useCalls } from '../../stores/calls';
 import { IconButton, Input, Logo, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
 import { NewChatDialog } from '../new-chat/NewChatDialog';
 import { MessageHits } from '../search/MessageHits';
@@ -64,6 +66,12 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
       onSelect: () => setShowArchived(true),
     },
     { id: 'read', label: t('Mark all as read'), icon: <CheckCheck />, onSelect: markAllRead },
+    {
+      id: 'calls',
+      label: t('Calls'),
+      icon: <Phone />,
+      onSelect: () => useUI.getState().openCalls(),
+    },
     {
       id: 'changes',
       label: t('Deleted & edited'),
@@ -141,7 +149,11 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
                 : t('Chats')}
           </h1>
         ) : (
-          <Logo className="wz-wordmark" height={22} />
+          <>
+            <Logo className="wz-wordmark" height={22} />
+            {/* a narrow sidebar has room for the buttons only next to the mark */}
+            <Logo className="wz-wordmark-mark" variant="mark" height={22} />
+          </>
         )}
         <div className="wz-chat-pane__actions">
           <PluginSlot name="sidebar.header" />
@@ -177,6 +189,7 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
               />
               <ActivityIndicator />
               <ViewButtons />
+              <CallsButton />
               <IconButton
                 label={t('Deleted & edited')}
                 icon={<History size={18} />}
@@ -270,5 +283,30 @@ export function ChatListPane({ rail = false }: { rail?: boolean }) {
       <NewChatDialog />
       <PluginSlot name="sidebar.footer" className="wz-chat-pane__footer" />
     </div>
+  );
+}
+
+// Calls in the header, with the number of missed calls nobody looked at
+function CallsButton() {
+  const missed = useCalls((s) => s.missed);
+  const view = useUI((s) => s.view);
+  return (
+    <span className="wz-calls-button">
+      <IconButton
+        label={missed ? t('Calls, {0} missed', { 0: missed }) : t('Calls')}
+        icon={<Phone size={18} />}
+        active={view === 'calls'}
+        onClick={() => {
+          const ui = useUI.getState();
+          if (ui.view === 'calls') ui.closeCalls();
+          else ui.openCalls();
+        }}
+      />
+      {missed > 0 && (
+        <span className="wz-calls-button__badge" aria-hidden="true">
+          {missed > 9 ? '9+' : missed}
+        </span>
+      )}
+    </span>
   );
 }

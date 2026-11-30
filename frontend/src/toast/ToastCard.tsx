@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { SendHorizontal, X } from 'lucide-react';
+import { PhoneOff, SendHorizontal, X } from 'lucide-react';
 import type { InAppToast } from '../api';
 import { formatTime } from '../lib/format';
 import { ErrorBoundary } from '../plugin-core/ErrorBoundary';
@@ -22,6 +22,8 @@ export function toPluginNotification(t: InAppToast): PluginNotification {
 }
 
 export interface CardControls extends NotificationControls {
+  // a ringing call: decline it
+  decline(): void;
   // the reply field needs keyboard focus, which the window normally refuses
   startTyping(): void;
   stopTyping(): void;
@@ -77,7 +79,7 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
 
   return (
     <article
-      className={`wz-ntf${summary ? ' wz-ntf--summary' : ''}${replying ? ' wz-ntf--replying' : ''}`}
+      className={`wz-ntf${summary ? ' wz-ntf--summary' : ''}${replying ? ' wz-ntf--replying' : ''}${toast.call ? ' wz-ntf--call' : ''}`}
       aria-label={`${toast.title}: ${toast.body}`}
     >
       <button type="button" className="wz-ntf__main" onClick={controls.open}>
@@ -116,7 +118,19 @@ function StockCard({ toast, controls }: { toast: InAppToast; controls: CardContr
         className="wz-ntf__accessories"
         props={{ notification: toPluginNotification(toast) }}
       />
+      {toast.call && (
+        <div className="wz-ntf__actions">
+          <button
+            type="button"
+            className="wz-ntf__action wz-ntf__action--danger"
+            onClick={controls.decline}
+          >
+            <PhoneOff size={14} /> {t('Decline')}
+          </button>
+        </div>
+      )}
       {toast.actions &&
+        !toast.call &&
         (replying ? (
           <div className="wz-ntf__reply">
             <input

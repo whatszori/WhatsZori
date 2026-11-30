@@ -4,6 +4,7 @@
 import * as Accounts from "./accounts.js";
 import * as Auth from "./auth.js";
 import * as Backup from "./backup.js";
+import * as Calls from "./calls.js";
 import * as Chats from "./chats.js";
 import * as Contacts from "./contacts.js";
 import * as Export from "./export.js";
@@ -29,6 +30,7 @@ export {
     Accounts,
     Auth,
     Backup,
+    Calls,
     Chats,
     Contacts,
     Export,

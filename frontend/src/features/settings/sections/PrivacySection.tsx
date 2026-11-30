@@ -6,6 +6,7 @@ import { accountTitle, useAccounts } from '../../../stores/accounts';
 import { IconButton, Segmented, Toggle } from '../../../ui';
 import { Group, Page, Row } from './common';
 import { LockSettings } from '../../lock/LockSettings';
+import { BlockedSection } from './BlockedSection';
 
 import { t } from '../../../i18n';
 const RECEIPT_HELP: Record<ReadReceiptMode, string> = {
@@ -114,6 +115,7 @@ export function PrivacySection() {
           )}
         </span>
       </p>
+      <BlockedSection />
       <LockSettings />
     </Page>
   );

@@ -17,6 +17,8 @@ import {
   Lock,
   LogOut,
   MessageSquareText,
+  MoreVertical,
+  Pencil,
   Pin,
   PinOff,
   Play,
@@ -25,7 +27,11 @@ import {
   StarOff,
   Trash2,
   UserMinus,
+  UserPlus,
   Users,
+  UserCheck,
+  ShieldCheck,
+  ShieldOff,
   X,
 } from 'lucide-react';
 import {
@@ -48,6 +54,8 @@ import {
   Dialog,
   IconButton,
   Input,
+  Menu,
+  type PopoverAnchor,
   Spinner,
   Toggle,
   useLayer,
@@ -58,6 +66,17 @@ import { ExportDialog } from './ExportDialog';
 import { MembershipDialog } from './MembershipDialog';
 import { SharedMedia } from './SharedMedia';
 import { DisappearingSection } from './Disappearing';
+import {
+  AddMembersDialog,
+  canAddMembers,
+  canEditGroup,
+  EditGroupDialog,
+  GroupSettingsToggles,
+  InviteLinkDialog,
+  JoinRequestsDialog,
+} from './GroupAdmin';
+import { useBlocked } from '../../stores/calls';
+import './GroupAdmin.css';
 import { toPluginChat } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
 import './ChatInfoPanel.css';
@@ -241,16 +260,26 @@ function MediaSection({
 function Members({
   group,
   members,
+  meAdmin,
+  canAdd,
   onRemove,
+  onAdmin,
+  onAdd,
+  onInvite,
 }: {
   group: Chat | undefined;
   members: GroupMember[];
+  meAdmin: boolean;
+  canAdd: boolean;
   onRemove: (m: GroupMember) => void;
+  onAdmin: (m: GroupMember, admin: boolean) => void;
+  onAdd: () => void;
+  onInvite: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
+  const [menu, setMenu] = useState<{ m: GroupMember; at: PopoverAnchor } | null>(null);
   const profileName = useProfile((s) => s.profile.name);
-  const meAdmin = members.some((m) => m.isMe && m.isAdmin);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? members.filter((m) => `${m.name} ${m.phone}`.toLowerCase().includes(q)) : members;
@@ -286,6 +315,16 @@ function Members({
           />
         </div>
       )}
+      {!searching && (canAdd || meAdmin) && (
+        <div className="wz-info__member-actions">
+          {canAdd && (
+            <ActionRow icon={<UserPlus size={18} />} label={t('Add members')} onClick={onAdd} />
+          )}
+          {meAdmin && (
+            <ActionRow icon={<Link2 size={18} />} label={t('Invite via link')} onClick={onInvite} />
+          )}
+        </div>
+      )}
       <ul className="wz-info__members">
         {shown.map((m) => {
           const body = (
@@ -295,7 +334,11 @@ function Members({
                 <span className="wz-info__member-name">{m.isMe ? t('You') : m.name}</span>
                 {!m.isMe && <span className="wz-info__member-phone">{m.phone}</span>}
               </span>
-              {m.isAdmin && <span className="wz-info__admin">{t('Group admin')}</span>}
+              {m.isAdmin && (
+                <span className="wz-info__admin">
+                  {m.isOwner ? t('Group owner') : t('Group admin')}
+                </span>
+              )}
             </>
           );
           return (
@@ -312,13 +355,13 @@ function Members({
                   {body}
                 </button>
               )}
-              {meAdmin && !m.isMe && (
+              {meAdmin && !m.isMe && !m.isOwner && (
                 <IconButton
-                  label={t('Remove {0} from the group', { 0: m.name })}
+                  label={t('Manage {0}', { 0: m.name })}
                   size="sm"
                   className="wz-info__member-remove"
-                  icon={<UserMinus size={15} />}
-                  onClick={() => onRemove(m)}
+                  icon={<MoreVertical size={15} />}
+                  onClick={(e) => setMenu({ m, at: e.currentTarget.getBoundingClientRect() })}
                 />
               )}
             </li>
@@ -331,6 +374,38 @@ function Members({
           </li>
         )}
       </ul>
+      <Menu
+        open={!!menu}
+        anchor={menu?.at ?? null}
+        onClose={() => setMenu(null)}
+        label={t('Member actions')}
+        items={
+          menu
+            ? [
+                menu.m.isAdmin
+                  ? {
+                      id: 'demote',
+                      label: t('Dismiss as admin'),
+                      icon: <ShieldOff />,
+                      onSelect: () => onAdmin(menu.m, false),
+                    }
+                  : {
+                      id: 'promote',
+                      label: t('Make group admin'),
+                      icon: <ShieldCheck />,
+                      onSelect: () => onAdmin(menu.m, true),
+                    },
+                {
+                  id: 'remove',
+                  label: t('Remove from the group'),
+                  icon: <UserMinus />,
+                  danger: true,
+                  onSelect: () => onRemove(menu.m),
+                },
+              ]
+            : []
+        }
+      />
     </Section>
   );
 }
@@ -340,6 +415,10 @@ type Dialogs =
   | { kind: 'export' }
   | { kind: 'members' }
   | { kind: 'lists' }
+  | { kind: 'edit' }
+  | { kind: 'add' }
+  | { kind: 'invite' }
+  | { kind: 'requests' }
   | null;
 
 // keyed by whose info it is, so switching person starts on the overview again
@@ -436,7 +515,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
             text: t(
               'Every message in this chat is removed from WhatsZori on this computer, including kept deleted messages and edit history. Your phone and the other people keep theirs.',
             ),
-            action: 'Clear chat',
+            action: t('Clear chat'),
             run: async () => {
               await backend.chats.clear(jid);
               done(t('Chat cleared'));
@@ -458,7 +537,8 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
             ? void backend.chats
                 .setBlocked(jid, false)
                 .then(() => {
-                  done(`${name} is unblocked`);
+                  done(t('{0} is unblocked', { 0: name }));
+                  void useBlocked.getState().load();
                   setReload((n) => n + 1);
                 })
                 .catch(toastError)
@@ -467,10 +547,11 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                 text: t(
                   'Blocked contacts can’t call you or send you messages, and won’t see your last seen, online status or profile photo changes. This applies to your whole account.',
                 ),
-                action: 'Block',
+                action: t('Block'),
                 run: async () => {
                   await backend.chats.setBlocked(jid, true);
-                  done(`${name} is blocked`);
+                  void useBlocked.getState().load();
+                  done(t('{0} is blocked', { 0: name }));
                   setReload((n) => n + 1);
                 },
               })
@@ -486,11 +567,11 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
         danger
         onClick={() =>
           confirm({
-            title: `Leave “${name}”?`,
+            title: t('Leave “{0}”?', { 0: name }),
             text: t(
               'You won’t get new messages from this group. The chat and its history stay here, like on the phone.',
             ),
-            action: 'Leave group',
+            action: t('Leave group'),
             run: async () => {
               await backend.chats.leave(jid);
               done(t('You left {0}', { 0: name }));
@@ -514,7 +595,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
             text: t(
               'The chat is deleted on your phone and every linked device, and removed from WhatsZori with all kept messages. This can’t be undone.',
             ),
-            action: 'Delete chat',
+            action: t('Delete chat'),
             run: async () => {
               await backend.chats.delete(jid);
               useUI.getState().setChatInfoOpen(false);
@@ -572,7 +653,9 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
               </h3>
               <p className="wz-info__sub wz-selectable">
                 {isGroup
-                  ? `Group · ${pluralize(ready?.members?.length ?? target?.memberCount ?? 0, 'member')}`
+                  ? t('Group · {0}', {
+                      0: pluralize(ready?.members?.length ?? target?.memberCount ?? 0, 'member'),
+                    })
                   : target?.official
                     ? t('Official WhatsApp account')
                     : target?.channel
@@ -587,6 +670,13 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                     icon={<MessageSquareText size={20} />}
                     label={t('Message')}
                     onClick={() => void chats.openWith(jid)}
+                  />
+                )}
+                {isGroup && ready && canEditGroup(ready) && (
+                  <QuickAction
+                    icon={<Pencil size={20} />}
+                    label={t('Edit')}
+                    onClick={() => setDialog({ kind: 'edit' })}
                   />
                 )}
                 {target && (
@@ -678,14 +768,34 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                   <Members
                     group={target}
                     members={ready.members}
+                    meAdmin={ready.group?.isAdmin ?? ready.members.some((m) => m.isMe && m.isAdmin)}
+                    canAdd={canAddMembers(ready)}
+                    onAdd={() => setDialog({ kind: 'add' })}
+                    onInvite={() => setDialog({ kind: 'invite' })}
+                    onAdmin={(m, admin) =>
+                      void backend.chats
+                        .setAdmin(jid, m.jid, admin)
+                        .then(() => {
+                          done(
+                            admin
+                              ? t('{0} is now a group admin', { 0: m.name })
+                              : t('{0} is no longer a group admin', { 0: m.name }),
+                          );
+                          setReload((n) => n + 1);
+                        })
+                        .catch(toastError)
+                    }
                     onRemove={(m) =>
                       confirm({
                         title: t('Remove {0}?', { 0: m.name }),
-                        text: `${m.name} will be removed from “${name}”. They can only come back if an admin adds them or they use an invite link.`,
-                        action: 'Remove',
+                        text: t(
+                          '{0} will be removed from “{1}”. They can only come back if an admin adds them or they use an invite link.',
+                          { 0: m.name, 1: name },
+                        ),
+                        action: t('Remove'),
                         run: async () => {
                           await backend.chats.removeMember(jid, m.jid);
-                          done(`${m.name} was removed`);
+                          done(t('{0} was removed', { 0: m.name }));
                           setReload((n) => n + 1);
                         },
                       })
@@ -693,13 +803,37 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
                   />
                 )}
 
+                {ready.group?.isAdmin && (
+                  <Section title={t('Group settings')}>
+                    {ready.group.joinApproval && (
+                      <ActionRow
+                        icon={<UserCheck size={18} />}
+                        label={
+                          ready.group.requests
+                            ? t('Join requests ({0})', { 0: ready.group.requests })
+                            : t('Join requests')
+                        }
+                        onClick={() => setDialog({ kind: 'requests' })}
+                      />
+                    )}
+                    <GroupSettingsToggles
+                      jid={jid}
+                      info={ready}
+                      onChanged={() => setReload((n) => n + 1)}
+                    />
+                  </Section>
+                )}
+
                 {actions.length > 0 && <Section>{actions}</Section>}
 
                 {isGroup && ready.createdAt && (
                   <p className="wz-info__footer">
-                    {t('Created')}
-                    {ready.createdBy ? ` by ${ready.createdBy}` : ''},{' '}
-                    {formatDateTime(ready.createdAt)}
+                    {ready.createdBy
+                      ? t('Created by {0}, {1}', {
+                          0: ready.createdBy,
+                          1: formatDateTime(ready.createdAt),
+                        })
+                      : t('Created {0}', { 0: formatDateTime(ready.createdAt) })}
                   </p>
                 )}
               </>
@@ -714,6 +848,31 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
       )}
       {dialog?.kind === 'members' && <MembershipDialog jid={jid} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'lists' && <ListsDialog jid={jid} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'edit' && ready && (
+        <EditGroupDialog
+          jid={jid}
+          name={name}
+          about={ready.about}
+          onClose={() => setDialog(null)}
+          onSaved={() => setReload((n) => n + 1)}
+        />
+      )}
+      {dialog?.kind === 'add' && ready && (
+        <AddMembersDialog
+          jid={jid}
+          members={(ready.members ?? []).map((m) => m.jid)}
+          onClose={() => setDialog(null)}
+          onAdded={() => setReload((n) => n + 1)}
+        />
+      )}
+      {dialog?.kind === 'invite' && <InviteLinkDialog jid={jid} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'requests' && (
+        <JoinRequestsDialog
+          jid={jid}
+          onClose={() => setDialog(null)}
+          onChanged={() => setReload((n) => n + 1)}
+        />
+      )}
     </aside>
   );
 }

@@ -125,6 +125,10 @@ func (c *Core) onNotification(r notify.Response) {
 		if err := c.MarkChatRead(ctx, r.Chat); err != nil {
 			c.log.Warn("mark read from notification", "error", redact.Digits(err.Error()))
 		}
+	case notify.ActionDecline:
+		if err := c.DeclineCall(ctx, r.PK); err != nil {
+			c.log.Warn("decline from notification", "error", redact.Digits(err.Error()))
+		}
 	case notify.ActionReply:
 		if strings.TrimSpace(r.Text) == "" {
 			// no input field on this desktop (GNOME): open the chat ready to type

@@ -132,8 +132,8 @@ All seven priorities of the brief are in. The only cut: **voice note sending**.
 - Reactions and admin deletes in groups that use LID addressing address the sender by phone number
   when we know it; if WhatsApp insists on the LID there, they may fail. Needs the live test.
 - "Delete for me" done on the phone is ignored here, on purpose.
-- No call handling, no blocking, no group admin actions, no new-chat-by-number flow (the "+"
-  button still focuses search).
+- Calls can't be answered here (WhatsApp doesn't give them to linked computers): they ring, can be
+  declined and go into the call log. Blocking and group admin actions are in (see DECISIONS.md).
 
 ## Done: desktop shell
 

@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS } from '../api/defaults';
 import { useSettings } from './settings';
 
 // plugin: a plugin's own screen (plugin-core/registry.ts says which)
-export type View = 'chats' | 'settings' | 'changes' | 'status' | 'plugin';
+export type View = 'chats' | 'settings' | 'changes' | 'status' | 'calls' | 'plugin';
 // what the rail layout's sidebar shows besides chats and settings
 export type RailPanel = 'chats' | 'calls' | 'status';
 export type SettingsSection =
@@ -111,6 +111,9 @@ interface UIState {
   closeChanges(): void;
   openStatus(): void;
   closeStatus(): void;
+  // the call log in the main area
+  openCalls(): void;
+  closeCalls(): void;
   setSettingsSection(section: SettingsSection): void;
   setSidebarWidth(w: number): void;
   setSidebarCompact(on: boolean): void;
@@ -191,6 +194,8 @@ export const useUI = create<UIState>((set, get) => {
     closeChanges: () => set({ view: 'chats' }),
     openStatus: () => set({ view: 'status', railPanel: 'chats' }),
     closeStatus: () => set({ view: 'chats' }),
+    openCalls: () => set({ view: 'calls', railPanel: 'chats' }),
+    closeCalls: () => set({ view: 'chats' }),
     setSettingsSection: (settingsSection) => set({ settingsSection }),
     setSidebarCompact(on) {
       if (on === get().sidebarCompact) return;

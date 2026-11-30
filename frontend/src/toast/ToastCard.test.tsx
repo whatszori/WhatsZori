@@ -24,15 +24,16 @@ const controls = (): CardControls => ({
   markRead: vi.fn(),
   reply: vi.fn(),
   dismiss: vi.fn(),
+  decline: vi.fn(),
   startTyping: vi.fn(),
   stopTyping: vi.fn(),
 });
 
-function render(c: CardControls) {
+function render(c: CardControls, t: typeof toast & { call?: boolean } = toast) {
   const el = document.createElement('div');
   document.body.append(el);
   const root = createRoot(el);
-  act(() => root.render(<ToastCard toast={toast} controls={c} />));
+  act(() => root.render(<ToastCard toast={t} controls={c} />));
   return { el, unmount: () => act(() => root.unmount()) };
 }
 
@@ -57,6 +58,22 @@ describe('toast card', () => {
     act(() => action('Reply').click());
     expect(c.startTyping).toHaveBeenCalled();
     expect(el.querySelector('.wz-ntf__input')).not.toBeNull();
+    unmount();
+  });
+
+  it('a ringing call: only Decline', () => {
+    const c = controls();
+    const { el, unmount } = render(c, {
+      ...toast,
+      title: 'Alan',
+      body: 'Incoming voice call',
+      call: true,
+    });
+    const labels = [...el.querySelectorAll('.wz-ntf__action')].map((b) => b.textContent?.trim());
+    expect(labels).toEqual(['Decline']);
+    act(() => el.querySelector<HTMLButtonElement>('.wz-ntf__action')!.click());
+    expect(c.decline).toHaveBeenCalled();
+    expect(c.markRead).not.toHaveBeenCalled();
     unmount();
   });
 

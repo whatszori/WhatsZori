@@ -11,6 +11,7 @@ import { registerDemoPlugins } from '../plugin-core/demo';
 import { registerAppCommands } from '../plugin-core/app-commands';
 import { startUpdateChecks } from '../stores/updates';
 import { startNews } from '../stores/news';
+import { startBlocked, startCalls, useBlocked, useCalls } from '../stores/calls';
 import { startAccounts, useOtherUnread } from '../stores/accounts';
 import { loadPlugins } from '../plugin-core/loader';
 import { useUserThemes } from '../themes/user-themes';
@@ -37,6 +38,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
       startUpdateChecks(),
       startNews(),
       startAccounts(),
+      startCalls(),
+      startBlocked(),
     ];
     void useSettings
       .getState()
@@ -114,6 +117,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     if (authState !== 'logged-in') return;
     void useChats.getState().load();
     void useProfile.getState().load();
+    void useBlocked.getState().load();
+    void useCalls.getState().refreshMissed();
     if (isDemo) devControls?.setDemo(true);
     return () => devControls?.setDemo(false);
   }, [authState]);

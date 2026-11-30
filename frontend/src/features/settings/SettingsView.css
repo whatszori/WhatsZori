@@ -477,3 +477,29 @@
   color: var(--wz-text-primary);
   font: inherit;
 }
+
+/* Privacy → Blocked contacts */
+.wz-blocked {
+  margin: 0 0 var(--wz-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.wz-blocked li {
+  display: flex;
+  align-items: center;
+  gap: var(--wz-space-3);
+  padding: 6px var(--wz-space-2);
+}
+
+.wz-blocked__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wz-blocked__who small {
+  color: var(--wz-text-muted);
+  font-size: var(--wz-font-size-xs);
+}

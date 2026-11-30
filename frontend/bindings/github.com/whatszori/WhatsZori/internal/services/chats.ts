@@ -10,6 +10,28 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as domain$0 from "../domain/models.js";
 
 /**
+ * AddMembers adds people to a group. Each comes back added or with the reason: "privacy" (their
+ * settings don't allow it; an invite link works), "not-on-whatsapp", "already" or "error".
+ */
+export function AddMembers(group: string, members: string[] | null): $CancellablePromise<domain$0.AddResult[] | null> {
+    return $Call.ByID(1850317615, group, members);
+}
+
+/**
+ * AnswerJoinRequests approves or turns down people who asked to join.
+ */
+export function AnswerJoinRequests(group: string, members: string[] | null, approve: boolean): $CancellablePromise<void> {
+    return $Call.ByID(284129897, group, members, approve);
+}
+
+/**
+ * Blocked lists the people we blocked, fresh from WhatsApp.
+ */
+export function Blocked(): $CancellablePromise<domain$0.Contact[] | null> {
+    return $Call.ByID(924879379);
+}
+
+/**
  * Clear deletes the chat's messages on this computer only; the phone and other people keep them.
  */
 export function Clear(jid: string): $CancellablePromise<void> {
@@ -51,6 +73,20 @@ export function GetInfo(jid: string): $CancellablePromise<domain$0.ChatInfo> {
 
 export function GroupEvents(jid: string): $CancellablePromise<domain$0.GroupEvent[] | null> {
     return $Call.ByID(969476085, jid);
+}
+
+/**
+ * InviteLink is the group's invite link; reset makes a new one (the old one stops working).
+ */
+export function InviteLink(group: string, reset: boolean): $CancellablePromise<string> {
+    return $Call.ByID(496709760, group, reset);
+}
+
+/**
+ * JoinRequests lists who asked to join (groups where admins approve new members).
+ */
+export function JoinRequests(group: string): $CancellablePromise<domain$0.JoinRequest[] | null> {
+    return $Call.ByID(39368023, group);
 }
 
 /**
@@ -109,6 +145,13 @@ export function SetActive(jid: string): $CancellablePromise<void> {
     return $Call.ByID(1476077133, jid);
 }
 
+/**
+ * SetAdmin makes a member an admin or takes it away.
+ */
+export function SetAdmin(group: string, member: string, admin: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3648460306, group, member, admin);
+}
+
 export function SetArchived(jid: string, archived: boolean): $CancellablePromise<void> {
     return $Call.ByID(3249146445, jid, archived);
 }
@@ -127,6 +170,31 @@ export function SetDisappearing(jid: string, seconds: number): $CancellablePromi
 
 export function SetFavorite(jid: string, on: boolean): $CancellablePromise<void> {
     return $Call.ByID(3280949355, jid, on);
+}
+
+export function SetGroupDescription(group: string, description: string): $CancellablePromise<void> {
+    return $Call.ByID(654060764, group, description);
+}
+
+export function SetGroupName(group: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(2224238081, group, name);
+}
+
+/**
+ * SetGroupPhoto sets the group's photo: a square JPEG as base64 (the window crops and scales
+ * it); "" removes it.
+ */
+export function SetGroupPhoto(group: string, jpegBase64: string): $CancellablePromise<void> {
+    return $Call.ByID(1366028386, group, jpegBase64);
+}
+
+/**
+ * SetGroupSetting switches one of the admins' settings: "announce" (only admins send),
+ * "locked" (only admins edit the info), "approval" (admins approve new members) or "adminsAdd"
+ * (only admins add members).
+ */
+export function SetGroupSetting(group: string, key: string, on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1118557974, group, key, on);
 }
 
 export function SetInList(id: number, jid: string, $in: boolean): $CancellablePromise<void> {

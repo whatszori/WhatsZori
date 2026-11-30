@@ -3,7 +3,8 @@ import { Archive, CircleDashed, History, MessageSquareText, Phone, Settings } fr
 import { useChats } from '../../stores/chats';
 import { useConnection } from '../../stores/connection';
 import { useProfile } from '../../stores/profile';
-import { useUI, type RailPanel } from '../../stores/ui';
+import { useCalls } from '../../stores/calls';
+import { useUI } from '../../stores/ui';
 import { Avatar, Tooltip } from '../../ui';
 import { RailViewButtons } from '../../plugin-core/host';
 import { ActivityIndicator } from '../../plugin-core/ActivityIndicator';
@@ -19,6 +20,7 @@ function useActiveItem(): RailItem {
   const archived = useChats((s) => s.showArchived);
   if (view === 'settings') return 'settings';
   if (view === 'changes') return 'changes';
+  if (view === 'calls') return 'calls';
   if (view === 'status') return 'status';
   if (view === 'plugin') return 'plugin';
   if (panel !== 'chats') return panel;
@@ -38,14 +40,18 @@ function go(item: RailItem): void {
     else ui.openStatus();
     return;
   }
+  if (item === 'calls') {
+    if (ui.view === 'calls') ui.closeCalls();
+    else ui.openCalls();
+    return;
+  }
   if (item === 'changes') {
     if (ui.view === 'changes') ui.closeChanges();
     else ui.openChanges();
     return;
   }
-  const panel: RailPanel = item === 'calls' ? item : 'chats';
-  ui.setRailPanel(panel);
-  if (panel === 'chats') chats.setShowArchived(item === 'archived');
+  ui.setRailPanel('chats');
+  chats.setShowArchived(item === 'archived');
 }
 
 function RailButton({
@@ -83,6 +89,7 @@ export function NavRail() {
   const active = useActiveItem();
   const profile = useProfile((s) => s.profile);
   const myJid = useConnection((s) => s.auth.me?.jid);
+  const missedCalls = useCalls((s) => s.missed);
   // count of chats with unread, like the official client, not of messages
   const unreadChats = useChats(
     (s) => Object.values(s.chats).filter((c) => c.unread > 0 && !c.archived && !c.muted).length,
@@ -102,6 +109,7 @@ export function NavRail() {
           item="calls"
           label={t('Calls')}
           icon={<Phone size={20} />}
+          badge={missedCalls}
           active={active === 'calls'}
         />
         <RailButton

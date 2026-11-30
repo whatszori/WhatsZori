@@ -12,6 +12,8 @@ const (
 	// a reply: Text is set where the desktop has an input field (Windows, KDE); without one
 	// (GNOME) it's empty and the app opens the chat with the composer focused
 	ActionReply Action = "reply"
+	// "Decline" on a ringing call; PK is the call's id
+	ActionDecline Action = "decline"
 )
 
 type Response struct {

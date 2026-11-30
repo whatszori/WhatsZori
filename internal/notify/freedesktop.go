@@ -190,7 +190,11 @@ func (f *Freedesktop) BuildArgs(t Toast, caps Caps) Args {
 	if caps.Actions {
 		// "default" is a click on the notification itself; servers don't show it as a button
 		a.Actions = append(a.Actions, "default", "Open")
-		if t.Actions {
+		if t.Call {
+			a.Actions = append(a.Actions, string(ActionDecline), locale.T("Decline"))
+			a.Hints["category"] = dbus.MakeVariant("call.incoming")
+			a.Hints["urgency"] = dbus.MakeVariant(byte(2))
+		} else if t.Actions {
 			if caps.InlineReply {
 				a.Actions = append(a.Actions, inlineReplyKey, locale.T("Reply"))
 				a.Hints["x-kde-reply-placeholder-text"] = dbus.MakeVariant("Reply…")
@@ -296,6 +300,8 @@ func (f *Freedesktop) handle(s *dbus.Signal) {
 			action = ActionRead
 		case string(ActionReply):
 			action = ActionReply
+		case string(ActionDecline):
+			action = ActionDecline
 		case inlineReplyKey:
 			// the field was opened; the text arrives with NotificationReplied
 			return

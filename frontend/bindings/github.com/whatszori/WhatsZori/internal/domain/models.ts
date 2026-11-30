@@ -32,6 +32,17 @@ export interface AccountsChangedEvent {
     "accounts": Account[] | null;
 }
 
+/**
+ * AddResult is one person from an "add members": added, or why not. "privacy" means their
+ * settings don't let us add them; an invite link works instead.
+ */
+export interface AddResult {
+    "jid": string;
+    "name": string;
+    "added": boolean;
+    "reason"?: string;
+}
+
 export interface AuthErrorEvent {
     "message": string;
 }
@@ -113,6 +124,13 @@ export interface BizSection {
 }
 
 /**
+ * BlocklistChangedEvent: the people whose block changed (canonical JIDs)
+ */
+export interface BlocklistChangedEvent {
+    "jids": string[] | null;
+}
+
+/**
  * a business message's parts around the text, and what can be tapped
  */
 export interface BusinessInfo {
@@ -135,6 +153,40 @@ export interface BusinessInfo {
      * a carousel's cards
      */
     "cards"?: BizCard[] | null;
+}
+
+/**
+ * Call is an incoming call. WhatsZori can't answer it (the phone does), only decline it, and it
+ * keeps a log.
+ */
+export interface Call {
+    "id": string;
+
+    /**
+     * who's calling, or the group for a group call
+     */
+    "chatJid": string;
+    "chatName": string;
+    "fromJid": string;
+    "fromName": string;
+    "video": boolean;
+    "group": boolean;
+    "at": number;
+    "endedAt"?: number;
+
+    /**
+     * ringing, missed, declined, answered (on another device) or ended
+     */
+    "state": string;
+
+    /**
+     * a missed call stays "new" until the call log is opened
+     */
+    "seen": boolean;
+}
+
+export interface CallUpdateEvent {
+    "call": Call;
 }
 
 /**
@@ -246,6 +298,11 @@ export interface ChatInfo {
      * display name, for contacts opened from a group
      */
     "name": string;
+
+    /**
+     * groups, when WhatsApp could be asked
+     */
+    "group"?: GroupSettings | null;
 }
 
 export interface ChatList {
@@ -460,6 +517,47 @@ export interface GroupMember {
     "phone": string;
     "isMe": boolean;
     "isAdmin": boolean;
+
+    /**
+     * the group's creator (a "super admin"): can't be demoted or removed
+     */
+    "isOwner"?: boolean;
+}
+
+/**
+ * GroupSettings is what the group's admins control, read live from WhatsApp when its info opens.
+ */
+export interface GroupSettings {
+    /**
+     * only admins send messages
+     */
+    "announce": boolean;
+
+    /**
+     * only admins edit the name, photo and description
+     */
+    "locked": boolean;
+
+    /**
+     * new members need an admin's approval
+     */
+    "joinApproval": boolean;
+
+    /**
+     * only admins add members
+     */
+    "adminsAdd": boolean;
+
+    /**
+     * we're an admin / the owner
+     */
+    "isAdmin": boolean;
+    "isOwner": boolean;
+
+    /**
+     * people asking to join (when approval is on); admins only
+     */
+    "requests": number;
 }
 
 /**
@@ -478,6 +576,18 @@ export interface InAppToast {
     "avatar": string;
     "isGroup": boolean;
     "actions": boolean;
+
+    /**
+     * a ringing call: a Decline button; PK is the call id
+     */
+    "call"?: boolean;
+    "at": number;
+}
+
+export interface JoinRequest {
+    "jid": string;
+    "name": string;
+    "phone": string;
     "at": number;
 }
 

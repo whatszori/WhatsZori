@@ -54,6 +54,10 @@ const (
 	BackupProgress = "backup:progress"
 	// the speech model downloading, bytes so far
 	VoiceProgress = "voice:progress"
+	// an incoming call rang, ended or was declined
+	CallUpdate = "call:update"
+	// someone was blocked or unblocked (here or on the phone)
+	BlocklistChanged = "blocklist:changed"
 )
 
 // All lists every event name, for the sync test.
@@ -62,6 +66,7 @@ var All = []string{
 	AuthQR, AuthState, AuthError, ConnState, MsgBatch, MsgStatus, MsgEdited, MsgDeleted, MsgReaction, MsgRemoved,
 	ChatUpdate, ChatRemoved, AvatarChange, ChatCleared, ExportProg, NotifyOpen, Presence, ChatTyping, StatusUpdate, SyncProgress, Toast,
 	ScheduledChanged, UpdateProgress, AccountsChanged, AccountSwitched, LockChanged, BackupProgress, VoiceProgress,
+	CallUpdate, BlocklistChanged,
 }
 
 func init() {
@@ -100,6 +105,8 @@ func init() {
 	application.RegisterEvent[domain.LockChangedEvent](LockChanged)
 	application.RegisterEvent[domain.BackupProgress](BackupProgress)
 	application.RegisterEvent[domain.BackupProgress](VoiceProgress)
+	application.RegisterEvent[domain.CallUpdateEvent](CallUpdate)
+	application.RegisterEvent[domain.BlocklistChangedEvent](BlocklistChanged)
 }
 
 type Emitter interface {

@@ -11,6 +11,10 @@ import { useUI } from '../../stores/ui';
 import { ChatInfoPanel } from '../chat-info/ChatInfoPanel';
 import { Composer } from '../composer/Composer';
 import { ChannelBar } from './ChannelBar';
+import { useBlocked } from '../../stores/calls';
+import { toastError } from '../../stores/toasts';
+import { backend, type Chat } from '../../api';
+import { Button } from '../../ui';
 import '../chat-list/CommunityChannel.css';
 import { ConversationHeader } from './ConversationHeader';
 import { MessageList } from './MessageList';
@@ -28,6 +32,7 @@ export function Conversation({ jid }: { jid: JID }) {
   const searchOpen = useUI((s) => s.chatSearchOpen);
   const selecting = useUI((s) => s.selection?.jid === jid);
   const dragging = usePasteAndDrop(jid);
+  const blocked = useBlocked((s) => !chat?.isGroup && s.jids.has(jid));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -71,6 +76,8 @@ export function Conversation({ jid }: { jid: JID }) {
           <ChannelBar chat={chat} />
         ) : chat.official ? (
           <div className="wz-channel-bar">{t('Only WhatsApp can send messages here')}</div>
+        ) : blocked ? (
+          <BlockedBar chat={chat} />
         ) : (
           <Composer chat={chat} />
         )}
@@ -84,6 +91,26 @@ export function Conversation({ jid }: { jid: JID }) {
       {infoOpen ? <ChatInfoPanel chat={chat} /> : <PluginPanel chat={chat} />}
       <ForwardDialog />
       <AttachPreview jid={jid} />
+    </div>
+  );
+}
+
+// a contact we blocked: no composer, just the way back
+function BlockedBar({ chat }: { chat: Chat }) {
+  return (
+    <div className="wz-channel-bar wz-blocked-bar">
+      <span>{t('You blocked {0}.', { 0: chat.name })}</span>
+      <Button
+        size="sm"
+        onClick={() =>
+          void backend.chats
+            .setBlocked(chat.jid, false)
+            .then(() => useBlocked.getState().load())
+            .catch((err) => toastError(err))
+        }
+      >
+        {t('Unblock')}
+      </Button>
     </div>
   );
 }

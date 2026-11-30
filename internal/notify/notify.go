@@ -35,6 +35,8 @@ type Toast struct {
 	Actions bool
 	// the chat is a group (WhatsZori's own toasts show a group icon)
 	Group bool
+	// a call ringing: a "Decline" button instead of reply and mark-as-read; PK is the call's id
+	Call bool
 }
 
 type Options struct {

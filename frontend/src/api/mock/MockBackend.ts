@@ -39,6 +39,12 @@ import type {
   LockState,
   FeedChat,
   VoiceState,
+  AddResult,
+  Call,
+  GroupMember,
+  GroupSettings,
+  GroupSettingKey,
+  JoinRequest,
   UpdateInfo,
   NewsItem,
   CommunityGroup,
@@ -120,6 +126,12 @@ export class MockBackend implements Backend {
   private lists_: ChatList[] = [];
   private nextListId = 1;
   private blocked = new Set<JID>();
+  private groupSettings = new Map<JID, GroupSettings>();
+  // admin changes and descriptions made in the preview, over the generated data
+  private admins = new Map<JID, Map<JID, boolean>>();
+  private descriptions = new Map<JID, string>();
+  // the browser preview gets one missed call and one declined, to show the log
+  private calls_: Call[] = [];
   // the browser preview keeps attachments as blobs; sent photos stay viewable for the session
   private uploads = new Map<string, { item: Attachment; blob: Blob; url: string }>();
   private sentUrls = new Map<MessagePK, string>();
@@ -299,10 +311,18 @@ export class MockBackend implements Backend {
           blocked: this.blocked.has(jid),
         };
       }
+      const info = buildChatInfo(this.db, jid);
+      const over = this.admins.get(jid);
+      if (info.members && over)
+        info.members = info.members.map((m) =>
+          over.has(m.jid) ? { ...m, isAdmin: !!over.get(m.jid) } : m,
+        );
+      if (this.descriptions.has(jid)) info.about = this.descriptions.get(jid) ?? '';
       return clone({
-        ...buildChatInfo(this.db, jid),
+        ...info,
         name: chat.name,
         blocked: this.blocked.has(jid),
+        group: chat.isGroup ? this.groupSettingsOf(jid, info.members ?? []) : undefined,
       });
     },
     setTyping: async (): Promise<void> => undefined,
@@ -348,6 +368,7 @@ export class MockBackend implements Backend {
       await this.wait();
       if (blocked) this.blocked.add(jid);
       else this.blocked.delete(jid);
+      this.emit('blocklist:changed', { jids: [jid] });
     },
     communityGroups: async (jid: JID): Promise<CommunityGroup[]> => {
       await this.wait();
@@ -402,6 +423,78 @@ export class MockBackend implements Backend {
       await this.wait();
       const chat = this.db.chats.get(jid);
       if (chat) this.emit('chat:update', { chat: clone(chat) });
+    },
+    addMembers: async (group: JID, members: JID[]): Promise<AddResult[]> => {
+      await this.wait();
+      const list = this.db.members.get(group) ?? [];
+      const out: AddResult[] = [];
+      for (const jid of members) {
+        const chat = this.db.chats.get(jid);
+        const name = chat?.name ?? '+' + jid.split('@')[0];
+        // every third one has privacy settings that keep strangers from adding them
+        if (out.length % 3 === 2) {
+          out.push({ jid, name, added: false, reason: 'privacy' });
+          continue;
+        }
+        if (!list.some((m) => m.jid === jid)) list.push({ jid, name });
+        out.push({ jid, name, added: true });
+      }
+      this.db.members.set(group, list);
+      return out;
+    },
+    setAdmin: async (group: JID, member: JID, admin: boolean): Promise<void> => {
+      await this.wait();
+      const over = this.admins.get(group) ?? new Map<JID, boolean>();
+      over.set(member, admin);
+      this.admins.set(group, over);
+    },
+    setGroupName: async (group: JID, name: string): Promise<void> => {
+      await this.wait();
+      if (!name.trim()) throw new Error('The group needs a name');
+      this.patchChat(group, { name: name.trim() });
+    },
+    setGroupDescription: async (group: JID, description: string): Promise<void> => {
+      await this.wait();
+      this.descriptions.set(group, description.trim());
+    },
+    setGroupPhoto: async (): Promise<void> => {
+      await this.wait();
+      throw new Error('Group photos change in the desktop app');
+    },
+    inviteLink: async (group: JID, reset: boolean): Promise<string> => {
+      await this.wait();
+      const seed = (group.split('@')[0] + (reset ? Date.now() : '')).slice(-10);
+      return 'https://chat.whatsapp.com/Demo' + seed;
+    },
+    setGroupSetting: async (group: JID, key: GroupSettingKey, on: boolean): Promise<void> => {
+      await this.wait();
+      const s = this.groupSettingsOf(group, buildChatInfo(this.db, group).members ?? []);
+      const field = key === 'approval' ? 'joinApproval' : key;
+      this.groupSettings.set(group, { ...s, [field]: on });
+    },
+    joinRequests: async (group: JID): Promise<JoinRequest[]> => {
+      await this.wait();
+      const s = this.groupSettingsOf(group, buildChatInfo(this.db, group).members ?? []);
+      if (!s.joinApproval) return [];
+      return [
+        {
+          jid: '4915112345678@s.whatsapp.net',
+          name: '+49 151 12345678',
+          phone: '+4915112345678',
+          at: Date.now() - 3_600_000,
+        },
+      ];
+    },
+    answerJoinRequests: async (): Promise<void> => {
+      await this.wait();
+    },
+    blocked: async (): Promise<Contact[]> => {
+      await this.wait();
+      return [...this.blocked].map((jid) => ({
+        jid,
+        name: this.db.chats.get(jid)?.name ?? '+' + jid.split('@')[0],
+        phone: '+' + jid.split('@')[0],
+      }));
     },
     removeMember: async (group: JID, member: JID): Promise<void> => {
       await this.wait();
@@ -1314,6 +1407,65 @@ export class MockBackend implements Backend {
       this.save();
     },
   };
+
+  calls = {
+    list: async (): Promise<Call[]> => {
+      await this.wait();
+      return clone(this.mockCalls());
+    },
+    decline: async (id: string): Promise<void> => {
+      const c = this.mockCalls().find((x) => x.id === id);
+      if (c) {
+        c.state = 'declined';
+        this.emit('call:update', { call: clone(c) });
+      }
+    },
+    seen: async (): Promise<void> => {
+      for (const c of this.mockCalls()) c.seen = true;
+    },
+    missed: async (): Promise<number> =>
+      this.mockCalls().filter((c) => c.state === 'missed' && !c.seen).length,
+    clear: async (): Promise<void> => {
+      this.calls_ = [];
+    },
+  };
+
+  private mockCalls(): Call[] {
+    if (this.calls_.length === 0) {
+      const people = [...this.db.chats.values()]
+        .filter((c) => !c.isGroup && !c.channel)
+        .slice(0, 2);
+      const now = Date.now();
+      this.calls_ = people.map((p, i) => ({
+        id: 'MOCK' + i,
+        chatJid: p.jid,
+        chatName: p.name,
+        fromJid: p.jid,
+        fromName: p.name,
+        video: i === 1,
+        group: false,
+        at: now - (i + 1) * 5_400_000,
+        endedAt: now - (i + 1) * 5_400_000 + 20_000,
+        state: i === 0 ? 'missed' : 'declined',
+        seen: i !== 0,
+      }));
+    }
+    return this.calls_;
+  }
+
+  private groupSettingsOf(jid: JID, members: GroupMember[]): GroupSettings {
+    const me = members.find((m) => m.isMe);
+    const s = this.groupSettings.get(jid) ?? {
+      announce: false,
+      locked: false,
+      joinApproval: false,
+      adminsAdd: false,
+      isAdmin: !!me?.isAdmin,
+      isOwner: !!me?.isAdmin,
+      requests: 0,
+    };
+    return { ...s, requests: s.joinApproval && s.isAdmin ? 1 : 0 };
+  }
 
   voice = {
     state: async (): Promise<VoiceState> => ({

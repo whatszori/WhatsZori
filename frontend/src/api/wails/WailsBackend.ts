@@ -5,6 +5,7 @@ import {
   Lock,
   Auth,
   Backup,
+  Calls,
   Chats,
   Contacts,
   Export,
@@ -73,6 +74,10 @@ import type {
   LockState,
   FeedChat,
   VoiceState,
+  AddResult,
+  Call,
+  GroupSettingKey,
+  JoinRequest,
   Account,
   UpdateInfo,
   NewsItem,
@@ -141,6 +146,20 @@ export class WailsBackend implements Backend {
     followChannel: async (link: string): Promise<Chat> => as<Chat>(await Chats.FollowChannel(link)),
     unfollowChannel: (jid: JID) => Chats.UnfollowChannel(jid),
     removeMember: (group: JID, member: JID) => Chats.RemoveMember(group, member),
+    addMembers: async (group: JID, members: JID[]): Promise<AddResult[]> =>
+      as<AddResult[]>((await Chats.AddMembers(group, members)) ?? []),
+    setAdmin: (group: JID, member: JID, admin: boolean) => Chats.SetAdmin(group, member, admin),
+    setGroupName: (group: JID, name: string) => Chats.SetGroupName(group, name),
+    setGroupDescription: (group: JID, d: string) => Chats.SetGroupDescription(group, d),
+    setGroupPhoto: (group: JID, jpeg: string) => Chats.SetGroupPhoto(group, jpeg),
+    inviteLink: (group: JID, reset: boolean) => Chats.InviteLink(group, reset),
+    setGroupSetting: (group: JID, key: GroupSettingKey, on: boolean) =>
+      Chats.SetGroupSetting(group, key, on),
+    joinRequests: async (group: JID): Promise<JoinRequest[]> =>
+      (await Chats.JoinRequests(group)) ?? [],
+    answerJoinRequests: (group: JID, members: JID[], approve: boolean) =>
+      Chats.AnswerJoinRequests(group, members, approve),
+    blocked: async (): Promise<Contact[]> => (await Chats.Blocked()) ?? [],
     groupEvents: async (jid: JID): Promise<GroupEvent[]> =>
       as<GroupEvent[]>((await Chats.GroupEvents(jid)) ?? []),
     lists: async (): Promise<ChatList[]> => (await Chats.Lists()) ?? [],
@@ -400,6 +419,14 @@ export class WailsBackend implements Backend {
       return withDefaults(stored);
     },
     set: (s: AppSettings): Promise<void> => Settings.Set(SETTINGS_KEY, s),
+  };
+
+  calls = {
+    list: async (): Promise<Call[]> => as<Call[]>((await Calls.List()) ?? []),
+    decline: (id: string) => Calls.Decline(id),
+    seen: () => Calls.Seen(),
+    missed: () => Calls.Missed(),
+    clear: () => Calls.Clear(),
   };
 
   voice = {

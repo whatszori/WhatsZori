@@ -44,6 +44,16 @@ export const AvatarChanged = "avatar:changed";
 export const BackupProgress = "backup:progress";
 
 /**
+ * Name of the custom event "blocklist:changed".
+ */
+export const BlocklistChanged = "blocklist:changed";
+
+/**
+ * Name of the custom event "call:update".
+ */
+export const CallUpdate = "call:update";
+
+/**
  * Name of the custom event "chat:cleared".
  */
 export const ChatCleared = "chat:cleared";

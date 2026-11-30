@@ -142,6 +142,8 @@ func (s *Chats) SetBlocked(jid string, block bool) error {
 	blocked.Lock()
 	blocked.at = time.Time{}
 	blocked.Unlock()
+	// the window's block list (composer, Settings) follows at once
+	s.c().Emit.Emit(events.BlocklistChanged, domain.BlocklistChangedEvent{JIDs: []string{jid}})
 	return nil
 }
 

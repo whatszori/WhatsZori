@@ -221,12 +221,7 @@ export function RoundVideo({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
           <span className="wz-round__badge">
             {mode === 'preview' && usable && <VolumeX size={12} />}
             {mode === 'playing' && <Pause size={11} fill="currentColor" />}
-            {formatDuration(
-              Math.max(
-                0,
-                Math.round(drag !== null ? length * (1 - drag) : left),
-              ),
-            )}
+            {formatDuration(Math.max(0, Math.round(drag !== null ? length * (1 - drag) : left)))}
           </span>
         </button>
         {usable && !text && (
