@@ -131,7 +131,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
         {ring ? (
           // a click on a ringed avatar opens their status, not the info
           <span
-            className="wz-conv-header__status"
+            className="wz-conv-header__ring"
             title={t('Show the status')}
             onClick={(e) => {
               e.stopPropagation();

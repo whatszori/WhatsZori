@@ -652,7 +652,7 @@ button.wz-info__member:hover {
 }
 
 /* a ringed avatar: a click opens their status */
-.wz-conv-header__status {
+.wz-conv-header__ring {
   display: inline-flex;
   border-radius: 50%;
   cursor: pointer;
