@@ -975,5 +975,7 @@
   "Ready · accurate model": "Готово · точна модель",
   "Ready · fast model": "Готово · швидка модель",
   "{0} of {1}": "{0} з {1}",
-  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Голосові перетворюються на текст просто тут, за допомогою whisper.cpp: звук не залишає цей комп’ютер. Потрібні рушій і мовна модель — вони завантажуються один раз зі сторінок whisper.cpp на GitHub і Hugging Face та звіряються з відомими контрольними сумами. Будь-яка мова; більша модель помиляється рідше, але працює довше."
+  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Голосові перетворюються на текст просто тут, за допомогою whisper.cpp: звук не залишає цей комп’ютер. Потрібні рушій і мовна модель — вони завантажуються один раз зі сторінок whisper.cpp на GitHub і Hugging Face та звіряються з відомими контрольними сумами. Будь-яка мова; більша модель помиляється рідше, але працює довше.",
+  "Position": "Позиція",
+  "Transcribe video message": "Розшифрувати відеоповідомлення"
 }

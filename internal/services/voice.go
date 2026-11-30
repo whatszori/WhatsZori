@@ -42,7 +42,7 @@ func (v *Voice) Remove() error { return v.eng.Remove() }
 // 10 minutes of 16 kHz 16-bit mono
 const maxWav = 10 * 60 * 16000 * 2
 
-// Transcribe turns a voice note into text and keeps it. wav is the note decoded by the window
+// Transcribe turns a voice or video note into text and keeps it. wav is the note decoded by the window
 // (16 kHz mono WAV, base64); lang a language code or "auto".
 func (v *Voice) Transcribe(pk, wav, lang string) (string, error) {
 	id, err := parsePK(pk)
@@ -55,15 +55,16 @@ func (v *Voice) Transcribe(pk, wav, lang string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if m.Kind != repo.KindVoice && m.Kind != repo.KindAudio {
-		return "", errors.New("not a voice note")
+	// voice notes, audio and video notes (кружки); not ordinary videos
+	if m.Kind != repo.KindVoice && m.Kind != repo.KindAudio && m.Kind != repo.KindRound {
+		return "", errors.New("not a voice or video note")
 	}
 	data, err := base64.StdEncoding.DecodeString(wav)
 	if err != nil || len(data) < 44 || string(data[:4]) != "RIFF" {
 		return "", errors.New("bad audio")
 	}
 	if len(data) > maxWav+44 {
-		return "", errors.New("voice notes up to 10 minutes can be transcribed")
+		return "", errors.New("notes up to 10 minutes can be transcribed")
 	}
 	text, err := v.eng.Transcribe(ctx, data, lang)
 	if err != nil {

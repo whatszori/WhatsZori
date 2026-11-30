@@ -975,5 +975,7 @@
   "Ready · accurate model": "Hazır · doğru model",
   "Ready · fast model": "Hazır · hızlı model",
   "{0} of {1}": "{0} / {1}",
-  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Sesli mesajlar tam burada, whisper.cpp ile metne dönüştürülür: ses bu bilgisayardan hiç çıkmaz. Bir motor ve bir konuşma modeli gerekir; ikisi de whisper.cpp’nin GitHub ve Hugging Face sayfalarından bir kez indirilir ve bilinen sağlama toplamlarıyla doğrulanır. Her dil; büyük model daha az hata yapar ama daha uzun sürer."
+  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Sesli mesajlar tam burada, whisper.cpp ile metne dönüştürülür: ses bu bilgisayardan hiç çıkmaz. Bir motor ve bir konuşma modeli gerekir; ikisi de whisper.cpp’nin GitHub ve Hugging Face sayfalarından bir kez indirilir ve bilinen sağlama toplamlarıyla doğrulanır. Her dil; büyük model daha az hata yapar ama daha uzun sürer.",
+  "Position": "Konum",
+  "Transcribe video message": "Görüntülü mesajı yazıya dök"
 }

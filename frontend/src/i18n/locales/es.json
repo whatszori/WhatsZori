@@ -975,5 +975,7 @@
   "Ready · accurate model": "Listo · modelo preciso",
   "Ready · fast model": "Listo · modelo rápido",
   "{0} of {1}": "{0} de {1}",
-  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Las notas de voz se convierten en texto aquí mismo, con whisper.cpp: el audio nunca sale de este ordenador. Hacen falta el motor y un modelo de voz, que se descargan una vez desde las páginas de whisper.cpp en GitHub y Hugging Face y se comprueban con sumas de verificación conocidas. Cualquier idioma; el modelo grande se equivoca menos y tarda más."
+  "Voice notes are turned into text right here, with whisper.cpp: the audio never leaves this computer. It needs the engine and a speech model, downloaded once from whisper.cpp’s GitHub and Hugging Face pages and checked against known checksums. Any language; the bigger model makes fewer mistakes and takes longer.": "Las notas de voz se convierten en texto aquí mismo, con whisper.cpp: el audio nunca sale de este ordenador. Hacen falta el motor y un modelo de voz, que se descargan una vez desde las páginas de whisper.cpp en GitHub y Hugging Face y se comprueban con sumas de verificación conocidas. Cualquier idioma; el modelo grande se equivoca menos y tarda más.",
+  "Position": "Posición",
+  "Transcribe video message": "Transcribir mensaje de video"
 }

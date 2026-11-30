@@ -10,9 +10,7 @@ import {
   type MessagePK,
 } from '../../api';
 import { Spinner, type PopoverAnchor } from '../../ui';
-import { toastError } from '../../stores/toasts';
-import { voiceToWav } from '../../lib/wav';
-import { VoiceSetupDialog } from '../voice/VoiceSetup';
+import { fraction, seekMedia, useTranscript } from '../voice/useTranscript';
 import '../voice/Voice.css';
 import { formatDuration, formatFileSize } from '../../lib/format';
 import { useUI } from '../../stores/ui';
@@ -199,26 +197,18 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
     else el.pause();
   };
 
-  // voice to text, on this computer
-  const [text, setText] = useState(media.transcript ?? '');
-  const [transcribing, setTranscribing] = useState(false);
-  const [setup, setSetup] = useState(false);
-  const transcribe = async () => {
-    if (!url || transcribing) return;
-    try {
-      const st = await backend.voice.state();
-      if (!st.ready) {
-        setSetup(true);
-        return;
-      }
-      setTranscribing(true);
-      setText(await backend.voice.transcribe(pk, await voiceToWav(url), 'auto'));
-    } catch (e) {
-      toastError(e, t('Couldn’t transcribe'));
-    } finally {
-      setTranscribing(false);
-    }
+  // seeking: click or drag along the wave; while dragging the bars follow the pointer
+  const [drag, setDrag] = useState<number | null>(null);
+  const seek = (frac: number) => {
+    const el = audio.current;
+    if (!el) return;
+    setProgress(frac);
+    seekMedia(el, frac, media.duration);
   };
+  const shown = drag ?? progress;
+
+  // voice to text, on this computer
+  const { text, busy: transcribing, start: transcribe, dialog } = useTranscript(pk, media);
 
   return (
     <div className="wz-voice">
@@ -232,16 +222,51 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
         >
           {playing ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
         </button>
-        <span className="wz-media__wave" aria-hidden="true">
+        <span
+          className={`wz-media__wave${url ? ' wz-media__wave--seek' : ''}`}
+          role="slider"
+          tabIndex={url ? 0 : -1}
+          aria-label={t('Position')}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(media.duration ?? 0)}
+          aria-valuenow={Math.round(shown * (media.duration ?? 0))}
+          onPointerDown={(e) => {
+            if (!url || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setDrag(fraction(e.clientX, e.currentTarget.getBoundingClientRect()));
+          }}
+          onPointerMove={(e) => {
+            if (drag === null) return;
+            setDrag(fraction(e.clientX, e.currentTarget.getBoundingClientRect()));
+          }}
+          onPointerUp={(e) => {
+            if (drag === null) return;
+            seek(fraction(e.clientX, e.currentTarget.getBoundingClientRect()));
+            setDrag(null);
+          }}
+          onPointerCancel={() => setDrag(null)}
+          onKeyDown={(e) => {
+            const d = media.duration ?? 0;
+            if (!d || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            e.preventDefault();
+            seek(Math.min(1, Math.max(0, progress + (e.key === 'ArrowLeft' ? -5 : 5) / d)));
+          }}
+        >
           {bars.map((v, i) => (
             <span
               key={i}
-              className={`wz-media__bar${i / bars.length < progress ? ' wz-media__bar--played' : ''}`}
+              className={`wz-media__bar${i / bars.length < shown ? ' wz-media__bar--played' : ''}`}
               style={{ height: `${Math.max(12, v * 100)}%` }}
             />
           ))}
         </span>
-        <span className="wz-media__duration">{formatDuration(media.duration ?? 0)}</span>
+        <span className="wz-media__duration">
+          {formatDuration(
+            playing || shown > 0
+              ? Math.round(shown * (media.duration ?? 0))
+              : (media.duration ?? 0),
+          )}
+        </span>
         {url && !text && (
           <button
             type="button"
@@ -249,7 +274,7 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
             title={t('Transcribe')}
             aria-label={t('Transcribe voice message')}
             disabled={transcribing}
-            onClick={() => void transcribe()}
+            onClick={transcribe}
           >
             {transcribing ? <Spinner size={12} /> : <Captions size={15} />}
           </button>
@@ -276,15 +301,7 @@ function Voice({ pk, media }: { pk: MessagePK; media: MediaInfo }) {
         )}
       </div>
       {text && <p className="wz-voice__text">{text}</p>}
-      {setup && (
-        <VoiceSetupDialog
-          onClose={() => setSetup(false)}
-          onReady={() => {
-            setSetup(false);
-            void transcribe();
-          }}
-        />
-      )}
+      {dialog}
     </div>
   );
 }
