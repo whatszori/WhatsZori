@@ -1046,5 +1046,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago": "был(а) {n} минуту назад|был(а) {n} минуты назад|был(а) {n} минут назад",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions": "Изменено, показать {n} прошлую версию|Изменено, показать {n} прошлые версии|Изменено, показать {n} прошлых версий",
   "{n} site|{n} sites": "{n} сайт|{n} сайта|{n} сайтов",
-  "{n} scheduled message|{n} scheduled messages": "{n} отложенное сообщение|{n} отложенных сообщения|{n} отложенных сообщений"
+  "{n} scheduled message|{n} scheduled messages": "{n} отложенное сообщение|{n} отложенных сообщения|{n} отложенных сообщений",
+  "About@@profile": "Сведения"
 }

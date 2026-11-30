@@ -53,12 +53,14 @@ const dict: Record<string, string> = DICTS[lang] ?? {};
 
 if (typeof document !== 'undefined') document.documentElement.lang = lang;
 
-// t('Hello {name}', { name }) — the placeholders stay the same in every language
+// t('Hello {name}', { name }) — the placeholders stay the same in every language.
+// The same English word can mean two things ("About" the app, "About" in a profile): such keys
+// carry a context after "@@" ('About@@profile'), which English never shows.
 export function t(
   text: string,
   vars?: Record<string, string | number | boolean | null | undefined>,
 ): string {
-  const out = dict[text] || text;
+  const out = dict[text] || text.replace(/@@[\w-]+$/, '');
   if (!vars) return out;
   return out.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }

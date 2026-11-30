@@ -1046,5 +1046,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago": "{n} daqiqa oldin onlayn edi|{n} daqiqa oldin onlayn edi",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions": "Tahrirlangan, {n} ta oldingi versiyani koʻrsatish|Tahrirlangan, {n} ta oldingi versiyani koʻrsatish",
   "{n} site|{n} sites": "{n} ta sayt|{n} ta sayt",
-  "{n} scheduled message|{n} scheduled messages": "{n} ta rejalashtirilgan xabar|{n} ta rejalashtirilgan xabar"
+  "{n} scheduled message|{n} scheduled messages": "{n} ta rejalashtirilgan xabar|{n} ta rejalashtirilgan xabar",
+  "About@@profile": "Maʼlumot"
 }

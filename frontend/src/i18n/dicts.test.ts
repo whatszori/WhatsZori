@@ -23,3 +23,14 @@ describe('dictionaries', () => {
     });
   }
 });
+
+// one English word, two meanings: the context after "@@" picks the translation, English never shows it
+describe('context keys', () => {
+  it('English drops the context', async () => {
+    const { t } = await import('./index');
+    expect(t('About@@profile')).toBe('About');
+  });
+  it('each language tells them apart', () => {
+    expect(ru['About@@profile']).not.toBe(ru['About']);
+  });
+});

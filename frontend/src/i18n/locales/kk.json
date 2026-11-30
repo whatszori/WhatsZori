@@ -1046,5 +1046,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago": "{n} минут бұрын желіде болды|{n} минут бұрын желіде болды",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions": "Өзгертілген, {n} бұрынғы нұсқаны көрсету|Өзгертілген, {n} бұрынғы нұсқаны көрсету",
   "{n} site|{n} sites": "{n} сайт|{n} сайт",
-  "{n} scheduled message|{n} scheduled messages": "{n} жоспарланған хабар|{n} жоспарланған хабар"
+  "{n} scheduled message|{n} scheduled messages": "{n} жоспарланған хабар|{n} жоспарланған хабар",
+  "About@@profile": "Мәліметтер"
 }

@@ -1046,5 +1046,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago": "son görülme {n} dakika önce|son görülme {n} dakika önce",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions": "Düzenlendi, önceki {n} sürümü göster|Düzenlendi, önceki {n} sürümü göster",
   "{n} site|{n} sites": "{n} site|{n} site",
-  "{n} scheduled message|{n} scheduled messages": "{n} zamanlanmış mesaj|{n} zamanlanmış mesaj"
+  "{n} scheduled message|{n} scheduled messages": "{n} zamanlanmış mesaj|{n} zamanlanmış mesaj",
+  "About@@profile": "Hakkımda"
 }

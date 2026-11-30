@@ -707,7 +707,7 @@ function Panel({ chat, infoJid }: { chat: Chat; infoJid: JID | null }) {
               </div>
             ) : (
               <>
-                <Section title={isGroup ? t('Description') : t('About')}>
+                <Section title={isGroup ? t('Description') : t('About@@profile')}>
                   <p
                     className={`wz-info__about wz-selectable${ready.about ? '' : ' wz-info__about--empty'}`}
                   >

@@ -1046,5 +1046,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago": "últ. vez hace {n} minuto|últ. vez hace {n} minutos",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions": "Editado, ver {n} versión anterior|Editado, ver {n} versiones anteriores",
   "{n} site|{n} sites": "{n} sitio|{n} sitios",
-  "{n} scheduled message|{n} scheduled messages": "{n} mensaje programado|{n} mensajes programados"
+  "{n} scheduled message|{n} scheduled messages": "{n} mensaje programado|{n} mensajes programados",
+  "About@@profile": "Info."
 }

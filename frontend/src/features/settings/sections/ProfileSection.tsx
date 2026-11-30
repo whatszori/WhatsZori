@@ -116,7 +116,7 @@ export function ProfileSection() {
         />
         <EditableField
           icon={<Info size={18} />}
-          label={t('About')}
+          label={t('About@@profile')}
           value={profile.about}
           maxLength={139}
           onSave={setAbout}
