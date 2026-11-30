@@ -39,6 +39,12 @@ export function withDefaults(stored: unknown): AppSettings {
   const out = structuredClone(DEFAULT_SETTINGS);
   if (!isObject(stored)) return out;
   const s = stored as Stored;
+  // sections with no default (news, quickReplies, accounts, updates…) are kept as they are;
+  // dropping them lost them on the next save
+  for (const [key, value] of Object.entries(s)) {
+    if (!(key in out) && value !== undefined)
+      (out as unknown as Record<string, unknown>)[key] = structuredClone(value);
+  }
   for (const key of Object.keys(out) as (keyof AppSettings)[]) {
     const value = s[key];
     if (value === undefined) continue;

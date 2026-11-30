@@ -1,246 +1,340 @@
-<div align="center">
+ <div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="frontend/public/logo-wordmark-dark.png">
   <img src="frontend/public/logo-wordmark.png" alt="WhatsZori" width="420">
 </picture>
 
-<h3>A calm, private desktop client for WhatsApp</h3>
+### YOUR WHATSAPP. YOUR RULES. YOUR DESKTOP.
 
-<p>Keeps what people delete. Lets you read without being seen. Looks the way you want.</p>
+**A free, open-source, ridiculously customizable desktop client for WhatsApp.**
+
+Make it yours with custom themes, plugins, privacy controls, and a desktop experience that goes far beyond the default.
 
 <p>
-  <a href="LICENSE.md"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3d6fb4"></a>
-  <img alt="Go" src="https://img.shields.io/badge/Go-1.26-00add8">
-  <img alt="Wails v3" src="https://img.shields.io/badge/Wails-v3-d52e2e">
-  <img alt="React 18" src="https://img.shields.io/badge/React-18-58c4dc">
-  <img alt="Windows and Linux" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-555">
+  <a href="LICENSE.md"><img alt="MIT License" src="https://img.shields.io/badge/FREE%20%26%20OPEN%20SOURCE-MIT-8b7cf6?style=for-the-badge"></a>
+  <img alt="Go" src="https://img.shields.io/badge/GO-1.26-00ADD8?style=for-the-badge">
+  <img alt="Wails v3" src="https://img.shields.io/badge/WAILS-V3-D52E2E?style=for-the-badge">
+  <img alt="React 18" src="https://img.shields.io/badge/REACT-18-58C4DC?style=for-the-badge">
+</p>
+
+<p>
+  <b>FREE FOREVER.</b> No subscriptions. No premium features. No artificial limitations.
 </p>
 
 <p>
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#themes-and-plugins">Themes &amp; plugins</a> ·
-  <a href="#privacy-and-safety">Privacy &amp; safety</a> ·
-  <a href="#documentation">Docs</a>
+  <a href="#getting-started">Get started</a> ·
+  <a href="#make-it-yours">Customization</a> ·
+  <a href="#privacy-and-safety">Privacy</a> ·
+  <a href="#documentation">Documentation</a>
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
-  <img src="docs/screenshots/chat-light.png" alt="WhatsZori: a chat with a reply, an edited message, a deleted message kept, a photo, a document and a voice note" width="100%">
+  <img src="docs/screenshots/chat-light.png" alt="WhatsZori desktop messaging interface" width="100%">
 </picture>
 
 </div>
 
 ---
 
-WhatsZori is a native desktop app (Go + [Wails v3](https://v3.wails.io) + React) that links to
-your phone like WhatsApp Web, through [whatsmeow](https://github.com/tulir/whatsmeow). Your
-messages live in a local SQLite database on your computer, so nothing is lost when someone hits
-*Delete for everyone*.
+## Not just another WhatsApp client.
 
-It's built in the spirit of AyuGram for privacy, and Vencord for themes and plugins.
+WhatsZori takes the familiar WhatsApp experience and gives you something the official desktop app doesn't: **control.**
+
+Keep deleted messages. Browse edit history. Customize practically every corner of the interface. Install plugins. Control your privacy down to individual chats.
+
+And it all runs locally on your computer.
+
+Built with **Go, Wails v3, and React**, powered by [whatsmeow](https://github.com/tulir/whatsmeow).
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="A tour of WhatsZori: a message Anna deletes stays visible and marked as deleted, the Deleted &amp; edited list with a message's earlier versions, ghost mode for one chat, Ctrl+K search across chats, a pasted photo marked up with an arrow and a blurred phone number, and a switch to the light theme with a plum accent" width="100%">
+  <img src="docs/media/demo.gif" alt="WhatsZori feature demonstration" width="100%">
   <br>
-  <sub><a href="docs/media/demo.mp4">Watch it as a video (MP4)</a></sub>
+  <sub><a href="docs/media/demo.mp4">Watch the full demo (MP4)</a></sub>
 </p>
 
 ## Features
 
-### Nothing disappears
+### Your messages. Your history.
 
-- **Anti-delete.** Messages deleted for everyone stay readable, marked with who deleted them and when.
-- **Edit history.** Every earlier version of an edited message, one click away.
-- **Deleted & edited** screen: all deletions and edits across every chat, newest first.
-- **View once.** Photos and videos are kept and can be opened again and saved.
-- **Statuses** are kept too, including ones the poster deleted, with *Save as…*.
+Never lose track of a conversation just because someone changed their mind.
 
-### Ghost mode
+- **Anti-delete:** Keep messages deleted for everyone, including who deleted them and when.
+- **Edit history:** Access previous versions of edited messages.
+- **Deleted & edited:** A dedicated timeline of deleted and edited messages across all chats.
+- **View once:** Keep photos and videos, reopen them, and save them.
+- **Saved statuses:** Preserve statuses, including deleted ones.
 
-- Hide your online status and *typing…*.
-- Read receipts: always, never, or only when you reply.
-- Hide the blue microphone when you listen to a voice note.
-- **Ghost chats**: full ghost mode for just the chats you choose.
-- **Ghost statuses**: view statuses without showing up in the viewer list. With it off,
-  WhatsZori asks each time.
+### Ghost mode. Your privacy, your rules.
 
-### Everything else you'd expect
+Control how visible you are to others.
 
-- Chats, groups, replies, reactions, edits, deletes, photos, videos, video notes, GIFs, documents
-- Send photos and files from a preview: paste with **Ctrl+V**, drop them on the chat, and
-  **edit photos** first (crop, rotate, draw, arrows and shapes, text, blur)
-- Voice notes: record and send, with a real waveform
-- **Search** across all chats, and Ctrl+F inside one with highlighted matches
-- **Polls**: live results, voters, and your own vote
-- **Forward** to up to five chats, and multi-select to copy, forward or delete
-- **Stickers**: make your own from any picture, resend ones from your chats
-- A full **emoji picker** with search, categories, recents and skin tones
-- New chat from your contacts or by phone number
-- Contact and group info, members, shared media, links and documents
-- **Plugins** with permissions you approve, a network allowlist, an isolated sandbox and signed
-  releases, plus a command palette (**Ctrl+Shift+P**)
-- Favourites and your own chat lists, pin, mute, archive, block
-- Export chats to HTML, TXT or JSON, with media
-- Native notifications on Windows, GNOME and KDE, or WhatsZori's own themeable cards
-- Tray icon with an unread badge; close to tray and keep receiving messages
+- Hide your online status and typing indicator.
+- Control read receipts: always, never, or only when replying.
+- Hide the blue microphone indicator when listening to voice messages.
+- **Ghost chats:** Apply privacy settings to individual conversations.
+- **Ghost statuses:** View statuses without appearing in the viewer list.
+
+### A complete messaging experience.
+
+All the essentials, with plenty of extras.
+
+- Chats, groups, replies, reactions, edits, and deletes.
+- Photos, videos, GIFs, documents, and video notes.
+- Voice recording with real-time waveforms.
+- Advanced search across all chats and within individual conversations.
+- Polls with live results, voters, and your own vote.
+- Forward messages to multiple chats.
+- Multi-select messages to copy, forward, or delete.
+- Create stickers from pictures and reuse stickers from conversations.
+- Full emoji picker with search, categories, recents, and skin tones.
+- Contact and group information, shared media, links, and documents.
+- Scheduled messages.
+- Export conversations to HTML, TXT, or JSON, including media.
+- Native desktop notifications and a customizable notification system.
+- System tray integration with unread badges.
+
+### Built for desktop.
+
+Not a website pretending to be an application.
+
+- Native desktop shell powered by Wails v3.
+- Keyboard shortcuts and command palette.
+- System tray integration.
+- Close to tray and keep receiving messages.
+- Windows and Linux support.
 
 ## Screenshots
 
+<!-- Keep the existing screenshot gallery here -->
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/search-light.png" alt="Search across chats and inside a chat"><br><sub><b>Search</b>, across all chats and inside one</sub></td>
-    <td width="50%"><img src="docs/screenshots/deleted-edited-light.png" alt="Deleted and edited screen"><br><sub><b>Deleted &amp; edited</b>, with earlier versions</sub></td>
+    <td width="50%"><img src="docs/screenshots/search-light.png" alt="Search"><br><sub><b>Search</b> across conversations</sub></td>
+    <td width="50%"><img src="docs/screenshots/deleted-edited-light.png" alt="Deleted and edited messages"><br><sub><b>Message history</b> and deleted messages</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/status-dark.png" alt="A deleted status kept by WhatsZori"><br><sub><b>Statuses</b>, deleted ones kept, viewed in ghost mode</sub></td>
-    <td><img src="docs/screenshots/status-ghost-ask-dark.png" alt="View in ghost mode prompt"><br><sub>Asked every time, unless ghost statuses are on</sub></td>
+    <td><img src="docs/screenshots/status-dark.png" alt="Statuses"><br><sub><b>Statuses</b> preserved locally</sub></td>
+    <td><img src="docs/screenshots/status-ghost-ask-dark.png" alt="Ghost status prompt"><br><sub><b>Ghost statuses</b> with per-view confirmation</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/poll-dark.png" alt="A poll with results"><br><sub><b>Polls</b> with live results</sub></td>
-    <td><img src="docs/screenshots/forward-light.png" alt="Forwarding two messages to two chats"><br><sub><b>Multi-select</b> and forward</sub></td>
+    <td><img src="docs/screenshots/poll-dark.png" alt="Polls"><br><sub><b>Polls</b> with live results</sub></td>
+    <td><img src="docs/screenshots/forward-light.png" alt="Forwarding"><br><sub><b>Multi-select</b> and forwarding</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/emoji-light.png" alt="Emoji picker"><br><sub><b>Emoji</b> and <b>stickers</b> in one picker</sub></td>
-    <td><img src="docs/screenshots/privacy-dark.png" alt="Privacy settings"><br><sub><b>Ghost mode</b>, down to single chats</sub></td>
+    <td><img src="docs/screenshots/emoji-light.png" alt="Emoji picker"><br><sub><b>Emoji and stickers</b></sub></td>
+    <td><img src="docs/screenshots/privacy-dark.png" alt="Privacy settings"><br><sub><b>Privacy controls</b></sub></td>
   </tr>
 </table>
 
 <details>
-<summary><b>Bundled themes</b></summary>
+<summary><b>More themes</b></summary>
 <br>
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/theme-classic-green-dark.png" alt="Classic Green theme"><br><sub><b>Classic Green</b>: icon rail, tailed bubbles</sub></td>
-    <td width="33%"><img src="docs/screenshots/theme-adwaita-light.png" alt="Adwaita theme"><br><sub><b>Adwaita</b>: GNOME / libadwaita</sub></td>
-    <td width="33%"><img src="docs/screenshots/theme-winui-dark.png" alt="WinUI theme"><br><sub><b>WinUI</b>: Windows 11 / Fluent</sub></td>
+    <td width="33%"><img src="docs/screenshots/theme-classic-green-dark.png" alt="Classic Green"><br><sub><b>Classic Green</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/theme-adwaita-light.png" alt="Adwaita"><br><sub><b>Adwaita</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/theme-winui-dark.png" alt="WinUI"><br><sub><b>WinUI</b></sub></td>
   </tr>
 </table>
 </details>
+
+## Make it yours.
+
+This is where WhatsZori really stands out.
+
+### Themes without limits.
+
+Tired of interfaces that all look the same?
+
+Create your own theme using plain CSS. Change colors, message bubbles, backgrounds, and more.
+
+- Live theme reloading.
+- Custom accent colors.
+- Custom chat wallpapers.
+- Modular theme folders.
+- Enable and disable individual theme modules.
+- Community-made themes.
+
+Your desktop should look the way **you** want it to.
+
+```css
+:root {
+  --wz-accent: #8b7cf6;
+  --wz-bubble-out: #292342;
+}
+
+[data-theme='dark'] {
+  --wz-accent: #a99aff;
+  --wz-bubble-out: #382e58;
+}
+```
+
+### Plugins. Extend everything.
+
+Want functionality that doesn't exist yet? Build it.
+
+WhatsZori supports JavaScript ES module plugins that can add:
+
+- Custom buttons and menu items.
+- Side panels and entire screens.
+- Commands and keyboard shortcuts.
+- Plugin-specific settings.
+- Photo editor tools.
+- Event listeners for application activity.
+
+Plugins use an explicit permission system, network allowlists, sandboxing, and signed releases.
+
+Build plugins in TypeScript with the [WhatsZori Plugin SDK](https://github.com/whatszori/plugin-sdk).
+
+See [THEMING.md](docs/THEMING.md) and [PLUGINS.md](docs/PLUGINS.md) for details.
+
+## Free. Open source. Yours.
+
+WhatsZori is released under the **MIT License**.
+
+- No subscriptions.
+- No premium tiers.
+- No paid themes.
+- No locked features.
+- No artificial feature restrictions.
+
+You can inspect the source, modify it, build it, and contribute to its development.
+
+**The project is free because it should be.**
+
+## Privacy and safety
+
+WhatsZori is designed around local-first storage.
+
+- Messages, media, and settings are stored on your computer.
+- No WhatsZori account.
+- No WhatsZori cloud server.
+- No telemetry.
+- Optional application lock and encrypted databases.
+- Logs avoid message content, full phone numbers, and encryption keys.
+
+WhatsZori is designed for personal use. It does not include bulk messaging, broadcasting, or autonomous message sending.
+
+> [!WARNING]
+> WhatsZori is an unofficial third-party client and is not affiliated with WhatsApp or Meta. Third-party clients may violate WhatsApp's Terms of Service and could result in account restrictions. Use at your own risk.
 
 ## Getting started
 
 ### Download
 
-Grab a build from [Releases](https://github.com/whatszori/WhatsZori/releases) once they are
-published, or build it yourself, as below. Start it, then link it from your phone: **WhatsApp → Settings → Linked devices → Link a device**. You can
-scan a QR code or enter a pairing code.
+Visit [**GitHub Releases**](https://github.com/whatszori/WhatsZori/releases) for available builds.
+
+If no release is available yet, build from source.
+
+After launching, link your account using:
+
+**WhatsApp → Settings → Linked devices → Link a device**
+
+Scan the QR code or use a pairing code.
 
 ### Build from source
 
-You need [Go 1.26+](https://go.dev/dl/), [Node.js 22+](https://nodejs.org) and the Wails 3 CLI:
+Requirements:
+
+- [Go 1.26+](https://go.dev/dl/)
+- [Node.js 22+](https://nodejs.org/)
+- [Wails v3 CLI](https://v3.wails.io/)
+
+Install Wails:
 
 ```sh
 go install github.com/wailsapp/wails/v3/cmd/wails3@latest
 ```
 
-On Linux, also install GTK 4 and WebKitGTK 6 (for example, on Debian/Ubuntu:
-`sudo apt install libgtk-4-dev libwebkitgtk-6.0-dev build-essential pkg-config`; for other distros
-see [docs/WAILS.md](docs/WAILS.md)).
+On Linux, install GTK 4 and WebKitGTK 6. For Debian/Ubuntu:
+
+```sh
+sudo apt install libgtk-4-dev libwebkitgtk-6.0-dev build-essential pkg-config
+```
+
+Clone and build:
 
 ```sh
 git clone https://github.com/whatszori/WhatsZori.git
 cd WhatsZori
-wails3 build          # → bin/WhatsZori(.exe)
+wails3 build
 ```
 
-| Command | What it does |
+The executable will be available in `bin/`.
+
+Useful commands:
+
+| Command | Description |
 |---|---|
-| `wails3 dev` | Runs with hot reload |
-| `wails3 task check` | Go vet and tests, frontend typecheck, lint and tests |
-| `cd frontend && npm run dev` | The interface alone in a browser, with demo data |
+| `wails3 dev` | Development mode with hot reload |
+| `wails3 task check` | Tests, linting, typechecking, and validation |
+| `cd frontend && npm run dev` | Run the frontend with demo data |
 
-### Where your data lives
+### Where is my data?
 
-Everything stays in one folder on your computer:
+Everything is stored locally.
 
-| OS | Folder |
+| Platform | Configuration directory |
 |---|---|
 | Windows | `%AppData%\whatszori` |
 | Linux | `~/.config/whatszori` |
 
-It holds the session, `whatszori.db` (your messages), `media/`, `themes/`, `plugins/` and
-`stickers/`.
+Your configuration directory contains the session, SQLite database, media, themes, plugins, and stickers.
 
-Set `WHATSZORI_CONFIG_DIR` to use another folder, for example a second account. If a plugin or
-theme breaks startup, run `WhatsZori --safe-mode`. WhatsZori also starts in safe mode on its own
-after a crash.
+Set `WHATSZORI_CONFIG_DIR` to use a different directory.
 
-## Themes and plugins
+If a plugin or theme prevents startup, launch with:
 
-**Themes** are plain CSS on `--wz-*` variables. Drop a `.css` file or a theme folder into
-`themes/` and switch it on in *Settings → Themes*. Edits apply as soon as you save. Theme folders
-work like the bundled ones: a `manifest.json` with modules you can turn on and off. You can also
-set your own chat wallpaper in *Settings → Appearance*.
-
-```css
-:root           { --wz-accent: #0b6bcb; --wz-bubble-out: #d7e9fb; }
-[data-theme='dark'] { --wz-accent: #4aa3ff; --wz-bubble-out: #0f3a63; }
+```sh
+WhatsZori --safe-mode
 ```
-
-**Plugins** are ES modules in `plugins/<id>/`. They can add buttons, menu items, side panels
-and whole screens, commands with shortcuts, their own settings, tools in the photo editor, and
-react to what happens in your chats. Each one lists what it needs in its manifest, and you allow
-that before it runs:
-
-```json
-{
-  "id": "weather",
-  "name": "Weather",
-  "version": "1.0.0",
-  "apiVersion": 2,
-  "permissions": ["network", "composer"],
-  "network": ["api.open-meteo.com"],
-  "sandbox": true
-}
-```
-
-A plugin reaches the internet only through the app, and only the sites it lists. Sandboxed
-plugins run apart from the app's page, and signed ones show who made them. Plugins can't send
-messages on their own: sending is always your click. Build them in TypeScript with the
-[plugin SDK](https://github.com/whatszori/plugin-sdk).
-
-See [docs/THEMING.md](docs/THEMING.md) and [docs/PLUGINS.md](docs/PLUGINS.md), plus the examples
-in [`examples/`](examples/).
-
-## Privacy and safety
-
-- **Local first.** Messages, media and settings stay on your computer. There's no server, account
-  or telemetry.
-- **Not a bot.** WhatsZori is a client for a person:
-  - there's no bulk sending, broadcasting or auto-replies;
-  - a built-in rate limiter blocks sending the same text to many chats.
-
-  Those things get accounts banned.
-- **Logs** never contain message text, full phone numbers or keys.
-
-> [!WARNING]
-> WhatsZori is an unofficial client and isn't affiliated with WhatsApp or Meta. Using third-party
-> clients is against WhatsApp's Terms of Service and may get your account restricted. Use it at
-> your own risk.
 
 ## Documentation
 
-| | |
+| Document | Description |
 |---|---|
-| [STATUS.md](docs/STATUS.md) | What works today |
-| [DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
-| [BACKEND.md](docs/BACKEND.md) | Go side: storage, ingest, privacy gate |
-| [WAILS.md](docs/WAILS.md) | Desktop shell, builds, Linux packages |
-| [THEMING.md](docs/THEMING.md) | Every `--wz-*` variable and stable class name |
-| [PLUGINS.md](docs/PLUGINS.md) | Plugin API and slots |
-| [MANUAL_TEST.md](docs/MANUAL_TEST.md) | What to check against a real account |
+| [STATUS.md](docs/STATUS.md) | Current implementation status |
+| [DECISIONS.md](docs/DECISIONS.md) | Architectural decisions |
+| [BACKEND.md](docs/BACKEND.md) | Backend architecture and storage |
+| [WAILS.md](docs/WAILS.md) | Desktop shell and platform builds |
+| [THEMING.md](docs/THEMING.md) | Theme variables and styling |
+| [PLUGINS.md](docs/PLUGINS.md) | Plugin API and extension points |
+| [MANUAL_TEST.md](docs/MANUAL_TEST.md) | Manual testing checklist |
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security
-problems go privately, see [SECURITY.md](SECURITY.md).
+WhatsZori is an open-source project, and contributions are welcome.
+
+Found a bug? Have an idea? Want to create a theme or plugin?
+
+- Open an [Issue](https://github.com/whatszori/WhatsZori/issues).
+- Submit a [Pull Request](https://github.com/whatszori/WhatsZori/pulls).
+- Read [CONTRIBUTING.md](CONTRIBUTING.md).
+- Report security vulnerabilities privately through [SECURITY.md](SECURITY.md).
+
+Whether you're a developer, designer, or just someone with a good idea, you're welcome here.
 
 ## License
 
-[MIT](LICENSE.md). WhatsZori builds on [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0),
-[Wails](https://github.com/wailsapp/wails) (MIT),
-[emojibase](https://github.com/milesj/emojibase) (MIT) and
-[nativewebp](https://github.com/HugoSmits86/nativewebp) (MIT).
+WhatsZori is licensed under the [MIT License](LICENSE.md).
+
+Built with:
+
+- [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0)
+- [Wails](https://github.com/wailsapp/wails) (MIT)
+- [emojibase](https://github.com/milesj/emojibase) (MIT)
+- [nativewebp](https://github.com/HugoSmits86/nativewebp) (MIT)
+
+---
+
+<div align="center">
+
+**MAKE WHATSAPP YOURS.**
+
+Made with care by [@obzori](https://github.com/obzori).
+
+</div>

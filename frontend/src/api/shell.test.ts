@@ -49,6 +49,18 @@ describe('withDefaults', () => {
     expect(s.plugins.x).toBe(true);
   });
 
+  it('keeps the sections that have no default', () => {
+    const stored = {
+      news: { lastRead: 1764500000000 },
+      quickReplies: [{ shortcut: 'hi', text: 'Hello {name}' }],
+      accounts: { unified: true },
+    };
+    const s = withDefaults(stored) as unknown as typeof stored;
+    expect(s.news.lastRead).toBe(1764500000000);
+    expect(s.quickReplies).toHaveLength(1);
+    expect(s.accounts.unified).toBe(true);
+  });
+
   it('ignores junk', () => {
     expect(withDefaults(null)).toEqual(DEFAULT_SETTINGS);
     expect(withDefaults({ appearance: 'dark', ui: 5 })).toEqual(DEFAULT_SETTINGS);

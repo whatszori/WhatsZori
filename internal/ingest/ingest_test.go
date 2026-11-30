@@ -523,6 +523,19 @@ func TestReceiptsDriveStatus(t *testing.T) {
 	if m := e.msg(t, alice, "IN2"); !m.ReadSent {
 		t.Error("read-self didn't mark the receipt as sent")
 	}
+
+	// after a restart the phone's read receipt can come before the offline message it's about:
+	// that message is already read, a newer one isn't
+	early := text(alice, alice, "IN3", "sent while we were off")
+	e.handle(t, &events.Receipt{MessageSource: types.MessageSource{Chat: alice, Sender: me, IsFromMe: true}, MessageIDs: []string{"IN3"}, Timestamp: tick(), Type: types.ReceiptTypeReadSelf})
+	e.handle(t, early)
+	if c, _ := repo.GetChat(ctx, e.db, alice.String()); c.Unread != 0 {
+		t.Errorf("a message read on the phone came back unread: %d", c.Unread)
+	}
+	e.handle(t, text(alice, alice, "IN4", "new"))
+	if c, _ := repo.GetChat(ctx, e.db, alice.String()); c.Unread != 1 {
+		t.Errorf("a new message after it: unread = %d", c.Unread)
+	}
 }
 
 func TestHistorySyncBatch(t *testing.T) {

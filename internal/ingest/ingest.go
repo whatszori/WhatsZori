@@ -532,11 +532,13 @@ func (in *Ingester) message(ctx context.Context, tx *sql.Tx, fx *effects, e *eve
 		return err
 	}
 	if live && created && !info.IsFromMe && chat != repo.StatusChat {
-		if err := repo.IncUnread(ctx, tx, chat); err != nil {
+		unread, err := repo.IncUnread(ctx, tx, chat, ts)
+		if err != nil {
 			return err
 		}
-		// channel posts are reading matter, not messages to answer: no notifications
-		if !repo.IsChannel(chat) {
+		// channel posts are reading matter, not messages to answer: no notifications; nor is
+		// something already read on the phone
+		if unread && !repo.IsChannel(chat) {
 			fx.notify = append(fx.notify, pk)
 		}
 	}
@@ -831,11 +833,17 @@ func (in *Ingester) receipt(ctx context.Context, tx *sql.Tx, fx *effects, e *eve
 		if err := repo.MarkReadSent(ctx, tx, chat, e.MessageIDs); err != nil {
 			return err
 		}
+		// read up to the newest of these messages; if they haven't reached us yet (after a restart
+		// the receipt can come before the offline messages), up to when they were read
 		maxTS, err := repo.MaxTSOf(ctx, tx, chat, e.MessageIDs)
-		if err != nil || maxTS == 0 {
+		if err != nil {
 			return err
 		}
-		n, err := repo.CountIncomingAfter(ctx, tx, chat, maxTS)
+		upto := max(maxTS, ts)
+		if err := repo.ReadElsewhere(ctx, tx, chat, upto); err != nil {
+			return err
+		}
+		n, err := repo.CountIncomingAfter(ctx, tx, chat, upto)
 		if err != nil {
 			return err
 		}

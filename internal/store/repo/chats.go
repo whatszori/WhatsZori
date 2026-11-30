@@ -102,8 +102,20 @@ func SetUnread(ctx context.Context, q DBTX, jid string, n int) error {
 	return err
 }
 
-func IncUnread(ctx context.Context, q DBTX, jid string) error {
-	_, err := q.ExecContext(ctx, `UPDATE chats SET unread = unread + 1 WHERE jid = ?`, jid)
+// IncUnread counts a new incoming message sent at ts, unless the chat was already read past it
+// on another device. Reports whether it counted (false: already read there).
+func IncUnread(ctx context.Context, q DBTX, jid string, ts int64) (bool, error) {
+	res, err := q.ExecContext(ctx, `UPDATE chats SET unread = unread + 1 WHERE jid = ? AND ? > read_ts`, jid, ts)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
+// ReadElsewhere notes that the chat was read up to ts on another of our devices.
+func ReadElsewhere(ctx context.Context, q DBTX, jid string, ts int64) error {
+	_, err := q.ExecContext(ctx, `UPDATE chats SET read_ts = MAX(read_ts, ?) WHERE jid = ?`, ts, jid)
 	return err
 }
 
@@ -172,10 +184,10 @@ func MergeChat(ctx context.Context, q DBTX, from, to string) error {
 	}{
 		{`UPDATE chats SET
 			name = CASE WHEN name = '' THEN ? ELSE name END,
-			unread = unread + ?, last_ts = MAX(last_ts, ?),
+			unread = unread + ?, last_ts = MAX(last_ts, ?), read_ts = MAX(read_ts, (SELECT read_ts FROM chats WHERE jid = ?)),
 			pinned = MAX(pinned, ?), archived = MIN(archived, ?), muted_until = MAX(muted_until, ?),
 			favorite = MAX(favorite, ?)
-		  WHERE jid = ?`, []any{src.Name, src.Unread, src.LastTS, b2i(src.Pinned), b2i(src.Archived), src.MutedUntil, b2i(src.Favorite), to}},
+		  WHERE jid = ?`, []any{src.Name, src.Unread, src.LastTS, from, b2i(src.Pinned), b2i(src.Archived), src.MutedUntil, b2i(src.Favorite), to}},
 		{`UPDATE OR IGNORE chat_list_members SET chat_jid = ? WHERE chat_jid = ?`, []any{to, from}},
 		{`UPDATE group_events SET actor_jid = ? WHERE actor_jid = ?`, []any{to, from}},
 		{`UPDATE group_events SET target_jid = ? WHERE target_jid = ?`, []any{to, from}},

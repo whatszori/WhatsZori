@@ -34,7 +34,7 @@ export function State(): $CancellablePromise<transcribe$0.State> {
 }
 
 /**
- * Transcribe turns a voice note into text and keeps it. wav is the note decoded by the window
+ * Transcribe turns a voice or video note into text and keeps it. wav is the note decoded by the window
  * (16 kHz mono WAV, base64); lang a language code or "auto".
  */
 export function Transcribe(pk: string, wav: string, lang: string): $CancellablePromise<string> {
