@@ -3,6 +3,8 @@ import { formatDay, isSameDay } from '../../lib/format';
 
 export type ListRow =
   | { type: 'day'; key: string; label: string; ts: number }
+  // "3 unread messages", above the first of them, when the chat is opened
+  | { type: 'unread'; key: string; count: number; ts: number }
   | {
       type: 'msg';
       key: string;
@@ -58,7 +60,23 @@ function albumAt(messages: Message[], i: number): number {
   return j - i + 1 >= ALBUM_MIN && albumable(messages[i]) ? j : i;
 }
 
-export function buildRows(messages: Message[], now = Date.now()): ListRow[] {
+// the first of the last `count` incoming messages: where "N unread" goes
+export function firstUnread(messages: Message[], count: number): string | null {
+  if (count <= 0) return null;
+  let seen = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].fromMe) continue;
+    if (++seen === count) return messages[i].pk;
+  }
+  // fewer loaded than unread: from the top of what's there
+  return messages.find((m) => !m.fromMe)?.pk ?? null;
+}
+
+export function buildRows(
+  messages: Message[],
+  now = Date.now(),
+  unread?: { pk: string; count: number } | null,
+): ListRow[] {
   const rows: ListRow[] = [];
   for (let i = 0; i < messages.length; i++) {
     const end = albumAt(messages, i);
@@ -75,6 +93,8 @@ export function buildRows(messages: Message[], now = Date.now()): ListRow[] {
         ts: m.timestamp,
       });
     }
+    if (unread && (unread.pk === m.pk || album?.some((x) => x.pk === unread.pk)))
+      rows.push({ type: 'unread', key: 'unread', count: unread.count, ts: m.timestamp });
     rows.push({
       type: 'msg',
       key: m.pk,

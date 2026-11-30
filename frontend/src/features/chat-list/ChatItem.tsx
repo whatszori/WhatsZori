@@ -1,4 +1,5 @@
-import { memo, type MouseEvent } from 'react';
+import { memo, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { BellOff, Pin, Trash2 } from 'lucide-react';
 import type { Chat, JID } from '../../api';
 import { formatChatTime } from '../../lib/format';
@@ -8,6 +9,7 @@ import { StatusTicks } from '../conversation/StatusTicks';
 import { toPluginChat } from '../conversation/plugin-adapters';
 import { PluginSlot } from '../../plugin-core/slots';
 import { useUI } from '../../stores/ui';
+import { useStatusRings } from '../../stores/statusRings';
 
 import { t } from '../../i18n';
 interface ChatItemProps {
@@ -26,8 +28,8 @@ function typingText(chat: Chat, typing: Record<JID, string> | undefined): string
   if (!chat.isGroup) return t('typing…');
   const first = names[0].split(' ')[0];
   return names.length === 1
-    ? `${first} is typing…`
-    : `${first} and ${names.length - 1} more are typing…`;
+    ? t('{0} is typing…', { 0: first })
+    : t('{0} and {1} more are typing…', { 0: first, 1: names.length - 1 });
 }
 
 export const ChatItem = memo(function ChatItem({
@@ -40,6 +42,20 @@ export const ChatItem = memo(function ChatItem({
   onMenu,
 }: ChatItemProps) {
   const compact = useUI((s) => s.sidebarCompact);
+  const ring = useStatusRings((s) => s.rings[chat.jid]);
+  // the collapsed list: a card with the name and last message on hover or focus
+  const [peek, setPeek] = useState<DOMRect | null>(null);
+  const peekTimer = useRef<number | undefined>(undefined);
+  const showPeek = (el: HTMLElement, delay: number) => {
+    if (!compact) return;
+    window.clearTimeout(peekTimer.current);
+    peekTimer.current = window.setTimeout(() => setPeek(el.getBoundingClientRect()), delay);
+  };
+  const hidePeek = () => {
+    window.clearTimeout(peekTimer.current);
+    setPeek(null);
+  };
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
   const last = chat.lastMessage;
   const typingLine = typingText(chat, typing);
 
@@ -78,7 +94,11 @@ export const ChatItem = memo(function ChatItem({
       aria-current={active ? 'true' : undefined}
       onClick={() => onOpen(chat.jid)}
       onContextMenu={openMenu}
-      title={compact ? chat.name : undefined}
+      onMouseEnter={(e) => showPeek(e.currentTarget, 280)}
+      onMouseLeave={hidePeek}
+      onFocus={(e) => showPeek(e.currentTarget, 0)}
+      onBlur={hidePeek}
+      aria-label={compact ? chat.name : undefined}
     >
       <Avatar
         name={chat.name}
@@ -86,6 +106,7 @@ export const ChatItem = memo(function ChatItem({
         size={avatarSize}
         group={chat.isGroup}
         online={chat.online}
+        ring={ring}
       />
       {compact && chat.unread > 0 && (
         <span className={`wz-chat-item__corner${chat.muted ? ' wz-chat-item__corner--muted' : ''}`}>
@@ -141,6 +162,36 @@ export const ChatItem = memo(function ChatItem({
           )}
         </span>
       </span>
+      {peek &&
+        compact &&
+        createPortal(
+          <div
+            className="wz-chat-peek"
+            role="tooltip"
+            style={{ top: peek.top + peek.height / 2, left: peek.right + 6 }}
+          >
+            <span className="wz-chat-peek__top">
+              <span className="wz-chat-peek__name">{chat.name}</span>
+              <VerifiedTick chat={chat} size={13} />
+              {chat.muted && <BellOff size={12} aria-label={t('Muted')} />}
+              {last && (
+                <span className="wz-chat-peek__time">{formatChatTime(chat.lastActivity)}</span>
+              )}
+            </span>
+            <span className="wz-chat-peek__bottom">
+              <span
+                className={`wz-chat-peek__text${typingLine ? ' wz-chat-peek__text--typing' : ''}`}
+              >
+                {typingLine ??
+                  (last
+                    ? `${prefix ? prefix + ': ' : ''}${last.text ? plainText(last.text) : ''}`
+                    : '')}
+              </span>
+              {chat.unread > 0 && <Badge count={chat.unread} muted={chat.muted} />}
+            </span>
+          </div>,
+          document.body,
+        )}
     </button>
   );
 });

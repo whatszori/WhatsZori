@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   CheckSquare,
   Copy,
+  Plus,
   Download,
   Forward,
   Expand,
@@ -18,7 +19,9 @@ import { PluginSlot } from '../../plugin-core/slots';
 import { canEdit, canForward, useMessages } from '../../stores/messages';
 import { toastError, useToasts } from '../../stores/toasts';
 import { useUI } from '../../stores/ui';
-import { Button, Dialog, Menu, type MenuEntry, type PopoverAnchor } from '../../ui';
+import { Button, Dialog, Menu, Popover, type MenuEntry, type PopoverAnchor } from '../../ui';
+import { EmojiPicker } from '../emoji/EmojiPicker';
+import '../emoji/EmojiPicker.css';
 import { toPluginMessage } from '../conversation/plugin-adapters';
 import { MessageInfoDialog } from './MessageInfoDialog';
 import './MessageMenu.css';
@@ -40,6 +43,8 @@ function bubbleRect(pk: string): DOMRect | null {
 export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
   const [confirmDelete, setConfirmDelete] = useState<Message | null>(null);
   const [info, setInfo] = useState<Message | null>(null);
+  // "+": any emoji as the reaction
+  const [more, setMore] = useState<{ m: Message; anchor: PopoverAnchor } | null>(null);
   const m = target?.m;
 
   const focusComposer = () =>
@@ -170,7 +175,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
   const reactionRow =
     m && !m.contentUnknown && !m.deleted ? (
       <div className="wz-quick-reactions" role="group" aria-label={t('React')}>
-        {QUICK_REACTIONS.map((emoji) => {
+        {QUICK_REACTIONS.map((emoji, i) => {
           const mine = m.reactions.some((r) => r.mine && r.emoji === emoji);
           return (
             <button
@@ -181,6 +186,7 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
               aria-label={t('React with {0}', { 0: emoji })}
               aria-pressed={mine}
               className={`wz-quick-reactions__item${mine ? ' wz-quick-reactions__item--mine' : ''}`}
+              style={{ animationDelay: `${i * 28}ms` }}
               onClick={() => {
                 onClose();
                 void useMessages.getState().react(chat.jid, m.pk, emoji);
@@ -190,6 +196,21 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
             </button>
           );
         })}
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          aria-label={t('Another reaction')}
+          className="wz-quick-reactions__item wz-quick-reactions__more"
+          style={{ animationDelay: `${QUICK_REACTIONS.length * 28}ms` }}
+          onClick={(e) => {
+            const anchor = e.currentTarget.getBoundingClientRect();
+            onClose();
+            setMore({ m, anchor });
+          }}
+        >
+          <Plus size={16} />
+        </button>
       </div>
     ) : null;
 
@@ -239,6 +260,27 @@ export function MessageMenu({ chat, target, onClose, onShowHistory }: Props) {
       </Dialog>
 
       <MessageInfoDialog message={info} onClose={() => setInfo(null)} />
+      <Popover
+        open={!!more}
+        anchor={more?.anchor ?? null}
+        onClose={() => setMore(null)}
+        placement="bottom-start"
+        ariaLabel={t('Another reaction')}
+        className="wz-emoji-popover"
+      >
+        {more && (
+          <EmojiPicker
+            jid={chat.jid}
+            emojiOnly
+            onClose={() => setMore(null)}
+            onEmoji={(emoji) => {
+              const target = more.m;
+              setMore(null);
+              void useMessages.getState().react(chat.jid, target.pk, emoji);
+            }}
+          />
+        )}
+      </Popover>
     </>
   );
 }

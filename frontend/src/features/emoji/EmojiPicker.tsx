@@ -28,12 +28,21 @@ export function EmojiPicker({
   jid,
   onEmoji,
   onClose,
+  emojiOnly,
 }: {
   jid: JID;
   onEmoji: (e: string) => void;
   onClose: () => void;
+  // a reaction: no sticker tab
+  emojiOnly?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('emoji');
+  if (emojiOnly)
+    return (
+      <div className="wz-picker">
+        <EmojiTab onEmoji={onEmoji} />
+      </div>
+    );
   return (
     <div className="wz-picker">
       <div className="wz-picker__tabs">

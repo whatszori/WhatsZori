@@ -12,6 +12,7 @@ import { registerAppCommands } from '../plugin-core/app-commands';
 import { startUpdateChecks } from '../stores/updates';
 import { startNews } from '../stores/news';
 import { startBlocked, startCalls, useBlocked, useCalls } from '../stores/calls';
+import { startStatusRings, useStatusRings } from '../stores/statusRings';
 import { startAccounts, useOtherUnread } from '../stores/accounts';
 import { loadPlugins } from '../plugin-core/loader';
 import { useUserThemes } from '../themes/user-themes';
@@ -40,6 +41,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       startAccounts(),
       startCalls(),
       startBlocked(),
+      startStatusRings(),
     ];
     void useSettings
       .getState()
@@ -118,6 +120,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     void useChats.getState().load();
     void useProfile.getState().load();
     void useBlocked.getState().load();
+    void useStatusRings.getState().load();
     void useCalls.getState().refreshMissed();
     if (isDemo) devControls?.setDemo(true);
     return () => devControls?.setDemo(false);

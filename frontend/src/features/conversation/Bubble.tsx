@@ -1,4 +1,4 @@
-import { memo, useMemo, type MouseEvent, type ReactNode } from 'react';
+import { memo, useMemo, type MouseEvent, type ReactNode, useState } from 'react';
 import { Ban, Check, Eye, Forward, MoreHorizontal, Timer, Trash2 } from 'lucide-react';
 import { compact } from './ConversationHeader';
 import type { JID, Mention, Message, MessagePK } from '../../api';
@@ -40,6 +40,8 @@ interface BubbleProps extends BubbleHandlers {
   // multi-select is on in this chat; clicking the message toggles it
   selecting?: boolean;
   selected?: boolean;
+  // came in while the chat is open: it slides in
+  fresh?: boolean;
 }
 
 // "@<number>" tokens the message mentions, as pieces of text and people
@@ -281,6 +283,7 @@ export const Bubble = memo(function Bubble({
   highlighted,
   selecting = false,
   selected = false,
+  fresh = false,
   onMenu,
   onReact,
   onJump,
@@ -292,6 +295,9 @@ export const Bubble = memo(function Bubble({
   const visualOnly = hasMedia && !onceCard && (m.kind === 'image' || m.kind === 'video') && !m.text;
   // video notes are a bare circle: no bubble around them
   const round = hasMedia && !!m.media?.round;
+
+  // reactions that weren't there when the bubble appeared pop in
+  const [firstReactions] = useState(() => new Set(m.reactions.map((r) => r.emoji)));
 
   const openMenu = (e: MouseEvent<HTMLElement>) => {
     // let people right-click links and selected text normally
@@ -324,6 +330,7 @@ export const Bubble = memo(function Bubble({
         highlighted && 'wz-message--highlight',
         selecting && 'wz-message--selecting',
         selected && 'wz-message--selected',
+        fresh && `wz-message--fresh wz-message--fresh-${dir}`,
       ]
         .filter(Boolean)
         .join(' ')}
@@ -470,13 +477,15 @@ export const Bubble = memo(function Bubble({
             <button
               key={r.emoji}
               type="button"
-              className={`wz-reaction${r.mine ? ' wz-reaction--mine' : ''}`}
+              className={`wz-reaction${r.mine ? ' wz-reaction--mine' : ''}${firstReactions.has(r.emoji) ? '' : ' wz-reaction--new'}`}
               aria-pressed={r.mine}
               aria-label={`${r.emoji} ${r.count}${r.mine ? ', including you' : ''}`}
               onClick={() => onReact(m, r.emoji)}
             >
               <span className="wz-reaction__emoji">{r.emoji}</span>
-              <span className="wz-reaction__count">{r.count}</span>
+              <span key={r.count} className="wz-reaction__count">
+                {r.count}
+              </span>
             </button>
           ))}
         </div>

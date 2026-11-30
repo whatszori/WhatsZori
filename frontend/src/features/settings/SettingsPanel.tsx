@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { useConnection } from '../../stores/connection';
 import { useProfile } from '../../stores/profile';
 import { useUI, type SettingsSection } from '../../stores/ui';
 import { Avatar, IconButton, Input, useLayer } from '../../ui';
 import { SECTIONS, SectionBody } from './sections/registry';
+import { SettingsResults, useSettingsFind, useSettingsIndex } from './search';
 import './SettingsView.css';
 import './SettingsPanel.css';
 
@@ -20,13 +21,9 @@ export function SettingsPanel() {
   const myJid = useConnection((s) => s.auth.me?.jid);
   const closeSettings = useUI((s) => s.closeSettings);
 
-  useLayer(true, () => (page ? setPage(null) : closeSettings()));
-
-  const sections = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return SECTIONS;
-    return SECTIONS.filter((s) => `${s.label} ${s.hint}`.toLowerCase().includes(q));
-  }, [query]);
+  useLayer(true, () => (page ? setPage(null) : query ? setQuery('') : closeSettings()));
+  const { hits, indexer } = useSettingsIndex(query.trim() !== '');
+  useSettingsFind(page ?? 'profile');
 
   if (page) {
     const info = SECTIONS.find((s) => s.id === page);
@@ -80,29 +77,35 @@ export function SettingsPanel() {
             </span>
           </button>
         )}
-        <ul className="wz-settings-panel__list">
-          {sections.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                className="wz-settings-panel__item"
-                onClick={() => setPage(s.id)}
-              >
-                <span className="wz-settings-panel__icon">{s.icon}</span>
-                <span className="wz-settings-panel__text">
-                  <span className="wz-settings-panel__label">{s.label}</span>
-                  <span className="wz-settings-panel__hint">{s.hint}</span>
-                </span>
-                <ChevronRight className="wz-settings-panel__chevron" size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        {sections.length === 0 && (
-          <p className="wz-empty-text">
-            {t('Nothing matches “')}
-            {query}”
-          </p>
+        {indexer}
+        {query.trim() ? (
+          <SettingsResults
+            query={query}
+            hits={hits}
+            onPick={(sec, text) => {
+              useUI.getState().findSetting(sec, text);
+              setPage(sec);
+            }}
+          />
+        ) : (
+          <ul className="wz-settings-panel__list">
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  className="wz-settings-panel__item"
+                  onClick={() => setPage(s.id)}
+                >
+                  <span className="wz-settings-panel__icon">{s.icon}</span>
+                  <span className="wz-settings-panel__text">
+                    <span className="wz-settings-panel__label">{s.label}</span>
+                    <span className="wz-settings-panel__hint">{s.hint}</span>
+                  </span>
+                  <ChevronRight className="wz-settings-panel__chevron" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

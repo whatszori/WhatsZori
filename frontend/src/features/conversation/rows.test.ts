@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../../api/types';
-import { buildRows } from './rows';
+import { buildRows, firstUnread } from './rows';
 
 const base = new Date(2026, 10, 20, 12, 0).getTime();
 const m = (pk: string, minutes: number, sender = 'a'): Message => ({
@@ -59,5 +59,29 @@ describe('albums', () => {
   it('keeps apart other senders, long gaps and lone photos', () => {
     const rows = buildRows([photo('1', 0), photo('2', 10, '', 'b'), photo('3', 200, '', 'b')]);
     expect(rows.filter((r) => r.type === 'msg' && r.album).length).toBe(0);
+  });
+});
+
+describe('unread divider', () => {
+  const msg = (pk: string, t: number, fromMe = false) =>
+    ({
+      pk,
+      timestamp: t,
+      fromMe,
+      senderJid: fromMe ? 'me' : 'a',
+      kind: 'text',
+      text: pk,
+      reactions: [],
+    }) as unknown as Message;
+  it('goes above the first of the last N incoming messages', () => {
+    const list = [msg('1', 0), msg('2', 10), msg('3', 20, true), msg('4', 30), msg('5', 40)];
+    expect(firstUnread(list, 2)).toBe('4');
+    expect(firstUnread(list, 3)).toBe('2');
+    expect(firstUnread(list, 0)).toBeNull();
+    // more unread than loaded: from the top
+    expect(firstUnread(list, 9)).toBe('1');
+    const rows = buildRows(list, 0, { pk: '4', count: 2 });
+    const i = rows.findIndex((r) => r.type === 'unread');
+    expect(rows[i + 1]).toMatchObject({ type: 'msg', key: '4' });
   });
 });

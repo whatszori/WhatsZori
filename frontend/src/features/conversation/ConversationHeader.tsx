@@ -22,6 +22,7 @@ import { PanelButtons } from '../../plugin-core/host';
 import { useChats } from '../../stores/chats';
 import { useSettings } from '../../stores/settings';
 import { useUI } from '../../stores/ui';
+import { useStatusRings } from '../../stores/statusRings';
 import {
   Avatar,
   IconButton,
@@ -117,6 +118,7 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
     },
   ];
 
+  const ring = useStatusRings((st) => st.rings[chat.jid]);
   return (
     <header className="wz-conv-header">
       <button
@@ -126,7 +128,21 @@ export function ConversationHeader({ chat }: { chat: Chat }) {
         aria-expanded={infoOpen}
         onClick={() => useUI.getState().setChatInfoOpen(!infoOpen)}
       >
-        <Avatar name={chat.name} jid={chat.jid} size={36} group={chat.isGroup} />
+        {ring ? (
+          // a click on a ringed avatar opens their status, not the info
+          <span
+            className="wz-conv-header__status"
+            title={t('Show the status')}
+            onClick={(e) => {
+              e.stopPropagation();
+              useUI.getState().openStatus(chat.jid);
+            }}
+          >
+            <Avatar name={chat.name} jid={chat.jid} size={36} group={chat.isGroup} ring={ring} />
+          </span>
+        ) : (
+          <Avatar name={chat.name} jid={chat.jid} size={36} group={chat.isGroup} />
+        )}
         <span className="wz-conv-header__text">
           <span className="wz-conv-header__name">
             {chat.name}

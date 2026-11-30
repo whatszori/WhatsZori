@@ -5,6 +5,7 @@ import { formatDateTime, formatFileSize } from '../../lib/format';
 import { useSettings } from '../../stores/settings';
 import { toastError, useToasts } from '../../stores/toasts';
 import { useUI } from '../../stores/ui';
+import { useStatusRings } from '../../stores/statusRings';
 import { Avatar, Button, Dialog, IconButton, Toggle, useLayer } from '../../ui';
 import { StatusComposer } from './StatusComposer';
 import './Status.css';
@@ -19,12 +20,26 @@ export function StatusView() {
   const [composing, setComposing] = useState(false);
   const statusGhost = useSettings((s) => s.ghost.statusGhost);
   const close = () => useUI.getState().closeStatus();
+  // the rings in the chat list catch up with what was watched here
+  useEffect(() => () => void useStatusRings.getState().load(), []);
   useLayer(!open && !asking, close);
 
   const load = useCallback(() => {
     backend.status
       .list(all)
-      .then(setGroups)
+      .then((gs) => {
+        setGroups(gs);
+        // opened from a ringed avatar: that person at once
+        const focus = useUI.getState().statusFocus;
+        if (!focus) return;
+        useUI.getState().clearStatusFocus();
+        const g = gs.find((x) => x.jid === focus);
+        if (!g) return;
+        if (g.mine || useSettings.getState().ghost.statusGhost) {
+          const first = g.items.findIndex((it) => !it.seen);
+          setOpen({ jid: g.jid, index: first < 0 ? 0 : first, ghost: true });
+        } else setAsking(g.jid);
+      })
       .catch((err) => toastError(err));
   }, [all]);
 

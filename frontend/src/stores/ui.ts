@@ -110,7 +110,10 @@ interface UIState {
   // the "Deleted & edited" screen in the main area
   openChanges(): void;
   closeChanges(): void;
-  openStatus(): void;
+  // jid: open that person's statuses straight away
+  openStatus(jid?: JID): void;
+  statusFocus: JID | null;
+  clearStatusFocus(): void;
   closeStatus(): void;
   // the theme editor panel (null: closed)
   themeEditor: EditorTarget | null;
@@ -120,6 +123,9 @@ interface UIState {
   openCalls(): void;
   closeCalls(): void;
   setSettingsSection(section: SettingsSection): void;
+  // a setting picked in the settings search: its page scrolls to it and flashes it
+  settingsFind: { section: SettingsSection; text: string } | null;
+  findSetting(section: SettingsSection, text?: string): void;
   setSidebarWidth(w: number): void;
   setSidebarCompact(on: boolean): void;
   jumpTo(jid: JID, pk: MessagePK): void;
@@ -197,7 +203,9 @@ export const useUI = create<UIState>((set, get) => {
     closeSettings: () => set({ view: 'chats' }),
     openChanges: () => set({ view: 'changes' }),
     closeChanges: () => set({ view: 'chats' }),
-    openStatus: () => set({ view: 'status', railPanel: 'chats' }),
+    statusFocus: null,
+    openStatus: (jid) => set({ view: 'status', railPanel: 'chats', statusFocus: jid ?? null }),
+    clearStatusFocus: () => set({ statusFocus: null }),
     closeStatus: () => set({ view: 'chats' }),
     themeEditor: null,
     // the chats stay in view behind it, as the preview
@@ -206,6 +214,9 @@ export const useUI = create<UIState>((set, get) => {
     openCalls: () => set({ view: 'calls', railPanel: 'chats' }),
     closeCalls: () => set({ view: 'chats' }),
     setSettingsSection: (settingsSection) => set({ settingsSection }),
+    settingsFind: null,
+    findSetting: (section, text) =>
+      set({ settingsSection: section, settingsFind: text ? { section, text } : null }),
     setSidebarCompact(on) {
       if (on === get().sidebarCompact) return;
       set({ sidebarCompact: on });

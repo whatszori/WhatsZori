@@ -1,3 +1,4 @@
+import type { FontChoice } from '../theme/fonts';
 import type { WzEvents } from './events';
 import type { ThemeManifest } from '../themes/types';
 
@@ -755,6 +756,10 @@ export interface AppSettings {
     wallpaperDim?: number;
     // the interface language: a code, or 'auto' for the system's
     language?: string;
+    // the interface font (theme/fonts.ts); absent = the theme's
+    font?: FontChoice;
+    // line spacing, 1..2; absent = the theme's
+    lineHeight?: number;
   };
   tray: {
     // closing the window keeps WhatsZori running in the tray (desktop app)

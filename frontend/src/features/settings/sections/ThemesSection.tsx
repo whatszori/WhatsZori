@@ -1,14 +1,7 @@
-import {
-  AlertTriangle,
-  Brush,
-  Dices,
-  FileCode,
-  FolderOpen,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react';
-import { useState } from 'react';
+import { AlertTriangle, Dices, FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { previewPalette, screenColor } from '../../../themes/preview';
+import { currentMode, ThemeCard, useFilePalette } from './ThemeGallery';
 import { backend, type UserTheme } from '../../../api';
 import { useSettings } from '../../../stores/settings';
 import { allThemePackages, packageProblem, useUserThemes } from '../../../themes/user-themes';
@@ -22,56 +15,66 @@ import { surpriseTheme } from '../../../themes/editor/surprise';
 import { Group, Page } from './common';
 
 import { t } from '../../../i18n';
+// a built-in theme or a theme folder: a card; clicking turns it on or off
 function ThemeEntry({ pkg }: { pkg: ThemePackage }) {
+  const { manifest } = pkg;
+  const enabled = useSettings((s) => !!s.settings.themes[manifest.id]);
+  const update = useSettings((s) => s.update);
+  const mode = useSettings((s) => s.settings.appearance.theme);
+  const palette = useMemo(
+    () => previewPalette(Object.values(pkg.css).join('\n'), currentMode(), screenColor),
+    // the mode is read from the page; the setting only says when it changed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pkg, mode],
+  );
+  return (
+    <ThemeCard
+      name={manifest.name}
+      meta={manifest.description}
+      palette={palette}
+      on={enabled}
+      onToggle={() =>
+        update((s) => ({
+          ...s,
+          themes: { ...s.themes, [manifest.id]: !enabled },
+          // a theme built for a layout brings it along; the user can switch back after
+          appearance:
+            !enabled && manifest.layout
+              ? { ...s.appearance, layout: manifest.layout }
+              : s.appearance,
+        }))
+      }
+    />
+  );
+}
+
+// the parts of the themes that are on, to switch separately
+function ThemeModules({ pkg }: { pkg: ThemePackage }) {
   const { manifest } = pkg;
   const enabled = useSettings((s) => !!s.settings.themes[manifest.id]);
   const modules = useSettings((s) => s.settings.themeModules);
   const update = useSettings((s) => s.update);
   const optional = manifest.modules.filter((m) => !m.required);
-  const meta = [`v${manifest.version}`, manifest.author && `by ${manifest.author}`]
-    .filter(Boolean)
-    .join(' · ');
-
+  if (!enabled || optional.length === 0) return null;
   return (
-    <div className="wz-theme-entry">
-      <div className="wz-ext-item">
-        <span className="wz-ext-item__icon" aria-hidden="true">
-          <Brush size={18} strokeWidth={1.75} />
-        </span>
-        <Toggle
-          label={manifest.name}
-          description={[manifest.description, meta].filter(Boolean).join(' · ')}
-          checked={enabled}
-          onChange={(on) =>
-            update((s) => ({
-              ...s,
-              themes: { ...s.themes, [manifest.id]: on },
-              // a theme built for a layout brings it along; the user can switch back after
-              appearance:
-                on && manifest.layout ? { ...s.appearance, layout: manifest.layout } : s.appearance,
-            }))
-          }
-        />
+    <Group title={t('{0}: parts', { 0: manifest.name })}>
+      <div className="wz-theme-modules" role="group" aria-label={`${manifest.name} modules`}>
+        {optional.map((m) => (
+          <Toggle
+            key={m.id}
+            label={m.name}
+            description={m.description}
+            checked={isModuleEnabled(manifest.id, m, modules)}
+            onChange={(on) =>
+              update((s) => ({
+                ...s,
+                themeModules: { ...s.themeModules, [moduleKey(manifest.id, m.id)]: on },
+              }))
+            }
+          />
+        ))}
       </div>
-      {enabled && optional.length > 0 && (
-        <div className="wz-theme-modules" role="group" aria-label={`${manifest.name} modules`}>
-          {optional.map((m) => (
-            <Toggle
-              key={m.id}
-              label={m.name}
-              description={m.description}
-              checked={isModuleEnabled(manifest.id, m, modules)}
-              onChange={(on) =>
-                update((s) => ({
-                  ...s,
-                  themeModules: { ...s.themeModules, [moduleKey(manifest.id, m.id)]: on },
-                }))
-              }
-            />
-          ))}
-        </div>
-      )}
-    </div>
+    </Group>
   );
 }
 
@@ -79,45 +82,39 @@ function UserThemeEntry({ theme, onDelete }: { theme: UserTheme; onDelete: () =>
   const active = useSettings((s) => s.settings.userTheme === theme.file);
   const update = useSettings((s) => s.update);
   const mode = theme.mode === 'light' || theme.mode === 'dark' ? theme.mode : null;
-  const meta = [
-    theme.version && `v${theme.version}`,
-    theme.author && `by ${theme.author}`,
-    theme.file,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const palette = useFilePalette(theme.file, theme.hash, mode ?? currentMode());
   return (
-    <div className="wz-ext-item">
-      <span className="wz-ext-item__icon" aria-hidden="true">
-        <FileCode size={18} strokeWidth={1.75} />
-      </span>
-      <Toggle
-        label={theme.name}
-        description={[theme.description, meta].filter(Boolean).join(' · ')}
-        checked={active}
-        // one file theme at a time; turning another on replaces it. A theme made for light or
-        // dark switches the app to it.
-        onChange={(on) =>
-          update((s) => ({
-            ...s,
-            userTheme: on ? theme.file : null,
-            appearance: on && mode ? { ...s.appearance, theme: mode } : s.appearance,
-          }))
-        }
-      />
-      <IconButton
-        size="sm"
-        label={t('Edit {0}', { 0: theme.name })}
-        icon={<Pencil size={15} />}
-        onClick={() => useUI.getState().openThemeEditor({ file: theme.file })}
-      />
-      <IconButton
-        size="sm"
-        label={t('Delete {0}', { 0: theme.name })}
-        icon={<Trash2 size={15} />}
-        onClick={onDelete}
-      />
-    </div>
+    <ThemeCard
+      name={theme.name}
+      meta={theme.description}
+      palette={palette}
+      on={active}
+      // one file theme at a time; turning another on replaces it. A theme made for light or
+      // dark switches the app to it.
+      onToggle={() =>
+        update((s) => ({
+          ...s,
+          userTheme: active ? null : theme.file,
+          appearance: !active && mode ? { ...s.appearance, theme: mode } : s.appearance,
+        }))
+      }
+      actions={
+        <>
+          <IconButton
+            size="sm"
+            label={t('Edit {0}', { 0: theme.name })}
+            icon={<Pencil size={14} />}
+            onClick={() => useUI.getState().openThemeEditor({ file: theme.file })}
+          />
+          <IconButton
+            size="sm"
+            label={t('Delete {0}', { 0: theme.name })}
+            icon={<Trash2 size={14} />}
+            onClick={onDelete}
+          />
+        </>
+      }
+    />
   );
 }
 
@@ -142,7 +139,7 @@ function UserThemes() {
         </Button>
       </div>
       {themes.length > 0 ? (
-        <div className="wz-ext-list">
+        <div className="wz-theme-grid">
           {themes.map((th) => (
             <UserThemeEntry key={th.file} theme={th} onDelete={() => setDeleting(th)} />
           ))}
@@ -226,12 +223,15 @@ export function ThemesSection() {
       )}
     >
       <Group title={t('Installed')}>
-        <div className="wz-ext-list">
-          {allThemePackages(packages).map((t) => (
-            <ThemeEntry key={t.manifest.id} pkg={t} />
+        <div className="wz-theme-grid">
+          {allThemePackages(packages).map((p) => (
+            <ThemeEntry key={p.manifest.id} pkg={p} />
           ))}
         </div>
       </Group>
+      {allThemePackages(packages).map((p) => (
+        <ThemeModules key={p.manifest.id} pkg={p} />
+      ))}
       <BrokenPackages />
       <UserThemes />
       <div className="wz-settings-actions">

@@ -9,5 +9,6 @@
   "last seen {n} minute ago|last seen {n} minutes ago",
   "Edited, show {n} earlier version|Edited, show {n} earlier versions",
   "{n} site|{n} sites",
-  "{n} scheduled message|{n} scheduled messages"
+  "{n} scheduled message|{n} scheduled messages",
+  "{n} unread message|{n} unread messages"
 ]

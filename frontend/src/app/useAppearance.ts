@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { backend } from '../api';
 import { effectiveAccent, systemScheme, useSettings } from '../stores/settings';
 import { applyAppearance } from '../theme/theme-manager';
+import { applyFont } from '../theme/fonts';
 import { applyThemes } from '../themes/loader';
 import {
   allThemePackages,
@@ -32,6 +33,11 @@ export function useAppearance(): void {
     applyThemes(allThemePackages(packages), settings);
     keepUserThemeLast();
   }, [settings, system, packages]);
+
+  // the font from Appearance, over any theme's
+  useEffect(() => {
+    applyFont(settings.appearance.font, settings.appearance.lineHeight);
+  }, [settings.appearance.font, settings.appearance.lineHeight]);
 
   // the user's wallpaper sits above any theme's background
   useEffect(() => {

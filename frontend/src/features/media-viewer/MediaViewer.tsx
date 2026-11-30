@@ -118,6 +118,8 @@ function Viewer({ jid, pk, given }: { jid: string; pk: string; given?: Message[]
       aria-label={m.kind === 'video' ? t('Video') : t('Photo')}
       tabIndex={-1}
     >
+      {/* the picture itself, blurred and dimmed, as the backdrop */}
+      <Backdrop key={m.pk} pk={m.pk} />
       {/* keyed by pk so zoom and loading state start fresh for every item */}
       <Item
         key={m.pk}
@@ -128,6 +130,52 @@ function Viewer({ jid, pk, given }: { jid: string; pk: string; given?: Message[]
         onNav={go}
         onClose={close}
       />
+      {items.length > 1 && <Strip items={items} index={index} jid={jid} />}
+    </div>
+  );
+}
+
+function Backdrop({ pk }: { pk: string }) {
+  const thumb = backend.media.url(pk, true);
+  if (!thumb) return null;
+  return (
+    <div
+      className="wz-viewer__backdrop"
+      style={{ backgroundImage: `url("${thumb}")` }}
+      aria-hidden="true"
+    />
+  );
+}
+
+// every photo and video of the chat as a row of thumbnails; the current one in the middle
+function Strip({ items, index, jid }: { items: Message[]; index: number; jid: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [index]);
+  return (
+    <div
+      ref={ref}
+      className="wz-viewer__strip"
+      role="listbox"
+      aria-label={t('All photos and videos')}
+    >
+      {items.map((it, i) => (
+        <button
+          key={it.pk}
+          type="button"
+          role="option"
+          aria-selected={i === index}
+          aria-current={i === index ? 'true' : undefined}
+          className={`wz-viewer__strip-item${i === index ? ' wz-viewer__strip-item--on' : ''}`}
+          style={{ backgroundImage: `url("${backend.media.url(it.pk, true)}")` }}
+          aria-label={it.kind === 'video' ? t('Video') : t('Photo')}
+          onClick={() => useUI.getState().openViewer(jid, it.pk)}
+        >
+          {it.kind === 'video' && <span className="wz-viewer__strip-play" aria-hidden="true" />}
+        </button>
+      ))}
     </div>
   );
 }

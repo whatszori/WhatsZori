@@ -99,3 +99,30 @@ html[data-wz-wallpaper] .wz-message-list {
   background-position: center;
   background-size: cover;
 }
+
+/* "3 unread messages": where the chat was left, shown when it's opened */
+.wz-unread-separator {
+  display: flex;
+  align-items: center;
+  gap: var(--wz-space-3);
+  margin: 10px 0 6px;
+  padding: 0 var(--wz-space-4);
+  color: var(--wz-accent-text);
+  font-size: var(--wz-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.wz-unread-separator::before,
+.wz-unread-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--wz-accent) 45%, transparent);
+}
+
+.wz-unread-separator span {
+  padding: 3px 10px;
+  border-radius: var(--wz-radius-full);
+  background: var(--wz-accent-soft);
+}

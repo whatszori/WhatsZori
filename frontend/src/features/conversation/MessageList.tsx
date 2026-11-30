@@ -9,7 +9,8 @@ import { MessageMenu } from '../message-menu/MessageMenu';
 import { Bubble } from './Bubble';
 import { EditHistoryPopover } from './EditHistoryPopover';
 import { EmptyChat } from './EmptyStates';
-import { buildRows } from './rows';
+import { buildRows, firstUnread } from './rows';
+import { plural } from '../../i18n';
 import './MessageList.css';
 
 import { t } from '../../i18n';
@@ -41,7 +42,18 @@ export function MessageList({ chat }: { chat: Chat }) {
   const anchorFromBottom = useRef<number | null>(null);
 
   const items = useMemo(() => state?.items ?? [], [state?.items]);
-  const rows = useMemo(() => buildRows(items), [items]);
+  // "N unread messages": how many were unread when the chat was opened, and where they start;
+  // it stays put while the chat is open
+  const [unreadCount] = useState(() => chat.unread);
+  const [unreadAt, setUnreadAt] = useState<string | null | undefined>(undefined);
+  if (unreadAt === undefined && state?.loaded) setUnreadAt(firstUnread(items, unreadCount));
+  const unread = useMemo(
+    () => (unreadAt ? { pk: unreadAt, count: unreadCount } : null),
+    [unreadAt, unreadCount],
+  );
+  const rows = useMemo(() => buildRows(items, undefined, unread), [items, unread]);
+  // messages that came in while it's open slide in; the ones already there don't
+  const [openedAt] = useState(() => Date.now());
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -73,12 +85,16 @@ export function MessageList({ chat }: { chat: Chat }) {
     if (initialScrollDone.current || rows.length === 0) return;
     initialScrollDone.current = true;
     let frames = 0;
+    // unread messages: open on the divider, the first unread right under it; else the bottom
+    const divider = rows.findIndex((r) => r.type === 'unread');
     const pin = () => {
       const el = scrollRef.current;
-      if (el) el.scrollTop = el.scrollHeight;
+      if (divider > 0) virtualizer.scrollToIndex(divider, { align: 'start' });
+      else if (el) el.scrollTop = el.scrollHeight;
       if (++frames < 6) requestAnimationFrame(pin);
     };
     pin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the first rows are there
   }, [rows.length]);
 
   // older page prepended: keep the same content under the viewport
@@ -157,7 +173,11 @@ export function MessageList({ chat }: { chat: Chat }) {
       const ok = await useMessages.getState().ensureLoaded(jid, focus.pk);
       if (cancelled || !ok) return;
       requestAnimationFrame(() => {
-        const current = buildRows(useMessages.getState().byChat[jid]?.items ?? []);
+        const current = buildRows(
+          useMessages.getState().byChat[jid]?.items ?? [],
+          undefined,
+          unread,
+        );
         const i = current.findIndex(
           (r) =>
             r.type === 'msg' && (r.key === focus.pk || !!r.album?.some((x) => x.pk === focus.pk)),
@@ -243,8 +263,13 @@ export function MessageList({ chat }: { chat: Chat }) {
                   <div className="wz-day-separator" role="separator" aria-label={row.label}>
                     <span className="wz-day">{row.label}</span>
                   </div>
+                ) : row.type === 'unread' ? (
+                  <div className="wz-unread-separator" role="separator">
+                    <span>{plural(row.count, '{n} unread message', '{n} unread messages')}</span>
+                  </div>
                 ) : (
                   <Bubble
+                    fresh={row.message.timestamp > openedAt}
                     message={row.message}
                     album={row.album}
                     showSender={chat.isGroup && row.groupStart}

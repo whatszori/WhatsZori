@@ -650,3 +650,10 @@ button.wz-info__member:hover {
   gap: 4px;
   cursor: default;
 }
+
+/* a ringed avatar: a click opens their status */
+.wz-conv-header__status {
+  display: inline-flex;
+  border-radius: 50%;
+  cursor: pointer;
+}

@@ -12,6 +12,8 @@ interface AvatarProps {
   size?: number;
   group?: boolean;
   online?: boolean;
+  // statuses from the last day: a coloured ring while some are unseen, a grey one after
+  ring?: 'new' | 'seen';
 }
 
 // unsaved contacts are just a number; digits as initials look like a badge, so use a silhouette
@@ -33,7 +35,7 @@ const OFFICIAL = '0@s.whatsapp.net';
 // the WhatsZori contact (stores/news NEWS_JID): the app's own logo, nothing to fetch
 const WHATSZORI = 'whatszori@news';
 
-export function Avatar({ name, jid, size = 40, group, online }: AvatarProps) {
+export function Avatar({ name, jid, size = 40, group, online, ring }: AvatarProps) {
   const official = jid === OFFICIAL;
   const text = official || PHONE_LIKE.test(name.trim()) ? '' : initials(name);
   const Fallback = official ? MessageCircle : group ? Users : User;
@@ -53,7 +55,7 @@ export function Avatar({ name, jid, size = 40, group, online }: AvatarProps) {
   const showImg = url !== '' && !missingAvatars.has(url);
   return (
     <span
-      className={`wz-avatar${group ? ' wz-avatar--group' : ''}${official ? ' wz-avatar--official' : ''}${loaded === url && showImg ? ' wz-avatar--photo' : ''}`}
+      className={`wz-avatar${group ? ' wz-avatar--group' : ''}${official ? ' wz-avatar--official' : ''}${loaded === url && showImg ? ' wz-avatar--photo' : ''}${ring ? ` wz-avatar--ring-${ring}` : ''}`}
       style={{
         width: size,
         height: size,

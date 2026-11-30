@@ -133,7 +133,9 @@
   position: relative;
   flex: none;
   transform-origin: center;
-  transition: transform 140ms var(--wz-ease);
+  /* zoom eases out like a camera, not a jump */
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: wz-viewer-media-in 220ms var(--wz-ease);
   user-select: none;
   touch-action: none;
 }
@@ -272,5 +274,102 @@ video.wz-viewer__el {
   img.wz-viewer__el {
     animation: none;
     transition: none;
+  }
+}
+
+@keyframes wz-viewer-media-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* the picture itself, blurred, behind everything */
+.wz-viewer__backdrop {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  filter: blur(56px) saturate(1.5) brightness(0.42);
+  pointer-events: none;
+  animation: wz-viewer-backdrop-in 400ms var(--wz-ease);
+}
+
+@keyframes wz-viewer-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wz-viewer {
+  overflow: hidden;
+}
+
+.wz-viewer > :not(.wz-viewer__backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* the thumbnails along the bottom */
+.wz-viewer__strip {
+  display: flex;
+  flex: none;
+  justify-content: safe center;
+  gap: 6px;
+  padding: 4px 16px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wz-viewer__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.wz-viewer__strip-item {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: rgb(255 255 255 / 0.08);
+  background-position: center;
+  background-size: cover;
+  opacity: 0.5;
+  cursor: pointer;
+  transition:
+    opacity var(--wz-duration) var(--wz-ease),
+    transform var(--wz-duration) var(--wz-ease),
+    box-shadow var(--wz-duration) var(--wz-ease);
+}
+
+.wz-viewer__strip-item:hover {
+  opacity: 0.85;
+}
+
+.wz-viewer__strip-item--on {
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--wz-viewer-fg);
+}
+
+.wz-viewer__strip-play {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #fff;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-viewer__backdrop,
+  .wz-viewer__media {
+    animation: none;
   }
 }

@@ -5,7 +5,20 @@
   justify-content: center;
   flex: none;
   border-radius: 50%;
+  /* no photo: a soft two-tone gradient from the name's hue (the plain colour first, for old
+     engines) */
   background: hsl(var(--wz-avatar-hue, 220) var(--wz-avatar-saturation) var(--wz-avatar-lightness));
+  background: linear-gradient(
+    145deg,
+    hsl(
+      calc(var(--wz-avatar-hue, 220) - 12) calc(var(--wz-avatar-saturation) + 10%)
+        calc(var(--wz-avatar-lightness) + 4%)
+    ),
+    hsl(
+      calc(var(--wz-avatar-hue, 220) + 28) calc(var(--wz-avatar-saturation) + 14%)
+        calc(var(--wz-avatar-lightness) - 6%)
+    )
+  );
   color: hsl(var(--wz-avatar-hue, 220) 30% var(--wz-avatar-text-lightness));
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -51,4 +64,38 @@
 .wz-avatar--official {
   background: #25a35a;
   color: #fff;
+}
+
+/* statuses: a ring a little outside the circle, a gradient while there's something new */
+.wz-avatar--ring-new::after,
+.wz-avatar--ring-seen::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.wz-avatar--ring-new::after {
+  background: conic-gradient(
+    from 200deg,
+    var(--wz-accent),
+    color-mix(in oklch, var(--wz-accent), #f2a65a 55%),
+    color-mix(in oklch, var(--wz-accent), #e0607e 45%),
+    var(--wz-accent)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2.5px),
+    #000 calc(100% - 2px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+.wz-avatar--ring-seen::after {
+  border: 2px solid var(--wz-border-strong);
+}
+
+.wz-avatar__online {
+  z-index: 1;
 }

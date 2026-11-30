@@ -2,7 +2,9 @@ import { Pipette } from 'lucide-react';
 import { backend, type AppSettings, type Message } from '../../../api';
 import { systemScheme, useSettings } from '../../../stores/settings';
 import { ACCENT_PRESETS, resolveTheme } from '../../../theme/theme-manager';
-import { Segmented, Toggle } from '../../../ui';
+import { Input, Segmented, Toggle } from '../../../ui';
+import { familyFromUrl, fontUrl, type FontChoice, type FontKind } from '../../../theme/fonts';
+import { useState } from 'react';
 import { Bubble } from '../../conversation/Bubble';
 import '../../conversation/Bubble.css';
 import { Group, Page, Row } from './common';
@@ -207,6 +209,7 @@ export function AppearanceSection() {
             <output>{Math.round(a.fontScale * 100)}%</output>
           </div>
         </Row>
+        <FontRows />
         <WallpaperRows />
         <div className="wz-preview" aria-hidden="true">
           {PREVIEW.map((m) => (
@@ -253,5 +256,117 @@ function LanguageRow() {
         ))}
       </select>
     </Row>
+  );
+}
+
+const FONT_OPTIONS: { value: FontKind; label: string }[] = [
+  { value: 'theme', label: t('The theme’s') },
+  { value: 'rounded', label: t('Rounded') },
+  { value: 'serif', label: t('Serif') },
+  { value: 'mono', label: t('Monospace') },
+  { value: 'installed', label: t('Installed on this computer…') },
+  { value: 'url', label: t('From a link…') },
+];
+
+// the font and line spacing, over whatever theme is on
+function FontRows() {
+  const a = useSettings((st) => st.settings.appearance);
+  const update = useSettings((st) => st.update);
+  const font: FontChoice = a.font ?? { kind: 'theme' };
+  const [name, setName] = useState(font.name ?? '');
+  const [url, setUrl] = useState(font.url ?? '');
+  const setFont = (f: FontChoice) =>
+    update((cur) => ({ ...cur, appearance: { ...cur.appearance, font: f } }));
+  const badUrl = font.kind === 'url' && url.trim() !== '' && !fontUrl(url);
+  const guessed = font.kind === 'url' && url ? familyFromUrl(url) : null;
+
+  return (
+    <>
+      <Row
+        label={t('Font')}
+        description={
+          font.kind === 'url'
+            ? t(
+                'Loaded from that site each time WhatsZori starts, so the site sees your address. A Google Fonts link or a .woff2, .woff, .ttf or .otf file.',
+              )
+            : t('Used across the app, whatever theme is on.')
+        }
+        stack={font.kind === 'installed' || font.kind === 'url'}
+      >
+        <div className="wz-font-pick">
+          <select
+            className="wz-lang-select"
+            aria-label={t('Font')}
+            value={font.kind}
+            onChange={(e) => {
+              const kind = e.target.value as FontKind;
+              setFont({
+                kind,
+                name: kind === 'installed' || kind === 'url' ? name : undefined,
+                url: kind === 'url' ? url : undefined,
+              });
+            }}
+          >
+            {FONT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          {font.kind === 'installed' && (
+            <Input
+              value={name}
+              placeholder={t('Font name, e.g. Segoe UI Variable')}
+              aria-label={t('Font name')}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => setFont({ kind: 'installed', name })}
+              onKeyDown={(e) => e.key === 'Enter' && setFont({ kind: 'installed', name })}
+            />
+          )}
+          {font.kind === 'url' && (
+            <>
+              <Input
+                value={url}
+                placeholder="https://fonts.googleapis.com/css2?family=Inter"
+                aria-label={t('Link to the font')}
+                onChange={(e) => setUrl(e.target.value)}
+                onBlur={() => setFont({ kind: 'url', url, name })}
+                onKeyDown={(e) => e.key === 'Enter' && setFont({ kind: 'url', url, name })}
+              />
+              <Input
+                value={name}
+                placeholder={
+                  guessed ? t('Family: {0}', { 0: guessed }) : t('Family name (optional)')
+                }
+                aria-label={t('Family name')}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => setFont({ kind: 'url', url, name })}
+                onKeyDown={(e) => e.key === 'Enter' && setFont({ kind: 'url', url, name })}
+              />
+              {badUrl && <p className="wz-settings-hint">{t('Only https:// links work.')}</p>}
+            </>
+          )}
+        </div>
+      </Row>
+      <Row label={t('Line spacing')}>
+        <div className="wz-range">
+          <input
+            type="range"
+            min={1.2}
+            max={1.8}
+            step={0.05}
+            value={a.lineHeight ?? 1.4}
+            aria-label={t('Line spacing')}
+            onChange={(e) =>
+              update((cur) => ({
+                ...cur,
+                appearance: { ...cur.appearance, lineHeight: Number(e.target.value) },
+              }))
+            }
+          />
+          <output>{(a.lineHeight ?? 1.4).toFixed(2)}</output>
+        </div>
+      </Row>
+    </>
   );
 }
