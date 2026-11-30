@@ -74,6 +74,11 @@ export function applyAppearance(opts: AppearanceOptions): void {
   }
 }
 
+// puts back what the settings say (the theme editor previews another light/dark mode)
+export function reapplyAppearance(): void {
+  apply();
+}
+
 // "rgb(18, 18, 20)" -> "#121214"; null for anything with transparency or that doesn't parse
 export function cssColorToHex(color: string): string | null {
   const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i.exec(

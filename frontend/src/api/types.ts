@@ -861,6 +861,8 @@ export interface UserTheme {
   version: string;
   description: string;
   hash: string;
+  // what it was made for: switching it on switches the app to it ('' = either)
+  mode?: string;
 }
 
 export type ConfigFolder = 'root' | 'themes' | 'plugins' | 'media';

@@ -502,6 +502,9 @@ export class WailsBackend implements Backend {
 
   userThemes = {
     list: async (): Promise<UserTheme[]> => (await Themes.List()) ?? [],
+    read: (file: string) => Themes.ReadCSS(file),
+    save: async (file: string, css: string): Promise<UserTheme> => await Themes.SaveCSS(file, css),
+    remove: (file: string) => Themes.DeleteCSS(file),
     href: (file: string, hash: string) => this.mock.userThemes.href(file, hash),
     packages: async (): Promise<UserThemePackage[]> =>
       ((await Themes.Packages()) ?? []).map((p) => ({

@@ -17,6 +17,8 @@ type Meta struct {
 	Author      string `json:"author"`
 	Version     string `json:"version"`
 	Description string `json:"description"`
+	// light or dark: what the theme was made for (switching it on switches the app); "" for either
+	Mode string `json:"mode"`
 }
 
 type Info struct {
@@ -63,6 +65,10 @@ func ParseMeta(css []byte) Meta {
 			m.Version = value
 		case "description":
 			m.Description = value
+		case "mode":
+			if v := strings.ToLower(value); v == "light" || v == "dark" {
+				m.Mode = v
+			}
 		}
 	}
 	return m

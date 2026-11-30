@@ -1629,10 +1629,31 @@ export class MockBackend implements Backend {
     setUnread: async (): Promise<void> => undefined,
   };
 
+  // the browser preview keeps theme files in memory (gone on reload)
+  private themeFiles = new Map<string, string>();
+
   userThemes = {
-    list: async (): Promise<UserTheme[]> => [],
+    list: async (): Promise<UserTheme[]> =>
+      [...this.themeFiles.entries()].map(([file, css]) => mockThemeInfo(file, css)),
+    read: async (file: string): Promise<string> => {
+      const css = this.themeFiles.get(file);
+      if (css === undefined) throw new Error('No such theme');
+      return css;
+    },
+    save: async (file: string, css: string): Promise<UserTheme> => {
+      this.themeFiles.set(file, css);
+      const info = mockThemeInfo(file, css);
+      this.emit('wz:theme:changed', { file, hash: info.hash });
+      return info;
+    },
+    remove: async (file: string): Promise<void> => {
+      this.themeFiles.delete(file);
+      this.emit('wz:theme:changed', { file, hash: '' });
+    },
     href: (file: string, hash: string) =>
-      `/wz-themes/${encodeURIComponent(file)}${hash ? `?h=${hash}` : ''}`,
+      this.themeFiles.has(file)
+        ? 'data:text/css;charset=utf-8,' + encodeURIComponent(this.themeFiles.get(file) ?? '')
+        : `/wz-themes/${encodeURIComponent(file)}${hash ? `?h=${hash}` : ''}`,
     packages: async (): Promise<UserThemePackage[]> => [],
     pickWallpaper: async (): Promise<string | null> => {
       throw new Error('Your own wallpaper works in the desktop app');
@@ -1705,4 +1726,22 @@ export class MockBackend implements Backend {
     refreshChatPreview(this.db, m.chatJid);
     this.emit('chat:update', { chat: clone(this.db.chats.get(m.chatJid)!) });
   }
+}
+
+// what Go's themes.ParseMeta reads from a theme file's first comment
+function mockThemeInfo(file: string, css: string): UserTheme {
+  const tag = (k: string) => new RegExp('@' + k + ' ([^\n]*)').exec(css)?.[1]?.trim() ?? '';
+  let hash = 0;
+  for (let i = 0; i < css.length; i++) hash = (hash * 31 + css.charCodeAt(i)) | 0;
+  const id = file.replace(/\.css$/, '');
+  return {
+    file,
+    id,
+    name: tag('name') || id,
+    author: tag('author'),
+    version: tag('version'),
+    description: tag('description'),
+    mode: tag('mode'),
+    hash: (hash >>> 0).toString(16),
+  };
 }

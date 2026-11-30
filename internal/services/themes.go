@@ -94,3 +94,15 @@ func (t *Themes) ServiceStartup(ctx context.Context, _ application.ServiceOption
 	}
 	return nil
 }
+
+// ReadCSS is a theme file's text, for the theme editor.
+func (t *Themes) ReadCSS(file string) (string, error) { return themes.Read(t.dir, file) }
+
+// SaveCSS writes a theme file from the theme editor (a new one or an edit); the watcher then
+// reloads it in every window.
+func (t *Themes) SaveCSS(file, css string) (themes.Info, error) {
+	return themes.Write(t.dir, file, css)
+}
+
+// DeleteCSS removes a theme file.
+func (t *Themes) DeleteCSS(file string) error { return themes.Delete(t.dir, file) }

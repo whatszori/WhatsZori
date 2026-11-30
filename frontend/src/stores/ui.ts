@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { JID, Message, MessagePK } from '../api';
 import { DEFAULT_SETTINGS } from '../api/defaults';
 import { useSettings } from './settings';
+import type { EditorTarget } from '../themes/editor/draft';
 
 // plugin: a plugin's own screen (plugin-core/registry.ts says which)
 export type View = 'chats' | 'settings' | 'changes' | 'status' | 'calls' | 'plugin';
@@ -111,6 +112,10 @@ interface UIState {
   closeChanges(): void;
   openStatus(): void;
   closeStatus(): void;
+  // the theme editor panel (null: closed)
+  themeEditor: EditorTarget | null;
+  openThemeEditor(target: EditorTarget): void;
+  closeThemeEditor(): void;
   // the call log in the main area
   openCalls(): void;
   closeCalls(): void;
@@ -194,6 +199,10 @@ export const useUI = create<UIState>((set, get) => {
     closeChanges: () => set({ view: 'chats' }),
     openStatus: () => set({ view: 'status', railPanel: 'chats' }),
     closeStatus: () => set({ view: 'chats' }),
+    themeEditor: null,
+    // the chats stay in view behind it, as the preview
+    openThemeEditor: (themeEditor) => set({ themeEditor, view: 'chats' }),
+    closeThemeEditor: () => set({ themeEditor: null }),
     openCalls: () => set({ view: 'calls', railPanel: 'chats' }),
     closeCalls: () => set({ view: 'chats' }),
     setSettingsSection: (settingsSection) => set({ settingsSection }),

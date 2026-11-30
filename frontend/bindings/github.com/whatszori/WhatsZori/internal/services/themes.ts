@@ -14,6 +14,13 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as themes$0 from "../themes/models.js";
 
+/**
+ * DeleteCSS removes a theme file.
+ */
+export function DeleteCSS(file: string): $CancellablePromise<void> {
+    return $Call.ByID(2929955844, file);
+}
+
 export function List(): $CancellablePromise<themes$0.Info[] | null> {
     return $Call.ByID(2114310178);
 }
@@ -31,4 +38,19 @@ export function Packages(): $CancellablePromise<themes$0.Package[] | null> {
  */
 export function PickWallpaper(): $CancellablePromise<string> {
     return $Call.ByID(1746301439);
+}
+
+/**
+ * ReadCSS is a theme file's text, for the theme editor.
+ */
+export function ReadCSS(file: string): $CancellablePromise<string> {
+    return $Call.ByID(1946498381, file);
+}
+
+/**
+ * SaveCSS writes a theme file from the theme editor (a new one or an edit); the watcher then
+ * reloads it in every window.
+ */
+export function SaveCSS(file: string, css: string): $CancellablePromise<themes$0.Info> {
+    return $Call.ByID(3058834366, file, css);
 }

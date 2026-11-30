@@ -53,7 +53,8 @@
   min-width: 0;
   padding: 6px 10px 6px;
   border-radius: var(--wz-radius-bubble);
-  background: var(--wz-bubble-in);
+  /* --wz-bubble-*-fill: a gradient from a theme; the plain colour stays for quotes and mixes */
+  background: var(--wz-bubble-in-fill, var(--wz-bubble-in));
   color: var(--wz-bubble-in-text);
   box-shadow: 0 0 0 1px var(--wz-bubble-border);
   overflow-wrap: anywhere;
@@ -75,7 +76,7 @@
 }
 
 .wz-bubble--out {
-  background: var(--wz-bubble-out);
+  background: var(--wz-bubble-out-fill, var(--wz-bubble-out));
   color: var(--wz-bubble-out-text);
   border-top-right-radius: 4px;
   border-bottom-right-radius: 4px;

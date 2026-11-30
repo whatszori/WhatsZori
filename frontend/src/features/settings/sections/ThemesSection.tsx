@@ -1,10 +1,24 @@
-import { AlertTriangle, Brush, FileCode, FolderOpen } from 'lucide-react';
+import {
+  AlertTriangle,
+  Brush,
+  Dices,
+  FileCode,
+  FolderOpen,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import { useState } from 'react';
 import { backend, type UserTheme } from '../../../api';
 import { useSettings } from '../../../stores/settings';
 import { allThemePackages, packageProblem, useUserThemes } from '../../../themes/user-themes';
 import { isModuleEnabled, moduleKey } from '../../../themes/loader';
 import type { ThemePackage } from '../../../themes/types';
-import { Button, Toggle } from '../../../ui';
+import { Button, Dialog, IconButton, Toggle } from '../../../ui';
+import { useUI } from '../../../stores/ui';
+import { toastError } from '../../../stores/toasts';
+import { draftFromScreen } from '../../../themes/editor/draft';
+import { surpriseTheme } from '../../../themes/editor/surprise';
 import { Group, Page } from './common';
 
 import { t } from '../../../i18n';
@@ -61,9 +75,10 @@ function ThemeEntry({ pkg }: { pkg: ThemePackage }) {
   );
 }
 
-function UserThemeEntry({ theme }: { theme: UserTheme }) {
+function UserThemeEntry({ theme, onDelete }: { theme: UserTheme; onDelete: () => void }) {
   const active = useSettings((s) => s.settings.userTheme === theme.file);
   const update = useSettings((s) => s.update);
+  const mode = theme.mode === 'light' || theme.mode === 'dark' ? theme.mode : null;
   const meta = [
     theme.version && `v${theme.version}`,
     theme.author && `by ${theme.author}`,
@@ -80,8 +95,27 @@ function UserThemeEntry({ theme }: { theme: UserTheme }) {
         label={theme.name}
         description={[theme.description, meta].filter(Boolean).join(' · ')}
         checked={active}
-        // one file theme at a time; turning another on replaces it
-        onChange={(on) => update((s) => ({ ...s, userTheme: on ? theme.file : null }))}
+        // one file theme at a time; turning another on replaces it. A theme made for light or
+        // dark switches the app to it.
+        onChange={(on) =>
+          update((s) => ({
+            ...s,
+            userTheme: on ? theme.file : null,
+            appearance: on && mode ? { ...s.appearance, theme: mode } : s.appearance,
+          }))
+        }
+      />
+      <IconButton
+        size="sm"
+        label={t('Edit {0}', { 0: theme.name })}
+        icon={<Pencil size={15} />}
+        onClick={() => useUI.getState().openThemeEditor({ file: theme.file })}
+      />
+      <IconButton
+        size="sm"
+        label={t('Delete {0}', { 0: theme.name })}
+        icon={<Trash2 size={15} />}
+        onClick={onDelete}
       />
     </div>
   );
@@ -89,23 +123,68 @@ function UserThemeEntry({ theme }: { theme: UserTheme }) {
 
 function UserThemes() {
   const themes = useUserThemes((s) => s.themes);
-  const desktop = backend.kind === 'wails';
+  const [deleting, setDeleting] = useState<UserTheme | null>(null);
+  const update = useSettings((s) => s.update);
   return (
-    <Group title={t('CSS files from your themes folder')}>
+    <Group title={t('Your themes')}>
+      <div className="wz-theme-make">
+        <Button
+          icon={<Plus size={16} />}
+          onClick={() => useUI.getState().openThemeEditor({ file: null, draft: draftFromScreen() })}
+        >
+          {t('Create a theme')}
+        </Button>
+        <Button
+          icon={<Dices size={16} />}
+          onClick={() => useUI.getState().openThemeEditor({ file: null, draft: surpriseTheme() })}
+        >
+          {t('Surprise me')}
+        </Button>
+      </div>
       {themes.length > 0 ? (
         <div className="wz-ext-list">
-          {themes.map((t) => (
-            <UserThemeEntry key={t.file} theme={t} />
+          {themes.map((th) => (
+            <UserThemeEntry key={th.file} theme={th} onDelete={() => setDeleting(th)} />
           ))}
         </div>
       ) : (
         <p className="wz-setting-row wz-setting-row__desc">
-          {desktop
-            ? t(
-                'Drop a .css file into the themes folder and it shows up here. Edits apply as soon as you save.',
-              )
-            : t('Themes from disk work in the desktop app.')}
+          {t(
+            'Make one here, or drop a .css file into the themes folder and it shows up here. Edits apply as soon as you save.',
+          )}
         </p>
+      )}
+      {deleting && (
+        <Dialog
+          open
+          title={t('Delete “{0}”?', { 0: deleting.name })}
+          onClose={() => setDeleting(null)}
+          footer={
+            <>
+              <Button onClick={() => setDeleting(null)}>{t('Cancel')}</Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  const file = deleting.file;
+                  setDeleting(null);
+                  void backend.userThemes
+                    .remove(file)
+                    .then(() => {
+                      update((s) => (s.userTheme === file ? { ...s, userTheme: null } : s));
+                      return useUserThemes.getState().load();
+                    })
+                    .catch((err) => toastError(err));
+                }}
+              >
+                {t('Delete')}
+              </Button>
+            </>
+          }
+        >
+          <p className="wz-dialog-text">
+            {t('The file {0} is deleted from the themes folder.', { 0: deleting.file })}
+          </p>
+        </Dialog>
       )}
     </Group>
   );

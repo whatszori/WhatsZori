@@ -328,6 +328,10 @@ export interface UserThemeService {
   // asks for an image, copies it into the themes folder; null when cancelled
   pickWallpaper(): Promise<string | null>;
   wallpaperUrl(rel: string): string;
+  // the theme editor: a theme file's text, write one (new or edited), delete one
+  read(file: string): Promise<string>;
+  save(file: string, css: string): Promise<UserTheme>;
+  remove(file: string): Promise<void>;
 }
 
 export type Unsubscribe = () => void;

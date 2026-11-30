@@ -15,6 +15,11 @@ export interface Info {
     "author": string;
     "version": string;
     "description": string;
+
+    /**
+     * light or dark: what the theme was made for (switching it on switches the app); "" for either
+     */
+    "mode": string;
     "file": string;
     "hash": string;
 }

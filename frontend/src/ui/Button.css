@@ -27,7 +27,7 @@
 }
 
 .wz-button--primary {
-  background: var(--wz-accent);
+  background: var(--wz-accent-fill, var(--wz-accent));
   color: var(--wz-accent-fg);
 }
 

@@ -503,3 +503,11 @@
   color: var(--wz-text-muted);
   font-size: var(--wz-font-size-xs);
 }
+
+/* Themes → Your themes: make one */
+.wz-theme-make {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wz-space-2);
+  padding: 0 var(--wz-space-2) var(--wz-space-3);
+}

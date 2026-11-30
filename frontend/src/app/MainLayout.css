@@ -16,7 +16,8 @@
   flex: none;
   width: var(--wz-sidebar-width);
   min-width: 0;
-  background: var(--wz-bg-primary);
+  /* a theme can paint it with a gradient (--wz-sidebar-fill); the colour stays for the rest */
+  background: var(--wz-sidebar-fill, var(--wz-bg-primary));
 }
 
 .wz-resizer {
@@ -54,7 +55,7 @@ body.wz-resizing * {
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  background: var(--wz-bg-conversation);
+  background: var(--wz-chat-fill, var(--wz-bg-conversation));
 }
 
 .wz-banner {

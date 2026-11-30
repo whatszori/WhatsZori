@@ -40,8 +40,41 @@ Keep text contrast at WCAG AA (4.5:1 for body text) against the surfaces it sits
 In the desktop app, any `.css` file in `<config>/themes/` shows up in Settings → Themes under
 "From your themes folder". One can be on at a time, on top of the bundled themes, and it reloads
 as soon as you save. Start from [`examples/themes/dusk.css`](../examples/themes/dusk.css). The
-header comment (`@name`, `@id`, `@author`, `@version`, `@description`) is optional. Where the
-folder is and how loading works is in [WAILS.md](WAILS.md#themes-from-disk).
+header comment (`@name`, `@id`, `@author`, `@version`, `@description`, `@mode light|dark`) is
+optional; with `@mode`, switching the theme on switches the app to that mode. Where the folder is
+and how loading works is in [WAILS.md](WAILS.md#themes-from-disk).
+
+### The theme editor
+
+Settings → Themes → "Create a theme" (or "Surprise me") opens an editor panel over the right side
+of the window; the app behind it is the preview and changes show at once. It edits the colours
+below, the gradients, the bubble corners and your own CSS, warns about text that's hard to read
+(WCAG contrast) and can fix it. "Save and use" writes an ordinary file into the themes folder:
+the variables under `:root[data-theme]`, your CSS after them, and the editor's settings in a
+`/* wz-theme-editor {...} */` comment so it can open the file again. A file without that comment
+opens as plain CSS. "Surprise me" makes a random theme in OKLCH: a base hue and a colour scheme,
+calm surfaces on a fixed lightness ladder, one saturated accent, and every text/background pair
+pushed apart until it passes contrast, sometimes with gradients.
+
+## Gradients
+
+These take any CSS background (a gradient, an image) and replace the plain colour in that place
+only. They have no default: unset, the colour variable is used. Keep the matching colour variable
+too, since text contrast, quotes and colour mixes still read it.
+
+| Variable | Where |
+| --- | --- |
+| `--wz-chat-fill` | Behind the messages (falls back to `--wz-bg-conversation`) |
+| `--wz-sidebar-fill` | The chat list column (falls back to `--wz-bg-primary`) |
+| `--wz-bubble-out-fill` / `--wz-bubble-in-fill` | Outgoing / incoming bubbles |
+| `--wz-accent-fill` | Primary buttons |
+
+```css
+:root[data-theme] {
+  --wz-chat-fill: linear-gradient(160deg, #f6f1ff, #eef6ff);
+  --wz-bubble-out-fill: linear-gradient(135deg, #dfe9ff, #efe1ff);
+}
+```
 
 ## Theme packages
 

@@ -9,6 +9,7 @@ import { NoChatSelected } from '../features/conversation/EmptyStates';
 import { SettingsView } from '../features/settings/SettingsView';
 import { ChangesView } from '../features/changes/ChangesView';
 import { CallsView, RingingStrip } from '../features/calls/CallsView';
+import { ThemeEditor } from '../features/theme-editor/ThemeEditor';
 import { StatusView } from '../features/status/StatusView';
 import { SettingsPanel } from '../features/settings/SettingsPanel';
 import { NavRail } from '../features/nav-rail/NavRail';
@@ -125,6 +126,7 @@ export function MainLayout() {
   const activeChat = useUI((s) => s.activeChat);
   const foreign = useUI((s) => s.foreign);
   const settingsSection = useUI((s) => s.settingsSection);
+  const themeEditor = useUI((s) => s.themeEditor);
   const rail = useSettings((s) => s.settings.appearance.layout === 'rail');
   useGlobalShortcuts();
 
@@ -171,6 +173,7 @@ export function MainLayout() {
         </div>
         {isDemo && <DevPanel />}
         <UpdateDialog />
+        {themeEditor && <ThemeEditor target={themeEditor} />}
       </div>
     );
   }
@@ -206,6 +209,7 @@ export function MainLayout() {
       </div>
       {isDemo && <DevPanel />}
       <UpdateDialog />
+      {themeEditor && <ThemeEditor target={themeEditor} />}
     </div>
   );
 }
