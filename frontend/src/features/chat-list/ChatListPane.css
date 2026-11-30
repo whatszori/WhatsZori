@@ -186,3 +186,124 @@
     flex: none;
   }
 }
+
+/* ---- compact, the look: no row highlight, the avatar carries the state ---- */
+
+/* scrolls as before, without the scrollbar eating half the column */
+.wz-app--compact .wz-chat-list {
+  scrollbar-width: none;
+}
+
+.wz-app--compact .wz-chat-list::-webkit-scrollbar {
+  display: none;
+}
+
+.wz-app--compact .wz-chat-item,
+.wz-app--compact .wz-chat-item:hover,
+.wz-app--compact .wz-chat-item--active,
+.wz-app--compact .wz-chat-item--active:hover {
+  background: transparent;
+}
+
+.wz-app--compact .wz-chat-item:focus-visible {
+  box-shadow: none;
+}
+
+.wz-app--compact .wz-chat-item:focus-visible .wz-avatar {
+  box-shadow:
+    0 0 0 2px var(--wz-bg-primary),
+    0 0 0 4px var(--wz-accent);
+}
+
+.wz-app--compact .wz-chat-item .wz-avatar {
+  transition:
+    transform var(--wz-duration) var(--wz-ease),
+    box-shadow var(--wz-duration) var(--wz-ease),
+    opacity var(--wz-duration) var(--wz-ease);
+}
+
+.wz-app--compact .wz-chat-item:hover .wz-avatar {
+  transform: translateY(-1px) scale(1.04);
+}
+
+/* the open chat: a ring in the accent colour */
+.wz-app--compact .wz-chat-item--active .wz-avatar,
+.wz-app--compact .wz-chat-item--active:hover .wz-avatar {
+  box-shadow:
+    0 0 0 2px var(--wz-bg-primary),
+    0 0 0 4px var(--wz-accent);
+  transform: none;
+}
+
+/* the pill on the left edge: a dot for unread, longer on hover, tall for the open chat */
+.wz-app--compact .wz-chat-item::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--wz-text-primary);
+  opacity: 0;
+  translate: 0 -50%;
+  transition:
+    height var(--wz-duration) var(--wz-ease),
+    opacity var(--wz-duration) var(--wz-ease);
+}
+
+.wz-app--compact .wz-chat-item--unread::before {
+  height: 8px;
+  opacity: 0.9;
+}
+
+.wz-app--compact .wz-chat-item:hover::before {
+  height: 18px;
+  opacity: 0.6;
+}
+
+.wz-app--compact .wz-chat-item--active::before,
+.wz-app--compact .wz-chat-item--active:hover::before {
+  height: 32px;
+  background: var(--wz-accent);
+  opacity: 1;
+}
+
+/* muted chats step back a little */
+.wz-app--compact .wz-chat-item--muted:not(.wz-chat-item--active) .wz-avatar {
+  opacity: 0.7;
+}
+
+/* the count sits on the avatar's shoulder */
+.wz-app--compact .wz-chat-item__corner {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  margin: -27px 0 0 10px;
+}
+
+/* "Pinned" / "Chats" become a short line between the groups */
+.wz-app--compact .wz-chat-list__header {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+}
+
+.wz-app--compact .wz-chat-list__header > * {
+  display: none;
+}
+
+.wz-app--compact .wz-chat-list__header::after {
+  content: '';
+  width: 24px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--wz-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-app--compact .wz-chat-item:hover .wz-avatar {
+    transform: none;
+  }
+}
