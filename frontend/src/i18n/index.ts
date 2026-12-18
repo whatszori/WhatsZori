@@ -9,6 +9,7 @@ import uz from './locales/uz.json';
 import tr from './locales/tr.json';
 import de from './locales/de.json';
 import es from './locales/es.json';
+import itDict from './locales/it.json';
 
 export interface Language {
   code: string;
@@ -25,9 +26,10 @@ export const LANGUAGES: Language[] = [
   { code: 'tr', name: 'Türkçe' },
   { code: 'de', name: 'Deutsch' },
   { code: 'es', name: 'Español' },
+  { code: 'it', name: 'Italiano' },
 ];
 
-const DICTS: Record<string, Record<string, string>> = { ru, uk, kk, uz, tr, de, es };
+const DICTS: Record<string, Record<string, string>> = { ru, uk, kk, uz, tr, de, es, it: itDict };
 
 export const LANG_KEY = 'wz-lang';
 
