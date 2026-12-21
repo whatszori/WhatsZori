@@ -143,4 +143,16 @@ var dicts = map[string]map[string]string{
 		"answer on your phone": "contesta en el teléfono",
 		"Decline":              "Rechazar",
 	},
+	"it": {
+		"Open WhatsZori": "Apri WhatsZori", "Quit WhatsZori": "Esci da WhatsZori",
+		"New message": "Nuovo messaggio", "%d new messages": "%d nuovi messaggi", "%s (%d new)": "%s (%d nuovi)",
+		"Reply": "Rispondi", "Mark as read": "Segna come letto",
+		"WhatsZori is still running in the tray and keeps receiving messages. Quit it from the tray icon.": "WhatsZori resta attivo nell’area di notifica e continua a ricevere messaggi. Puoi uscire dalla sua icona.",
+		"Incoming voice call":  "Chiamata vocale in arrivo",
+		"Incoming video call":  "Videochiamata in arrivo",
+		"Missed voice call":    "Chiamata vocale persa",
+		"Missed video call":    "Videochiamata persa",
+		"answer on your phone": "rispondi sul telefono",
+		"Decline":              "Rifiuta",
+	},
 }

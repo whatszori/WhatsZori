@@ -8,8 +8,9 @@ import uz from './locales/uz.json';
 import tr from './locales/tr.json';
 import de from './locales/de.json';
 import es from './locales/es.json';
+import itDict from './locales/it.json';
 
-const DICTS: Record<string, Record<string, string>> = { ru, uk, kk, uz, tr, de, es };
+const DICTS: Record<string, Record<string, string>> = { ru, uk, kk, uz, tr, de, es, it: itDict };
 const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
 
 // keys.json is refreshed by scripts/i18n-extract.cjs --keys; a new string needs a translation
