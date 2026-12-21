@@ -26,7 +26,7 @@ message text or full phone numbers. Keep an eye on that throughout.
 - [ ] The auth screen shows a real QR code with a countdown, and it changes when the countdown ends.
 - [ ] On phone A: Settings → Linked devices → Link a device, scan. The app shows "Linking and syncing
       your chats…", then the main screen.
-- [ ] Phone A lists the new linked device as **WhatsZori**.
+- [ ] Phone A lists the new linked device under the computer's system (Windows, Mac OS or Linux), not as WhatsZori.
 - [ ] Wait out a QR without scanning (about 2–3 minutes in total): the screen says the code expired
       and offers **Get a new code**, which works.
 

@@ -3,6 +3,19 @@
 The main changes in each version. Every release, with its files and full notes, is on the
 [releases page](https://github.com/whatszori/WhatsZori/releases).
 
+## 1.4.1
+
+A fix release after the first week of feedback.
+
+- **macOS notifications work.** The app now asks for permission on the first start and shows up
+  in System Settings → Notifications; before, notifications were silently dropped
+- **Sounds on macOS and Linux.** Built-in and your own notification sounds play there too
+- **Linked devices.** The phone lists the computer as Windows, Mac OS or Linux, like any desktop
+  client, instead of "WhatsZori" (after linking again)
+- **Less in outside requests.** The update check, news, marketplace and plugins no longer send the
+  app version; the docs list every connection besides WhatsApp
+- The Marketplace row in Settings said *Coming soon*; it is here and now says *Themes and plugins*
+
 ## 1.4.0
 
 - Notification sounds: eight built-in ones or your own files, and a different one per chat

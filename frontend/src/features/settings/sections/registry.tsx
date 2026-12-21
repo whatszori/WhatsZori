@@ -107,7 +107,7 @@ export const SECTIONS: SectionInfo[] = [
     hint: t('Installed themes and their modules'),
     icon: <Brush size={18} />,
   },
-  { id: 'marketplace', label: t('Marketplace'), hint: t('Coming soon'), icon: <Store size={18} /> },
+  { id: 'marketplace', label: t('Marketplace'), hint: t('Themes and plugins'), icon: <Store size={18} /> },
   {
     id: 'about',
     label: t('About'),

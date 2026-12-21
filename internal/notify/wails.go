@@ -2,6 +2,8 @@ package notify
 
 import (
 	"context"
+	"errors"
+	"runtime"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
@@ -9,7 +11,8 @@ import (
 	"github.com/whatszori/WhatsZori/internal/locale"
 )
 
-// Wails shows toasts through Wails' notification service: Windows toasts (and macOS, untested).
+// Wails shows toasts through Wails' notification service: Windows toasts and macOS's
+// notification center.
 // Windows can't replace or remove a toast once shown, so every batch is a new one; the title
 // carries the running count instead.
 type Wails struct {
@@ -17,7 +20,14 @@ type Wails struct {
 
 	mu sync.Mutex
 	fn func(Response)
+	// macOS: whether the user allowed notifications; asked once at start
+	allowed bool
+	// the question is on screen: don't stack a second one or wait for it
+	asking bool
 }
+
+// ErrNotAllowed: macOS has notifications for WhatsZori turned off.
+var ErrNotAllowed = errors.New("notifications are turned off for WhatsZori in System Settings → Notifications")
 
 const (
 	messageCategory = "wz-message"
@@ -36,6 +46,11 @@ func NewWails() *Wails {
 // Start registers the "message" toast layout. The Wails service must already be running (it is
 // started by the app as a regular service).
 func (w *Wails) Start(context.Context) error {
+	if runtime.GOOS == "darwin" {
+		// macOS drops notifications, and doesn't list the app in System Settings, until it has
+		// asked. The question waits for the user, so it's not done on the caller's goroutine.
+		go w.authorize()
+	}
 	if err := w.NS.RegisterNotificationCategory(notifications.NotificationCategory{
 		ID:               messageCategory,
 		Actions:          []notifications.NotificationAction{{ID: string(ActionRead), Title: locale.T("Mark as read")}},
@@ -59,7 +74,34 @@ func (w *Wails) OnResponse(fn func(Response)) {
 	w.mu.Unlock()
 }
 
+// authorize asks macOS for permission; the system shows its question only the first time and
+// answers from the saved choice after that.
+func (w *Wails) authorize() bool {
+	w.mu.Lock()
+	if w.asking {
+		w.mu.Unlock()
+		return false
+	}
+	w.asking = true
+	w.mu.Unlock()
+	ok, err := w.NS.RequestNotificationAuthorization()
+	ok = ok && err == nil
+	w.mu.Lock()
+	w.allowed, w.asking = ok, false
+	w.mu.Unlock()
+	return ok
+}
+
 func (w *Wails) Show(t Toast) error {
+	if runtime.GOOS == "darwin" {
+		w.mu.Lock()
+		ok := w.allowed
+		w.mu.Unlock()
+		// the user may have allowed them in System Settings since
+		if !ok && !w.authorize() {
+			return ErrNotAllowed
+		}
+	}
 	o := notifications.NotificationOptions{
 		ID:    t.ID,
 		Title: t.Title,

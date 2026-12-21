@@ -56,7 +56,7 @@ type PluginOptions struct {
 func NewPlugins(dir string, db func() *sql.DB, safe func() bool, opts PluginOptions) *Plugins {
 	return &Plugins{
 		dir: dir, db: db, safe: safe, opts: opts,
-		fetcher:    plugins.NewFetcher("WhatsZori/" + opts.AppVersion),
+		fetcher:    plugins.NewFetcher("WhatsZori"),
 		lastNotify: map[string]time.Time{},
 	}
 }

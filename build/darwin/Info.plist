@@ -10,11 +10,11 @@
         <key>CFBundleIdentifier</key>
             <string>io.github.whatszori.whatszori</string>
         <key>CFBundleVersion</key>
-            <string>1.4.0</string>
+            <string>1.4.1</string>
         <key>CFBundleGetInfoString</key>
             <string>Unofficial client, not affiliated with WhatsApp or Meta</string>
         <key>CFBundleShortVersionString</key>
-            <string>1.4.0</string>
+            <string>1.4.1</string>
         <key>CFBundleIconFile</key>
             <string>appicon</string>
         <key>CFBundleIconName</key>

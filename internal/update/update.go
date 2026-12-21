@@ -84,7 +84,7 @@ func (u *Updater) get(ctx context.Context, url string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "WhatsZori/"+u.Current)
+	req.Header.Set("User-Agent", "WhatsZori")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	res, err := u.client().Do(req)
 	if err != nil {

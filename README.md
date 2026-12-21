@@ -23,7 +23,7 @@ lets you read without being seen, and looks the way you want.
 
 </div>
 
-WhatsZori links to your phone the way WhatsApp Web does, but it's a desktop app with your history on your own disk. It's free, open source, and has no account, server or telemetry of its own.
+WhatsZori links to your phone the way WhatsApp Web does, but it's a desktop app with your history on your own disk. It's free and open source, with no sign-up and no telemetry: your chats never go anywhere but WhatsApp.
 
 > [!WARNING]
 > WhatsZori is unofficial and not affiliated with WhatsApp or Meta. WhatsApp's terms don't allow third-party clients, so using one can get an account restricted. WhatsZori can't send in bulk or auto-reply, and it rate-limits what you send, but the risk isn't zero. If you can, try it with a second number first.

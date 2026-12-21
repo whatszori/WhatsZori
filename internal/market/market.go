@@ -161,7 +161,7 @@ func (s *Store) get(ctx context.Context, u string, limit int64) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "WhatsZori/"+s.AppVersion)
+	req.Header.Set("User-Agent", "WhatsZori")
 	res, err := s.Client.Do(req)
 	if err != nil {
 		return nil, err

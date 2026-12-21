@@ -60,7 +60,7 @@ func (c *Client) Fetch(ctx context.Context) ([]domain.NewsItem, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "WhatsZori/"+c.Current)
+	req.Header.Set("User-Agent", "WhatsZori")
 	h := c.HTTP
 	if h == nil {
 		h = &http.Client{Timeout: 20 * time.Second}

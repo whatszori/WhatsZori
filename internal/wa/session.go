@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	"runtime"
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waCompanionReg"
@@ -34,13 +35,25 @@ func OpenSession(ctx context.Context, path string, key []byte, version string, l
 		return nil, fmt.Errorf("upgrade session.db: %w", err)
 	}
 
-	// shows up as "WhatsZori" under Linked devices on the phone
-	var v [3]uint32
-	fmt.Sscanf(version, "%d.%d.%d", &v[0], &v[1], &v[2])
-	waStore.SetOSInfo("WhatsZori", v)
+	// Linked devices on the phone shows the system's name, like any desktop client, rather than
+	// the app's: a list of "WhatsZori" devices would single its users out. Set at linking, so
+	// devices linked before keep their old name until linked again.
+	waStore.SetOSInfo(osName(), [3]uint32{0, 1, 0})
 	waStore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_DESKTOP.Enum()
 
 	return &Session{db: db, container: c, log: log}, nil
+}
+
+// osName is what the phone lists this computer as.
+func osName() string {
+	switch runtime.GOOS {
+	case "darwin":
+		return "Mac OS"
+	case "windows":
+		return "Windows"
+	default:
+		return "Linux"
+	}
 }
 
 func (s *Session) Close() error { return s.db.Close() }
