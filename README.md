@@ -70,7 +70,7 @@ All files are on the [releases page](https://github.com/whatszori/WhatsZori/rele
 - Hidden chats behind a password, any chat in its own window
 - Notification sounds of your own, per chat
 - App lock, an encrypted database, and a backup in one file
-- Tray, autostart, keyboard shortcuts, eight interface languages
+- Tray, autostart, keyboard shortcuts, nine interface languages
 
 **Make it yours**
 - Built-in themes, a theme editor with gradients, and themes as plain CSS files that reload as you save

@@ -14,6 +14,7 @@ A fix release after the first week of feedback.
   client, instead of "WhatsZori" (after linking again)
 - **Less in outside requests.** The update check, news, marketplace and plugins no longer send the
   app version; the docs list every connection besides WhatsApp
+- **Italian.** The interface, tray and notifications, thanks to @enricoottavoita
 - The Marketplace row in Settings said *Coming soon*; it is here and now says *Themes and plugins*
 
 ## 1.4.0
